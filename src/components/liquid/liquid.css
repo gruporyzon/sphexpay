@@ -2319,7 +2319,7 @@ html:root[data-spx-liquid-theme] #root {
   .spx-real-app .spx-real-module .internal-page-content {min-width:0;max-width:100%;padding:12px max(16px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
   .spx-real-app .spx-real-module .reference-page :is(.page-title,.pv2-head,.subscriptions-heading,.affiliates-heading,.kyc-heading,.vitrine-heading,.social-header) {min-width:0;flex-wrap:wrap;gap:12px;}
   .spx-real-app .spx-real-module .reference-page :is(.page-title,.pv2-head,.subscriptions-heading,.affiliates-heading,.kyc-heading,.vitrine-heading,.social-header) h1 {overflow-wrap:anywhere;}
-  .spx-real-app .spx-real-module .reference-page :is(.table-wrap,.subscriptions-table-scroll,.affiliate-table-wrap,.kyc-admin-table,.competition-table-wrap) {max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+  .spx-real-app .spx-real-module .reference-page :is(.table-wrap,.subscriptions-table-scroll,.affiliate-table-wrap,.kyc-admin-table,.competition-table-wrap) {position:relative;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
   .spx-real-app .spx-real-module .reference-page :is(.module-tabs,.financial-module-tabs,.reports-module-tabs,.subscriptions-tabs,.report-tabs,.integration-tabs,.notification-filters,.kyc-tabs,.push-tabs) {max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
   .spx-real-app .spx-real-module .reference-page :is(.pv2-toolbar,.subscriptions-toolbar,.subscriptions-filter-row,.financial-filter-row) {min-width:0;max-width:100%;flex-wrap:wrap;}
   .spx-real-app .spx-real-module .reference-page :is(.financial-money,.metric-value,.subscriptions-value,.pv2-price) {overflow-wrap:anywhere;white-space:normal;}
