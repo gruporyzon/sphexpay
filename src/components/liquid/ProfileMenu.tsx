@@ -18,12 +18,13 @@ export function ProfileMenu({
   theme,
   setTheme,
   onAction,
-  placement = "header",
+  placement = "header", identity,
 }: {
   theme: Theme;
   setTheme: (t: Theme) => void;
   onAction: (s: string) => void;
   placement?: "header" | "sidebar";
+  identity?: {name:string;email:string;account:string};
 }) {
   const [open, setOpen] = useState(false),
     [anchor, setAnchor] = useState({ top: 64, right: 16, left: 16, bottom: 16 }),
@@ -73,6 +74,7 @@ export function ProfileMenu({
     setOpen(false);
     trigger.current?.focus();
   };
+  const name=identity?.name??"Ronaldy Rodríguez", initials=name.trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("");
   const items = [
     { label: "Perfil", icon: UserRound },
     { label: "Dados da empresa", icon: Building2 },
@@ -100,10 +102,10 @@ export function ProfileMenu({
           setOpen((v) => !v);
         }}
       >
-        <span className="spx-avatar">RR</span>
+        <span className="spx-avatar">{initials}</span>
         <span className="spx-profile-label">
-          <b>Ronaldy</b>
-          <small>{placement === "sidebar" ? "Plano demonstrativo" : "Minha conta"}</small>
+          <b>{name.split(" ")[0]}</b>
+          <small>{identity?.account ?? (placement === "sidebar" ? "Plano demonstrativo" : "Minha conta")}</small>
         </span>
         <ChevronRight size={15} />
       </button>
@@ -159,11 +161,11 @@ export function ProfileMenu({
               >
                 {mobile && <div className="spx-handle" />}
                 <header>
-                  <span className="spx-avatar large">RR</span>
+                  <span className="spx-avatar large">{initials}</span>
                   <div>
-                    <b>Ronaldy Rodríguez</b>
-                    <small>ronaldy@exemplo.com</small>
-                    <small>Conta demonstrativa</small>
+                    <b>{name}</b>
+                    <small>{identity?.email??"ronaldy@exemplo.com"}</small>
+                    <small>{identity?.account??"Conta demonstrativa"}</small>
                   </div>
                   <button
                     className="spx-icon-button"

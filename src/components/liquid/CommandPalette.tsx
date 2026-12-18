@@ -2,32 +2,34 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpRight, CreditCard, CornerDownLeft, Link2, Package, Search, Users, Wallet, X, type LucideIcon } from "lucide-react";
-import { allPages } from "./sidebarModel";
+import { allPages, type SideEntry } from "./sidebarModel";
 import { money, type Transaction } from "./model";
 
-type Result = { id: string; name: string; group: string; detail?: string; icon: LucideIcon; target?: string; transaction?: Transaction };
+export type Result = { id: string; name: string; group: string; detail?: string; icon: LucideIcon; target?: string; transaction?: Transaction };
 const actions: Result[] = [
   { id: "action-link", name: "Criar link de pagamento", group: "Ações", icon: Link2, target: "Criar link de pagamento" },
   { id: "action-withdraw", name: "Sacar", group: "Ações", icon: Wallet, target: "Sacar" },
   { id: "action-product", name: "Novo produto", group: "Ações", icon: Package, target: "Novo produto" },
 ];
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-export function CommandPalette({ open, close, host, rows, onNavigate, onTransaction }: {
+export function CommandPalette({ open, close, host, rows, onNavigate, onTransaction, realPages, realActions }: {
   open: boolean; close: () => void; host: Element | null; rows: Transaction[];
+  realPages?:SideEntry[]; realActions?:Result[];
   onNavigate: (name: string) => void; onTransaction: (transaction: Transaction) => void;
 }) {
   const id = useId(), input = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(""), [current, setCurrent] = useState(0);
   const reduced = useReducedMotion();
   const results = useMemo(() => {
-    const pages = allPages.map(page => ({ id: "page-" + page.name, name: page.name, group: "Páginas", icon: page.icon, target: page.name }));
+    const pages = (realPages??allPages).map(page => ({ id: "page-" + page.name, name: page.name, group: "Páginas", icon: page.icon, target: page.name }));
     const txs = rows.map(row => ({ id: row.id, name: row.id + " · " + row.name, group: "Transações", icon: CreditCard, detail: money(row.amount) + " · " + row.status, transaction: row }));
     const clients = [...new Set(rows.map(row => row.name))].map(name => ({ id: "client-" + name, name, group: "Clientes", icon: Users, target: "Clientes · " + name }));
     const products = [...new Set(rows.map(row => row.product))].map(name => ({ id: "product-" + name, name, group: "Produtos", icon: Package, target: "Produtos · " + name }));
-    const source: Result[] = query.trim() ? [...pages, ...actions, ...txs, ...clients, ...products] : [...actions, ...pages, ...txs.slice(0, 3)];
+    const availableActions=realActions??actions;
+    const source: Result[] = realPages ? [...pages,...availableActions] : query.trim() ? [...pages, ...availableActions, ...txs, ...clients, ...products] : [...availableActions, ...pages, ...txs.slice(0, 3)];
     const term = normalize(query.trim());
     return source.filter(item => normalize([item.name, item.group, item.detail ?? ""].join(" ")).includes(term));
-  }, [rows, query]);
+  }, [rows, query,realPages,realActions]);
   useEffect(() => { if (open) { setQuery(""); setCurrent(0); input.current?.focus({ preventScroll: true }); } }, [open]);
   useEffect(() => {
     if (!open) return;

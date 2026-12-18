@@ -25,10 +25,16 @@ export async function isCurrentUserAdmin(){
 export const dashboardService={
  loadAdminAccess:isCurrentUserAdmin,
  async loadTransactions(userId:string,start:Date,end:Date){
-  if(!supabase)return[] as FinancialTransaction[]
-  const {data,error}=await supabase.from('payment_transactions').select('transaction_id,user_id,product_id,customer_name,customer_display_name,product_name,product_name_snapshot,payment_method,status,amount_cents,gross_amount_cents,discount_cents,fee_cents,net_amount_cents,commission_cents,currency,occurred_at,approved_at,refunded_at,chargeback_at,financial_at,updated_at').eq('user_id',userId).gte('financial_at',start.toISOString()).lte('financial_at',end.toISOString()).order('financial_at',{ascending:false}).limit(2000)
-  if(error)throw new Error('DASHBOARD_TRANSACTIONS_UNAVAILABLE')
-  return(data||[]).map(row=>transactionFromRow(row as Record<string,unknown>))
+  if(!supabase)throw new Error('SUPABASE_UNAVAILABLE')
+  const rows:FinancialTransaction[]=[]
+  const pageSize=500
+  for(let offset=0;;offset+=pageSize){
+   const {data,error}=await supabase.from('payment_transactions').select('transaction_id,user_id,product_id,customer_name,customer_display_name,product_name,product_name_snapshot,payment_method,status,amount_cents,gross_amount_cents,discount_cents,fee_cents,net_amount_cents,commission_cents,currency,occurred_at,approved_at,refunded_at,chargeback_at,financial_at,updated_at').eq('user_id',userId).gte('financial_at',start.toISOString()).lte('financial_at',end.toISOString()).order('financial_at',{ascending:false}).order('transaction_id',{ascending:true}).range(offset,offset+pageSize-1)
+   if(error)throw new Error('DASHBOARD_TRANSACTIONS_UNAVAILABLE')
+   rows.push(...(data||[]).map(row=>transactionFromRow(row as Record<string,unknown>)))
+   if((data?.length??0)<pageSize)break
+  }
+  return rows
  },
  async loadEligibleRevenue(){
   if(!supabase)return 0
@@ -68,3 +74,4 @@ export const dashboardService={
   if(error)throw new Error('SCENARIO_SAVE_FORBIDDEN')
  }
 }
+

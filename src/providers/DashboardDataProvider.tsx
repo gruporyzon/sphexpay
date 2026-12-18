@@ -46,7 +46,13 @@ const createSession=(ownerId:string,products:DemoSession['products'],settings=de
  return base
 }
 
-export function DashboardDataProvider({children}:PropsWithChildren){
+export function DashboardDataProvider({children,realOnly=false}:PropsWithChildren<{realOnly?:boolean}>){
+ return realOnly?<RealDashboardDataProvider>{children}</RealDashboardDataProvider>:<DemoDashboardDataProvider>{children}</DemoDashboardDataProvider>
+}
+const noop=()=>{}
+const realContext:ContextValue={active:false,paused:false,allowed:false,loadingPermission:false,ledger:[],notifications:[],customers:[],config:defaultDemoConfig(),sessionId:'',startedAt:'',eventCount:0,approvedCount:0,sessionVolumeCents:0,nextEventAt:null,intensity:1,pushStats:{attempted:0,sent:0,failed:0,expired:0,skipped:0,lastSentAt:'',lastError:''},toggle:async()=>{},applyConfig:noop,pause:noop,resume:noop,restart:noop,adjustIntensity:noop,markNotificationRead:noop,markAllNotificationsRead:noop,clearDemoNotifications:noop}
+function RealDashboardDataProvider({children}:PropsWithChildren){return <DashboardDataContext.Provider value={realContext}>{children}</DashboardDataContext.Provider>}
+function DemoDashboardDataProvider({children}:PropsWithChildren){
  const {user}=useAuth(),permission=useDashboardDemoAccess(user?.id,user?.email),initialSession=useRef<DemoSession|null>(user?.id?load(user.id):null),[session,setSession]=useState<DemoSession|null>(initialSession.current),sessionRef=useRef<DemoSession|null>(initialSession.current),[nextEventAt,setNextEventAt]=useState<number|null>(null),[pushStats,setPushStats]=useState<ModePushStats>({attempted:0,sent:0,failed:0,expired:0,skipped:0,lastSentAt:'',lastError:''}),timer=useRef<ReturnType<typeof setTimeout>|null>(null),pushQueue=useRef<ModePushQueue|null>(null)
  if(!pushQueue.current)pushQueue.current=new ModePushQueue({send:command=>pushSubscriptionService.sendMode(command),onStats:setPushStats})
  const stop=useCallback(()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;setNextEventAt(null)},[])
@@ -111,3 +117,4 @@ export function DashboardDataProvider({children}:PropsWithChildren){
 export function useDashboardData(){const value=useContext(DashboardDataContext);if(!value)throw new Error('useDashboardData deve ser usado dentro de DashboardDataProvider');return value}
 export function useOptionalDashboardData(){return useContext(DashboardDataContext)}
 export function demoNotificationToApp(item:DemoNotification):AppNotification{return{id:item.id,kind:item.title.includes('Meta')?'achievement':'sale',category:item.title.includes('Meta')?'Sistema':'Vendas',title:item.title,description:item.description,createdAt:item.createdAt,read:item.read,priority:'normal',detailPath:item.transactionId?`/app/vendas/${encodeURIComponent(item.transactionId)}`:'/app/premiacoes',metadata:{source:'demo'}}}
+

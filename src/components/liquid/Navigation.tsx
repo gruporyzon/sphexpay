@@ -52,9 +52,10 @@ export function Brand() {
 export function BottomNav({
   active,
   onNavigate,
-  onAction,
+  onAction, allowedEntries,
 }: {
   active: string;
+  allowedEntries?: {name:string;icon:LucideIcon}[];
   onNavigate: (s: string) => void;
   onAction: (s: string) => void;
 }) {
@@ -80,7 +81,7 @@ export function BottomNav({
     <>
       <LayoutGroup id="spx-bottom">
         <nav className="spx-bottom-nav" aria-label="Navegação mobile">
-          {items.map(({ name, label, icon: Icon }) => (
+          {items.filter(item=>!allowedEntries||["Ação","Mais"].includes(item.name)||allowedEntries.some(entry=>entry.name===item.name)).map(({ name, label, icon: Icon }) => (
             <button
               key={name}
               onClick={() => tap(name)}
@@ -133,7 +134,7 @@ export function BottomNav({
                   <X />
                 </button>
               </header>
-              {entries
+              {(allowedEntries??entries)
                 .filter(
                   (e) =>
                     !["Visão geral", "Vendas", "Financeiro"].includes(e.name),
@@ -158,7 +159,7 @@ export function BottomNav({
     </>
   );
 }
-export function QuickActions({ onAction }: { onAction: (s: string) => void }) {
+export function QuickActions({ onAction, allowed }: { onAction: (s: string) => void; allowed?:string[] }) {
   return (
     <section className="spx-quick">
       <h2>Ações rápidas</h2>
@@ -168,7 +169,7 @@ export function QuickActions({ onAction }: { onAction: (s: string) => void }) {
           { name: "Link de pagamento", icon: Link2 },
           { name: "Sacar", icon: Landmark },
           { name: "Produtos", icon: Package },
-        ].map(({ name, icon: Icon }) => (
+        ].filter(item=>!allowed||allowed.includes(item.name)).map(({ name, icon: Icon }) => (
           <motion.button
             key={name}
             whileTap={{ scale: 0.95 }}

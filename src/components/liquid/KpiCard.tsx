@@ -24,9 +24,9 @@ export function AnimatedNumber({
   }, [value, reduced]);
   return <span aria-label={format(value)}>{format(display)}</span>;
 }
-export function DotMatrix() {
+export function DotMatrix({values}: {values?:number[]}) {
   const reduced = useReducedMotion(),
-    heights = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7];
+    heights = values ? Array.from({length:12},(_,i)=>Math.round(7*Math.max(0,values[Math.round(i*Math.max(0,values.length-1)/11)]??0)/Math.max(1,...values))) : [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7];
   return (
     <svg className="spx-dot-matrix" viewBox="0 0 96 56" aria-hidden="true">
       {heights.flatMap((height, col) =>
@@ -58,7 +58,8 @@ type Props = {
   label: string;
   value: number;
   format: (v: number) => string;
-  delta: number;
+  delta: number | null;
+  matrix?: number[];
   period: string;
   icon?: LucideIcon;
   hero?: boolean;
@@ -74,7 +75,7 @@ export function KpiCard({
   icon: Icon,
   hero,
   index = 0,
-  note,
+  note, matrix,
 }: Props) {
   const reduced = useReducedMotion();
   return (
@@ -94,18 +95,18 @@ export function KpiCard({
           <strong>
             <AnimatedNumber value={value} format={format} />
           </strong>
-          {hero && <DotMatrix />}
+          {hero && <DotMatrix values={matrix} />}
         </div>
         <footer>
-          <span className={delta >= 0 ? "spx-positive" : "spx-negative"}>
+          {delta === null ? <small>Sem comparação</small> : <span className={delta >= 0 ? "spx-positive" : "spx-negative"}>
             {delta >= 0 ? (
               <ArrowUpRight size={15} />
             ) : (
               <ArrowDownRight size={15} />
             )}{" "}
             {delta > 0 ? "+" : ""}
-            {delta.toLocaleString("pt-BR")}%
-          </span>
+            {delta.toLocaleString("pt-BR",{maximumFractionDigits:1})}%
+          </span>}
           <small>{note || period}</small>
         </footer>
       </div>

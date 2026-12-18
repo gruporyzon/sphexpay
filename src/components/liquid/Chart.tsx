@@ -44,7 +44,7 @@ export function Chart({
   mode,
   onModeChange,
   period,
-  days,
+  days, axisLabels, formatValue,
 }: {
   data: number[];
   comparison: number[];
@@ -53,6 +53,8 @@ export function Chart({
   onModeChange: (mode: string) => void;
   period: string;
   days: number;
+  axisLabels?: string[];
+  formatValue?: (v:number,compact?:boolean)=>string;
 }) {
   const id = useId(),
     reduced = useReducedMotion(),
@@ -75,14 +77,14 @@ export function Chart({
       media.removeEventListener("change", sync);
     };
   }, []);
-  const labels =
+  const labels = axisLabels ?? (
     days === 1
       ? hourLabels
       : data.map((_, i) => {
           const day = new Date();
           day.setDate(
             day.getDate() -
-              Math.round((days - 1) * (1 - i / (data.length - 1))),
+              Math.round((days - 1) * (1 - i / Math.max(1,data.length - 1))),
           );
           return new Intl.DateTimeFormat("pt-BR", {
             day: "2-digit",
@@ -91,21 +93,21 @@ export function Chart({
             .format(day)
             .replace(" de ", "/")
             .replace(".", "");
-        });
+        }));
   // Reserve room for the longest date label, including the end-aligned last tick.
   const tickCount = Math.min(4, labels.length, Math.max(2, Math.floor((width - 82) / 75) + 1));
   const compactIndices = new Set(Array.from({ length: tickCount }, (_, i) =>
     Math.round((i * (labels.length - 1)) / Math.max(1, tickCount - 1)),
   ));
   const max = Math.max(...data, ...comparison, 1) * 1.12,
-    x = (i: number) => 62 + (i * (width - 82)) / (data.length - 1),
+    x = (i: number) => 62 + (i * (width - 82)) / Math.max(1,data.length - 1),
     y = (v: number) => 180 - (v / max) * 152;
   const points = data.map((v, i) => [x(i), y(v)]),
     other = comparison.map((v, i) => [x(i), y(v)]);
   const line = curve(points),
     compare = curve(other),
     format = (v: number) =>
-      mode === "Transações" ? number(v) : money(v, currency, true);
+      mode === "Transações" ? number(v) : (formatValue ? formatValue(v,true) : money(v, currency, true));
   return (
     <section className="spx-panel spx-chart">
       <div className="spx-panel-head">
@@ -140,23 +142,13 @@ export function Chart({
             <AnimatedNumber
               value={data.reduce((a, b) => a + b, 0)}
               format={(v) =>
-                mode === "Transações" ? number(v) : money(v, currency)
+                mode === "Transações" ? number(v) : (formatValue ? formatValue(v) : money(v, currency))
               }
             />
           </strong>
-          <span className="spx-positive">
-            <ArrowUpRight size={14} />{" "}
-            {number(
-              (data.reduce((a, b) => a + b, 0) /
-                Math.max(
-                  1,
-                  comparison.reduce((a, b) => a + b, 0),
-                ) -
-                1) *
-                100,
-            )}
-            % <span>no período</span>
-          </span>
+          {comparison.reduce((a,b)=>a+b,0)>0?<span className={data.reduce((a,b)=>a+b,0)>=comparison.reduce((a,b)=>a+b,0)?"spx-positive":"spx-negative"}>
+            <ArrowUpRight size={14}/> {number((data.reduce((a,b)=>a+b,0)/comparison.reduce((a,b)=>a+b,0)-1)*100)}% <span>no período</span>
+          </span>:<span>Sem base de comparação</span>}
         </div>
       </div>
       <div
@@ -214,7 +206,7 @@ export function Chart({
                   ? "0"
                   : mode === "Transações"
                     ? number(max * v)
-                    : money(max * v, currency, true).replace(/\u00a0/g, " ")}
+                    : (formatValue ? formatValue(max*v,true) : money(max * v, currency, true)).replace(/\u00a0/g, " ")}
               </text>
             </g>
           ))}
@@ -247,7 +239,7 @@ export function Chart({
             transition={{ duration: 0.85, ease: "easeOut" }}
           />
           {labels.map((label, i) =>
-            (compactTicks ? compactIndices.has(i) : (width < 500 ? i % 3 === 0 : i % 2 === 0) || i === labels.length - 1) ? (
+            (compactTicks ? compactIndices.has(i) : i % Math.max(2,Math.ceil(labels.length/Math.max(2,Math.floor(width/75)))) === 0 || i === labels.length - 1) ? (
               <text
                 key={i}
                 x={x(i)}
