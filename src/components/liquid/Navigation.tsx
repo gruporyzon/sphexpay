@@ -8,17 +8,12 @@ import {
 import {
   ArrowLeftRight,
   BarChart3,
-  Bell,
-  ChevronDown,
-  CircleHelp,
   Grid2X2,
   Handshake,
   Home,
   LayoutDashboard,
   Link2,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Settings,
   Users,
@@ -30,7 +25,6 @@ import {
   Landmark,
   type LucideIcon,
 } from "lucide-react";
-import { GlassTooltip } from "./GlassTooltip";
 const entries: { name: string; icon: LucideIcon; count?: string }[] = [
   { name: "Visão geral", icon: LayoutDashboard },
   { name: "Vendas", icon: ArrowLeftRight, count: "248" },
@@ -53,107 +47,6 @@ export function Brand() {
         Sphex<span>Pay</span>
       </b>
     </div>
-  );
-}
-export function Sidebar({
-  active,
-  collapsed,
-  onCollapse,
-  onNavigate,
-}: {
-  active: string;
-  collapsed: boolean;
-  onCollapse: () => void;
-  onNavigate: (s: string) => void;
-}) {
-  const [hover, setHover] = useState<string | null>(null),
-    reduced = useReducedMotion();
-  return (
-    <aside className={"spx-sidebar " + (collapsed ? "collapsed" : "")}>
-      <div className="spx-side-top">
-        <Brand />
-        <button
-          className="spx-icon-button spx-collapse"
-          onClick={onCollapse}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={17} />
-          ) : (
-            <PanelLeftClose size={17} />
-          )}
-        </button>
-      </div>
-      <div className="spx-account">
-        <span className="spx-account-symbol">R</span>
-        <span>
-          <b>Grupo Ryzon</b>
-          <small>Conta de produtor</small>
-        </span>
-        <ChevronDown size={15} />
-      </div>
-      <LayoutGroup id="spx-side">
-        <nav
-          className="spx-side-nav"
-          aria-label="Navegação principal"
-          onMouseLeave={() => setHover(null)}
-        >
-          {entries.map(({ name, icon: Icon, count }, i) => (
-            <div key={name}>
-              {i === 0 && <label>Operacional</label>}
-              {i === 5 && <label>Gestão</label>}
-              <GlassTooltip label={name}>{tooltip => (
-              <button
-                {...tooltip}
-                aria-label={name}
-                aria-current={active === name ? "page" : undefined}
-                onMouseEnter={() => setHover(name)}
-                onFocus={(e) => { setHover(name); tooltip.onFocus?.(e); }}
-                onBlur={(e) => { setHover(null); tooltip.onBlur?.(e); }}
-                onClick={() => onNavigate(name)}
-                className="spx-nav-item"
-              >
-                {(hover || active) === name && (
-                  <motion.span
-                    layoutId="side-highlight"
-                    className="spx-nav-highlight"
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 420, damping: 34 }
-                    }
-                  />
-                )}
-                <Icon size={19} />
-                <span>{name}</span>
-                {count && <small className="spx-nav-count">{count}</small>}
-                {name === "Relatórios" && (
-                  <small className="spx-nav-new">novo</small>
-                )}
-              </button>
-              )}</GlassTooltip>
-            </div>
-          ))}
-        </nav>
-      </LayoutGroup>
-      <div className="spx-side-bottom">
-        <button
-          onClick={() => onNavigate("Notificações")}
-          className="spx-nav-item"
-        >
-          <Bell size={19} />
-          <span>Notificações</span>
-        </button>
-        <button onClick={() => onNavigate("Suporte")} className="spx-nav-item">
-          <CircleHelp size={19} />
-          <span>Suporte</span>
-        </button>
-        <div className="spx-side-live">
-          <i />
-          <span>Ambiente demonstrativo</span>
-        </div>
-      </div>
-    </aside>
   );
 }
 export function BottomNav({

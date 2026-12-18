@@ -18,13 +18,15 @@ export function ProfileMenu({
   theme,
   setTheme,
   onAction,
+  placement = "header",
 }: {
   theme: Theme;
   setTheme: (t: Theme) => void;
   onAction: (s: string) => void;
+  placement?: "header" | "sidebar";
 }) {
   const [open, setOpen] = useState(false),
-    [anchor, setAnchor] = useState({ top: 64, right: 16 }),
+    [anchor, setAnchor] = useState({ top: 64, right: 16, left: 16, bottom: 16 }),
     [mobile, setMobile] = useState(
       () => matchMedia("(max-width: 767px)").matches,
     ),
@@ -82,7 +84,7 @@ export function ProfileMenu({
     <div className="spx-profile-root">
       <button
         className="spx-profile-trigger"
-        aria-label="Abrir menu do perfil"
+        aria-label={placement === "sidebar" ? "Abrir perfil na barra lateral" : "Abrir menu do perfil"}
         aria-expanded={open}
         aria-haspopup="dialog"
         ref={trigger}
@@ -92,6 +94,8 @@ export function ProfileMenu({
             setAnchor({
               top: r.bottom + 10,
               right: Math.max(12, window.innerWidth - r.right),
+              left: Math.min(r.right + 12, window.innerWidth - 318),
+              bottom: Math.max(12, window.innerHeight - r.bottom),
             });
           setOpen((v) => !v);
         }}
@@ -99,7 +103,7 @@ export function ProfileMenu({
         <span className="spx-avatar">RR</span>
         <span className="spx-profile-label">
           <b>Ronaldy</b>
-          <small>Minha conta</small>
+          <small>{placement === "sidebar" ? "Plano demonstrativo" : "Minha conta"}</small>
         </span>
         <ChevronRight size={15} />
       </button>
@@ -124,7 +128,9 @@ export function ProfileMenu({
                 style={
                   mobile
                     ? undefined
-                    : {
+                    : placement === "sidebar"
+                      ? {position: "fixed", left: anchor.left, right: "auto", top: "auto", bottom: anchor.bottom, transformOrigin: "bottom left", maxHeight: "calc(100dvh - 24px)", overflowY: "auto"}
+                      : {
                         position: "fixed",
                         top: anchor.top,
                         right: anchor.right,

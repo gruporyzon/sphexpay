@@ -22,7 +22,9 @@ import {
   ShieldCheck,
   AlertCircle,
 } from "lucide-react";
-import { Sidebar, BottomNav, QuickActions } from "./Navigation";
+import { BottomNav, QuickActions } from "./Navigation";
+import { DesktopSidebar } from "./DesktopSidebar";
+import { readSidebarState, writeSidebarState } from "./sidebarModel";
 import { ProfileMenu } from "./ProfileMenu";
 import { KpiCard, AnimatedNumber } from "./KpiCard";
 import { Chart } from "./Chart";
@@ -67,7 +69,7 @@ export default function LiquidDashboard() {
       () => matchMedia("(prefers-color-scheme: dark)").matches,
     ),
     [collapsed, setCollapsed] = useState(
-      () => matchMedia("(max-width:1199px)").matches,
+      () => readSidebarState<boolean | null>("collapsed", null) ?? matchMedia("(max-width:1279px)").matches,
     ),
     [period, setPeriod] = useState("7"),
     [currency, setCurrency] = useState<Currency>("BRL"),
@@ -85,6 +87,24 @@ export default function LiquidDashboard() {
       () => new URLSearchParams(location.search).get("state") === "error",
     ),
     [status, setStatus] = useState("Todos");
+  const toggleSidebar = () => setCollapsed(previous => {
+    const next = !previous;
+    writeSidebarState("collapsed", next);
+    return next;
+  });
+  useEffect(() => {
+    const breakpoint = matchMedia("(max-width:1279px)");
+    const sync = () => { if (readSidebarState<boolean | null>("collapsed", null) === null) setCollapsed(breakpoint.matches); };
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b" && matchMedia("(min-width:768px)").matches) {
+        event.preventDefault();
+        setCollapsed(previous => {const next = !previous;writeSidebarState("collapsed", next);return next;});
+      }
+    };
+    breakpoint.addEventListener("change", sync);
+    window.addEventListener("keydown", shortcut);
+    return () => { breakpoint.removeEventListener("change", sync); window.removeEventListener("keydown", shortcut); };
+  }, []);
   const dark = theme === "dark" || (theme === "system" && deviceDark);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -235,11 +255,15 @@ export default function LiquidDashboard() {
         }
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 60)}
       >
-        <Sidebar
+        <DesktopSidebar
           active={modal || "Visão geral"}
           collapsed={collapsed}
-          onCollapse={() => setCollapsed((v) => !v)}
+          onCollapse={toggleSidebar}
           onNavigate={nav}
+          theme={theme}
+          setTheme={setTheme}
+          rows={transactions}
+          onTransaction={row => {setModal(null);setSelected(row);}}
         />
         <div className="spx-main">
           <header className={"spx-top " + (scrolled ? "is-scrolled" : "")}>
