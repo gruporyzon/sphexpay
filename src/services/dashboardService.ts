@@ -22,6 +22,8 @@ export async function isCurrentUserAdmin(){
  return data.user?.app_metadata?.role==='admin'
 }
 
+// Each caller owns its own channel: the Liquid shell and legacy sales page coexist.
+let dashboardChannelSequence=0
 export const dashboardService={
  loadAdminAccess:isCurrentUserAdmin,
  async loadTransactions(userId:string,start:Date,end:Date){
@@ -44,7 +46,7 @@ export const dashboardService={
  },
  subscribe(userId:string,onTransaction:(transaction:FinancialTransaction)=>void,onStatus:(status:'live'|'reconnecting'|'unavailable')=>void):RealtimeChannel|null{
   if(!supabase){onStatus('unavailable');return null}
-  return supabase.channel(`dashboard-transactions:${userId}`)
+  return supabase.channel(`dashboard-transactions:${userId}:${++dashboardChannelSequence}`)
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'payment_transactions',filter:`user_id=eq.${userId}`},payload=>onTransaction(transactionFromRow(payload.new as Record<string,unknown>)))
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'payment_transactions',filter:`user_id=eq.${userId}`},payload=>onTransaction(transactionFromRow(payload.new as Record<string,unknown>)))
    .subscribe(status=>onStatus(status==='SUBSCRIBED'?'live':status==='CHANNEL_ERROR'||status==='TIMED_OUT'?'reconnecting':'unavailable'))

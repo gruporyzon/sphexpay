@@ -14,7 +14,7 @@ import type {PeriodFilter} from "../../types";
 
 const periods=[{value:"today",label:"Hoje"},{value:"7d",label:"Últimos 7 dias"},{value:"30d",label:"Últimos 30 dias"},{value:"90d",label:"Últimos 90 dias"}] as const;
 const currencies=[{value:"BRL",label:"BRL · Real"},{value:"USD",label:"USD · Dólar"},{value:"EUR",label:"EUR · Euro"}] as const;
-const fmt=(cents:number,currency:Currency,compact=false)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency,notation:compact&&Math.abs(cents)>=100000000?"compact":"standard",maximumFractionDigits:compact?1:2}).format(cents/100);
+const fmt=(cents:number,currency:Currency,compact=false)=>{const abbreviated=compact&&Math.abs(cents)>=100000000;return new Intl.NumberFormat("pt-BR",{style:"currency",currency,notation:abbreviated?"compact":"standard",minimumFractionDigits:abbreviated?0:2,maximumFractionDigits:abbreviated?1:2}).format(cents/100)};
 const change=(now:number,before:number)=>before>0?(now/before-1)*100:null;
 const day=(date:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric"}).format(date);
 function convertRows(rows:FinancialTransaction[],currency:Currency,rates:ExchangeRate[]){
