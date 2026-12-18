@@ -49,9 +49,11 @@ import { useDemoStore } from './store/useDemoStore'
 import { syncSystemChrome } from './lib/systemChrome'
 import { StripeConnectRedirect } from './components/finance/StripeConnectCard'
 
-const liquidPreviewEnabled=import.meta.env.DEV||import.meta.env.VITE_ENABLE_LIQUID_PREVIEW==='true'
+// Release and public demonstration are deliberately separate switches.
+const liquidReleaseEnabled=import.meta.env.VITE_ENABLE_LIQUID_APP==='true'
+const liquidPreviewEnabled=import.meta.env.DEV||(!liquidReleaseEnabled&&import.meta.env.VITE_ENABLE_LIQUID_PREVIEW==='true')
 const RealLiquidApp=lazy(()=>import('./components/liquid/RealLiquidApp'))
-const liquidAppEnabled=import.meta.env.VITE_ENABLE_LIQUID_PREVIEW==='true'
+const liquidAppEnabled=liquidReleaseEnabled||import.meta.env.VITE_ENABLE_LIQUID_PREVIEW==='true'
 const LiquidDashboardPreview=lazy(()=>import('./components/liquid/LiquidDashboard'))
 const LiveSalesWorld=lazy(()=>import('./pages/LiveSalesWorld'))
 const ProductsV2Page=lazy(()=>import('./features/products/ProductsV2').then(m=>({default:m.ProductsV2Page})))

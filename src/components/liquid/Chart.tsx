@@ -99,7 +99,8 @@ export function Chart({
   const compactIndices = new Set(Array.from({ length: tickCount }, (_, i) =>
     Math.round((i * (labels.length - 1)) / Math.max(1, tickCount - 1)),
   ));
-  const max = Math.max(...data, ...comparison, 1) * 1.12,
+  const observedMax = Math.max(...data, ...comparison, 0),
+    max = observedMax === 0 ? 1 : Math.max(4, Math.ceil(observedMax * 1.12 / 4) * 4),
     x = (i: number) => 62 + (i * (width - 82)) / Math.max(1,data.length - 1),
     y = (v: number) => 180 - (v / max) * 152;
   const points = data.map((v, i) => [x(i), y(v)]),
@@ -201,13 +202,13 @@ export function Chart({
                 y2={y(max * v)}
                 className="spx-gridline"
               />
-              <text x="0" y={y(max * v) + 4} className="spx-axis">
+              {(i === 0 || observedMax > 0) && <text x="0" y={y(max * v) + 4} className="spx-axis">
                 {i === 0
                   ? "0"
                   : mode === "Transações"
                     ? number(max * v)
                     : (formatValue ? formatValue(max*v,true) : money(max * v, currency, true)).replace(/\u00a0/g, " ")}
-              </text>
+              </text>}
             </g>
           ))}
           <motion.path
