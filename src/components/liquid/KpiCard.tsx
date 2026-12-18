@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 export function AnimatedNumber({
@@ -92,12 +92,12 @@ export function KpiCard({
       </header>
       <div className="spx-kpi-inner">
         <div className="spx-kpi-value">
-          <strong>
+          <strong style={{"--spx-number-scale":1/(Math.max(7,format(value).length)*.65)} as CSSProperties}>
             <AnimatedNumber value={value} format={format} />
           </strong>
           {hero && <DotMatrix values={matrix} />}
         </div>
-        <footer>
+        <footer className={delta===null?"spx-no-comparison":undefined}>
           {delta === null ? <small>Sem comparação</small> : <span className={delta >= 0 ? "spx-positive" : "spx-negative"}>
             {delta >= 0 ? (
               <ArrowUpRight size={15} />

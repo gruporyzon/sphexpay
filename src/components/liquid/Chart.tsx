@@ -105,6 +105,7 @@ export function Chart({
     y = (v: number) => 180 - (v / max) * 152;
   const points = data.map((v, i) => [x(i), y(v)]),
     other = comparison.map((v, i) => [x(i), y(v)]);
+  const empty = observedMax === 0;
   const line = curve(points),
     compare = curve(other),
     format = (v: number) =>
@@ -143,7 +144,7 @@ export function Chart({
             <AnimatedNumber
               value={data.reduce((a, b) => a + b, 0)}
               format={(v) =>
-                mode === "Transações" ? number(v) : (formatValue ? formatValue(v) : money(v, currency))
+                mode === "Transações" ? number(v) : (formatValue ? formatValue(v,true) : money(v, currency))
               }
             />
           </strong>
@@ -153,7 +154,7 @@ export function Chart({
         </div>
       </div>
       <div
-        className="spx-chart-content"
+        className={"spx-chart-content"+(empty?" spx-chart-is-empty":"")}
         ref={chartRef}
         onPointerLeave={() => setActive(null)}
       >
@@ -164,6 +165,7 @@ export function Chart({
           aria-label="Gráfico comparativo de performance"
           onPointerMove={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
+            if (empty) return;
             setActive(
               Math.min(
                 data.length - 1,
@@ -273,7 +275,8 @@ export function Chart({
             </g>
           )}
         </svg>
-        {active !== null && (
+        {empty && <div className="spx-chart-empty-note"><span>Sem movimentações no período</span><small>Os dados aparecem quando houver transações.</small></div>}
+        {!empty && active !== null && (
           <div
             className="spx-chart-tooltip"
             style={{
@@ -289,3 +292,4 @@ export function Chart({
     </section>
   );
 }
+
