@@ -1443,16 +1443,6 @@
   .spx-mobile-hero .spx-kpi footer small {
     font-size: 11px;
   }
-  .spx-mobile-balance {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 4px 0;
-    color: var(--spx-muted);
-    font-size: 12px;
-  }
-  .spx-mobile-balance b {
-    color: var(--spx-text);
-  }
   .spx-kpis {
     display: flex;
     gap: 10px;
@@ -1884,5 +1874,47 @@
   }
   .spx-error > .spx-chip {
     margin-left: auto;
+  }
+}
+
+/* Scope document chrome to the mounted Liquid preview, including iOS overscroll. */
+html:root[data-spx-liquid-theme="light"] {
+  --spx-document-bg: #fff;
+  color-scheme: light;
+}
+html:root[data-spx-liquid-theme="dark"] {
+  --spx-document-bg: #000;
+  color-scheme: dark;
+}
+html:root[data-spx-liquid-theme],
+html:root[data-spx-liquid-theme] body,
+html:root[data-spx-liquid-theme] #root {
+  background: var(--spx-document-bg) !important;
+}
+@media (min-width: 768px) {
+  .spx-tx-head,
+  .spx-transaction-row {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.54fr) minmax(0, 0.8fr) minmax(0, 0.91fr) minmax(48px, 0.45fr);
+    column-gap: 12px;
+  }
+  .spx-tx-head span:last-child,
+  .spx-tx-time {
+    text-align: right;
+  }
+}
+@media (max-width: 767px) {
+  .spx-chart .spx-panel-head {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .spx-chart .spx-panel-head > div:first-child {
+    flex: 1 1 175px;
+  }
+  .spx-chart .spx-chart-tabs {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+  }
+  .spx-chart-tabs button {
+    white-space: nowrap;
   }
 }

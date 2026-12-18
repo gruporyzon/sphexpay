@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -78,6 +78,26 @@ export default function LiquidDashboard() {
     ),
     [status, setStatus] = useState("Todos");
   const dark = theme === "dark" || (theme === "system" && deviceDark);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previousTheme = root.getAttribute("data-spx-liquid-theme");
+    const existingMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const meta = existingMeta ?? document.createElement("meta");
+    const previousColor = meta.getAttribute("content");
+    if (!existingMeta) {
+      meta.name = "theme-color";
+      document.head.append(meta);
+    }
+    root.setAttribute("data-spx-liquid-theme", dark ? "dark" : "light");
+    meta.content = dark ? "#000000" : "#ffffff";
+    return () => {
+      if (previousTheme === null) root.removeAttribute("data-spx-liquid-theme");
+      else root.setAttribute("data-spx-liquid-theme", previousTheme);
+      if (!existingMeta) meta.remove();
+      else if (previousColor === null) meta.removeAttribute("content");
+      else meta.content = previousColor;
+    };
+  }, [dark]);
   useEffect(() => {
     const m = matchMedia("(prefers-color-scheme: dark)"),
       sync = () => setDeviceDark(m.matches);
@@ -373,10 +393,6 @@ export default function LiquidDashboard() {
                 delta={12.4}
                 period="vs 7 dias anteriores"
               />
-              <div className="spx-mobile-balance">
-                <span>Volume do período</span>
-                <b>{format(gross)}</b>
-              </div>
             </div>
             {loading ? (
               <div
@@ -401,20 +417,6 @@ export default function LiquidDashboard() {
               </div>
             )}
             <div className="spx-chart-wrap">
-              <div className="spx-chart-tabs">
-                <button
-                  aria-pressed={mode === "Receita"}
-                  onClick={() => setMode("Receita")}
-                >
-                  Receita
-                </button>
-                <button
-                  aria-pressed={mode === "Transações"}
-                  onClick={() => setMode("Transações")}
-                >
-                  Transações
-                </button>
-              </div>
               <Chart
                 key={refresh + mode + period + product}
                 data={
@@ -429,6 +431,7 @@ export default function LiquidDashboard() {
                 }
                 currency={currency}
                 mode={mode}
+                onModeChange={setMode}
                 period={periodText}
                 days={Number(period)}
               />

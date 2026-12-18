@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_DASHBOARD_DATA_MODE?: 'production'|'demo'
   readonly VITE_ENABLE_GOOGLE_OAUTH?: string
   readonly VITE_ENABLE_APPLE_OAUTH?: string
+  readonly VITE_ENABLE_LIQUID_PREVIEW?: 'true' | 'false'
 }
 
 interface ImportMeta { readonly env: ImportMetaEnv }

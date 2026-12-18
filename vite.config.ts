@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: {
+    'import.meta.env.VITE_ENABLE_LIQUID_PREVIEW': JSON.stringify(
+      process.env.VERCEL_ENV === 'preview' && process.env.VITE_ENABLE_LIQUID_PREVIEW === 'true' ? 'true' : 'false'
+    ),
+  },
   server: { host: '0.0.0.0', port: 4175, strictPort: true, allowedHosts: ['terminal.local'] },
   test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', css: true, testTimeout: 15000 },
   build: {

@@ -42,6 +42,7 @@ export function Chart({
   comparison,
   currency,
   mode,
+  onModeChange,
   period,
   days,
 }: {
@@ -49,6 +50,7 @@ export function Chart({
   comparison: number[];
   currency: Currency;
   mode: string;
+  onModeChange: (mode: string) => void;
   period: string;
   days: number;
 }) {
@@ -56,6 +58,7 @@ export function Chart({
     reduced = useReducedMotion(),
     [active, setActive] = useState<number | null>(null),
     [width, setWidth] = useState(944),
+    [compactTicks, setCompactTicks] = useState(() => matchMedia("(max-width: 479px)").matches),
     chartRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!chartRef.current) return;
@@ -64,7 +67,13 @@ export function Chart({
     update();
     const ro = new ResizeObserver(update);
     ro.observe(node);
-    return () => ro.disconnect();
+    const media = matchMedia("(max-width: 479px)");
+    const sync = () => setCompactTicks(media.matches);
+    media.addEventListener("change", sync);
+    return () => {
+      ro.disconnect();
+      media.removeEventListener("change", sync);
+    };
   }, []);
   const labels =
     days === 1
@@ -83,6 +92,11 @@ export function Chart({
             .replace(" de ", "/")
             .replace(".", "");
         });
+  // Reserve room for the longest date label, including the end-aligned last tick.
+  const tickCount = Math.min(4, labels.length, Math.max(2, Math.floor((width - 82) / 75) + 1));
+  const compactIndices = new Set(Array.from({ length: tickCount }, (_, i) =>
+    Math.round((i * (labels.length - 1)) / Math.max(1, tickCount - 1)),
+  ));
   const max = Math.max(...data, ...comparison, 1) * 1.12,
     x = (i: number) => 62 + (i * (width - 82)) / (data.length - 1),
     y = (v: number) => 180 - (v / max) * 152;
@@ -108,6 +122,13 @@ export function Chart({
             <i />
             Anterior
           </span>
+        </div>
+        <div className="spx-chart-tabs">
+          {["Receita", "Transações"].map((label) => (
+            <button key={label} aria-pressed={mode === label} onClick={() => onModeChange(label)}>
+              {label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="spx-chart-summary">
@@ -226,12 +247,12 @@ export function Chart({
             transition={{ duration: 0.85, ease: "easeOut" }}
           />
           {labels.map((label, i) =>
-            (width < 500 ? i % 3 === 0 : i % 2 === 0) || i === 11 ? (
+            (compactTicks ? compactIndices.has(i) : (width < 500 ? i % 3 === 0 : i % 2 === 0) || i === labels.length - 1) ? (
               <text
                 key={i}
                 x={x(i)}
                 y="204"
-                textAnchor={i === 11 ? "end" : "middle"}
+                textAnchor={i === labels.length - 1 ? "end" : "middle"}
                 className="spx-axis"
               >
                 {label}
