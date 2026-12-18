@@ -11,7 +11,6 @@ import {
   ArrowUpRight,
   Bell,
   CalendarDays,
-  ChevronDown,
   ChevronRight,
   CircleDollarSign,
   CreditCard,
@@ -27,6 +26,7 @@ import { Sidebar, BottomNav, QuickActions } from "./Navigation";
 import { ProfileMenu } from "./ProfileMenu";
 import { KpiCard, AnimatedNumber } from "./KpiCard";
 import { Chart } from "./Chart";
+import { GlassSelect } from "./GlassSelect";
 import { TransactionRow } from "./TransactionRow";
 import {
   transactions,
@@ -45,6 +45,14 @@ const periods = [
   ["30", "Últimos 30 dias"],
   ["90", "Últimos 90 dias"],
 ] as const;
+const currencies = [
+  { value: "BRL", label: "BRL · Real" },
+  { value: "USD", label: "USD · Dólar" },
+  { value: "EUR", label: "EUR · Euro" },
+] as const;
+const productOptions = ["Todos os produtos", "Plano Scale", "Plano Pro", "Mentoria Founders"].map(value => ({ value, label: value }));
+const periodOptions = periods.map(([value, label]) => ({ value, label }));
+const statusOptions = ["Todos", "Aprovada", "Pendente", "Recusada"].map(value => ({ value, label: value }));
 const initialTheme = (): Theme => {
   try {
     const v = localStorage.getItem("spx-liquid-theme");
@@ -298,52 +306,18 @@ export default function LiquidDashboard() {
             <div className="spx-filters">
               <div className="spx-filter-left min-w-0">
                 <span className="spx-filter-label">Filtros</span>
-                <label className="spx-chip">
-                  <CircleDollarSign size={16} />
-                  <select
-                    aria-label="Moeda"
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value as Currency)}
-                  >
-                    <option value="BRL">BRL · Real</option>
-                    <option value="USD">USD · Dólar</option>
-                    <option value="EUR">EUR · Euro</option>
-                  </select>
-                  <ChevronDown size={14} />
-                </label>
-                <label className="spx-chip">
-                  <CalendarDays size={16} />
-                  <select
-                    aria-label="Período"
-                    value={period}
-                    onChange={(e) => setPeriod(e.target.value)}
-                  >
-                    {periods.map(([id, label]) => (
-                      <option key={id} value={id}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} />
-                </label>
-                <label className="spx-chip spx-product-filter">
-                  <CreditCard size={16} />
-                  <select
-                    aria-label="Produto"
-                    value={product}
-                    onChange={(e) => setProduct(e.target.value)}
-                  >
-                    {[
-                      "Todos os produtos",
-                      "Plano Scale",
-                      "Plano Pro",
-                      "Mentoria Founders",
-                    ].map((p) => (
-                      <option key={p}>{p}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} />
-                </label>
+                <GlassSelect<Currency>
+                  className="spx-chip" label="Moeda" value={currency}
+                  options={currencies} onChange={setCurrency} icon={<CircleDollarSign size={16} />}
+                />
+                <GlassSelect
+                  className="spx-chip" label="Período" value={period}
+                  options={periodOptions} onChange={setPeriod} icon={<CalendarDays size={16} />}
+                />
+                <GlassSelect
+                  className="spx-chip spx-product-filter" label="Produto" value={product}
+                  options={productOptions} onChange={setProduct} icon={<CreditCard size={16} />}
+                />
                 <button
                   className="spx-chip spx-filter-plus"
                   aria-label="Mais filtros"
@@ -661,35 +635,14 @@ export default function LiquidDashboard() {
                   </>
                 ) : modal === "Filtros" ? (
                   <div className="spx-modal-filters">
-                    <label>
-                      Produto
-                      <select
-                        value={product}
-                        onChange={(e) => setProduct(e.target.value)}
-                      >
-                        {[
-                          "Todos os produtos",
-                          "Plano Scale",
-                          "Plano Pro",
-                          "Mentoria Founders",
-                        ].map((p) => (
-                          <option key={p}>{p}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Status
-                      <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                      >
-                        {["Todos", "Aprovada", "Pendente", "Recusada"].map(
-                          (p) => (
-                            <option key={p}>{p}</option>
-                          ),
-                        )}
-                      </select>
-                    </label>
+                    <div className="spx-glass-field">
+                      <span>Produto</span>
+                      <GlassSelect label="Produto" value={product} options={productOptions} onChange={setProduct} className="spx-glass-field-trigger" />
+                    </div>
+                    <div className="spx-glass-field">
+                      <span>Status</span>
+                      <GlassSelect label="Status" value={status} options={statusOptions} onChange={setStatus} className="spx-glass-field-trigger" />
+                    </div>
                     <button
                       className="spx-primary"
                       onClick={() => setModal(null)}

@@ -589,19 +589,6 @@
 .spx-chip > svg {
   color: var(--spx-muted);
 }
-.spx-chip select {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-  min-height: 32px;
-  max-width: 160px;
-  outline: none;
-}
-.spx-chip select option {
-  background: var(--spx-panel);
-  color: var(--spx-text);
-}
 .spx-chip:hover {
   background: var(--spx-sub);
 }
@@ -1183,17 +1170,6 @@
   display: grid;
   gap: 12px;
 }
-.spx-modal-filters label {
-  display: grid;
-  gap: 5px;
-  font-size: 12px;
-}
-.spx-modal-filters select {
-  padding: 10px;
-  border: 1px solid var(--spx-border);
-  border-radius: 10px;
-  background: var(--spx-panel);
-}
 .spx-action-dialog .spx-quick {
   display: block;
 }
@@ -1409,10 +1385,6 @@
     height: 44px;
     padding: 0 10px;
     font-size: 11px;
-  }
-  .spx-chip select {
-    font-size: 11px;
-    max-width: 126px;
   }
   .spx-filter-plus {
     width: 44px;
@@ -1736,9 +1708,6 @@
   .spx-filter-left {
     gap: 4px;
   }
-  .spx-chip select {
-    max-width: 117px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .spx-liquid *,
@@ -1776,9 +1745,6 @@
   .spx-filter-left {
     width: 100%;
     flex-wrap: wrap;
-  }
-  .spx-chip select {
-    max-width: 110px;
   }
   .spx-mobile-greeting {
     white-space: nowrap;
@@ -1917,4 +1883,162 @@ html:root[data-spx-liquid-theme] #root {
   .spx-chart-tabs button {
     white-space: nowrap;
   }
+}
+
+/* Liquid controls: themed portals, independent of OS pickers. */
+.spx-liquid {
+  --spx-select-glass: rgba(255,255,255,.72);
+  --spx-select-border: rgba(255,255,255,.5);
+  --spx-select-highlight: rgba(110,110,118,.14);
+  --spx-select-shine: rgba(255,255,255,.6);
+}
+.spx-liquid.spx-dark {
+  --spx-select-glass: rgba(28,28,30,.72);
+  --spx-select-border: rgba(255,255,255,.10);
+  --spx-select-highlight: rgba(160,160,170,.17);
+  --spx-select-shine: rgba(255,255,255,.12);
+}
+.spx-glass-material {
+  color: var(--spx-text);
+  background: var(--spx-select-glass);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid var(--spx-select-border);
+  box-shadow: inset 0 1px 0 var(--spx-select-shine), 0 20px 50px rgba(0,0,0,.18);
+  border-radius: 16px;
+}
+.spx-glass-select-value {
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit;
+}
+.spx-glass-select-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--spx-muted);
+}
+.spx-glass-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.spx-liquid .spx-glass-field-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid var(--spx-border);
+  border-radius: 10px;
+  background: var(--spx-panel);
+  font-size: 12px;
+  min-height: 40px;
+}
+.spx-glass-field-trigger .spx-glass-select-value { max-width: none; }
+.spx-glass-select-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.spx-glass-select-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.spx-glass-select-menu {
+  pointer-events: auto;
+  position: fixed;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.spx-glass-select-options {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  outline: none;
+  scrollbar-width: thin;
+}
+.spx-glass-select-option {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  font-size: 13px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.spx-glass-select-option > span {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spx-glass-select-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--spx-select-highlight);
+  z-index: -1;
+  pointer-events: none;
+}
+.spx-glass-option-check { margin-left: auto; flex: none; }
+.spx-glass-option-icon { display: flex; flex: none; }
+.spx-glass-select-sheet {
+  left: 8px;
+  right: 8px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  border-radius: 22px;
+  padding: 4px 10px 12px;
+  transform-origin: bottom center;
+}
+.spx-glass-select-handle {
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+.spx-glass-select-handle i {
+  width: 36px;
+  height: 4px;
+  background: var(--spx-muted);
+  opacity: .55;
+  border-radius: 99px;
+}
+.spx-glass-select-heading {
+  padding: 0 10px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--spx-muted);
+}
+.spx-glass-select-sheet .spx-glass-select-option { min-height: 44px; }
+.spx-glass-tooltip {
+  pointer-events: none;
+  position: fixed;
+  z-index: 999;
+  translate: 0 -50%;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  border-radius: 10px;
+}
+@media (max-width: 767px) {
+  .spx-chip .spx-glass-select-value { max-width: 110px; }
 }

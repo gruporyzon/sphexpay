@@ -30,6 +30,7 @@ import {
   Landmark,
   type LucideIcon,
 } from "lucide-react";
+import { GlassTooltip } from "./GlassTooltip";
 const entries: { name: string; icon: LucideIcon; count?: string }[] = [
   { name: "Visão geral", icon: LayoutDashboard },
   { name: "Vendas", icon: ArrowLeftRight, count: "248" },
@@ -101,13 +102,14 @@ export function Sidebar({
             <div key={name}>
               {i === 0 && <label>Operacional</label>}
               {i === 5 && <label>Gestão</label>}
+              <GlassTooltip label={name}>{tooltip => (
               <button
-                title={name}
+                {...tooltip}
                 aria-label={name}
                 aria-current={active === name ? "page" : undefined}
                 onMouseEnter={() => setHover(name)}
-                onFocus={() => setHover(name)}
-                onBlur={() => setHover(null)}
+                onFocus={(e) => { setHover(name); tooltip.onFocus?.(e); }}
+                onBlur={(e) => { setHover(null); tooltip.onBlur?.(e); }}
                 onClick={() => onNavigate(name)}
                 className="spx-nav-item"
               >
@@ -129,6 +131,7 @@ export function Sidebar({
                   <small className="spx-nav-new">novo</small>
                 )}
               </button>
+              )}</GlassTooltip>
             </div>
           ))}
         </nav>
