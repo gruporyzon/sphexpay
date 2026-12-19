@@ -11,9 +11,9 @@ export interface FinancialPoint{label:string;revenueCents:number;sales:number;oc
 const zone='America/Sao_Paulo'
 const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value))
 const nonnegative=(value:number)=>Math.max(0,Math.round(Number.isFinite(value)?value:0))
-const dateKey=(date:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date)
-const zonedHour=(date:Date)=>Number(new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(date))
-const dayLabel=(date:Date)=>new Intl.DateTimeFormat('pt-BR',{timeZone:zone,day:'2-digit',month:'2-digit'}).format(date)
+const dateKeyFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});const dateKey=(date:Date)=>dateKeyFormatter.format(date)
+const zonedHourFormatter=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',hourCycle:'h23'});const zonedHour=(date:Date)=>Number(zonedHourFormatter.format(date))
+const dayLabelFormatter=new Intl.DateTimeFormat('pt-BR',{timeZone:zone,day:'2-digit',month:'2-digit'});const dayLabel=(date:Date)=>dayLabelFormatter.format(date)
 
 export function normalizeFinancialMetrics(input:ScenarioInput):ScenarioInput{
  const sales=nonnegative(input.todayApprovedSales)
@@ -128,3 +128,4 @@ export function maskBuyerName(name:string|null){
  const parts=name.trim().split(/\s+/)
  return parts.length===1?parts[0]:`${parts[0]} ${parts.at(-1)?.charAt(0).toUpperCase()}.`
 }
+

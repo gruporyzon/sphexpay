@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Bell,
+  Presentation,
   Building2,
   ChevronRight,
   CircleHelp,
@@ -13,18 +14,20 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { GlassSelect } from "./GlassSelect";
 import type { Theme } from "./model";
 export function ProfileMenu({
   theme,
   setTheme,
   onAction,
-  placement = "header", identity,
+  placement = "header", identity, accounts, account, onAccount, presentation,
 }: {
   theme: Theme;
   setTheme: (t: Theme) => void;
   onAction: (s: string) => void;
   placement?: "header" | "sidebar";
   identity?: {name:string;email:string;account:string};
+  accounts?: {value:string;label:string}[]; account?:string; onAccount?:(value:string)=>void; presentation?:boolean;
 }) {
   const [open, setOpen] = useState(false),
     [anchor, setAnchor] = useState({ top: 64, right: 16, left: 16, bottom: 16 }),
@@ -83,7 +86,7 @@ export function ProfileMenu({
     { label: "Sair", icon: LogOut },
   ];
   return (
-    <div className="spx-profile-root">
+    <div className={"spx-profile-root spx-profile-"+placement}>
       <button
         className="spx-profile-trigger"
         aria-label={placement === "sidebar" ? "Abrir perfil na barra lateral" : "Abrir menu do perfil"}
@@ -192,6 +195,8 @@ export function ProfileMenu({
                     <ChevronRight size={15} />
                   </motion.button>
                 ))}
+                {presentation && <button type="button" className="spx-menu-row" onClick={()=>{close();onAction("Apresentação");}}><Presentation size={18}/>Apresentação<ChevronRight size={15}/></button>}
+                {accounts && accounts.length>1 && account && onAccount && <div className="spx-profile-account"><label>Conta ativa</label><GlassSelect label="Alternar conta" className="spx-chip" value={account} options={accounts} onChange={value=>{close();onAccount(value);}}/></div>}
                 <div className="spx-theme-control">
                   <label>Tema</label>
                   <div role="group" aria-label="Tema">

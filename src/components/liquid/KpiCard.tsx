@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 export function AnimatedNumber({
@@ -9,24 +9,25 @@ export function AnimatedNumber({
   format: (v: number) => string;
 }) {
   const reduced = useReducedMotion(),
-    [display, setDisplay] = useState(reduced ? value : 0);
+    [display, setDisplay] = useState(reduced ? value : 0), current = useRef(display);
   useEffect(() => {
     if (reduced) {
+      current.current = value;
       setDisplay(value);
       return;
     }
-    const a = animate(0, value, {
+    const a = animate(current.current, value, {
       duration: 0.6,
       ease: "easeOut",
-      onUpdate: setDisplay,
+      onUpdate: next => { current.current = next; setDisplay(next); },
     });
     return () => a.stop();
   }, [value, reduced]);
   return <span aria-label={format(value)}>{format(display)}</span>;
 }
 export function DotMatrix({values}: {values?:number[]}) {
-  const reduced = useReducedMotion(),
-    heights = values ? Array.from({length:12},(_,i)=>Math.round(7*Math.max(0,values[Math.round(i*Math.max(0,values.length-1)/11)]??0)/Math.max(1,...values))) : [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7];
+  const max = values?.reduce((peak,value)=>Math.max(peak,value),1)??1;
+  const heights = values ? Array.from({length:12},(_,i)=>Math.round(7*Math.max(0,values[Math.round(i*Math.max(0,values.length-1)/11)]??0)/max)) : [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7];
   return (
     <svg className="spx-dot-matrix" viewBox="0 0 96 56" aria-hidden="true">
       {heights.flatMap((height, col) =>
@@ -34,19 +35,13 @@ export function DotMatrix({values}: {values?:number[]}) {
           const active = 7 - row <= height,
             edge = 7 - row === height;
           return (
-            <motion.circle
+            <circle
               key={col + "-" + row}
               cx={4 + col * 8}
               cy={4 + row * 8}
               r="2.35"
               className={active ? (edge ? "dot-edge" : "dot-fill") : "dot-off"}
-              initial={active && !reduced ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
-              transition={
-                reduced
-                  ? { duration: 0 }
-                  : { delay: 0.16 + col * 0.047 + row * 0.008, duration: 0.25 }
-              }
+              style={{"--spx-dot-delay":(0.16 + col * 0.047 + row * 0.008)+"s"} as CSSProperties}
             />
           );
         }),

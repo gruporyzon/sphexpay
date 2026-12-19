@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { Activity, Building2, ChevronRight, PanelLeftClose, PanelLeftOpen, Pin, Plus, Search } from "lucide-react";
+import { Activity, ChevronRight, ChevronsLeft, ChevronsRight, Pin, Search } from "lucide-react";
 import { Brand } from "./Navigation";
-import { GlassSelect } from "./GlassSelect";
 import { ProfileMenu } from "./ProfileMenu";
 import { CommandPalette, type Result } from "./CommandPalette";
 import { money, type Theme, type Transaction } from "./model";
@@ -11,24 +10,17 @@ import { readSidebarState, writeSidebarState, sideGroups as demoGroups, sideFoot
 
 const spring = { type:"spring", stiffness:420, damping:34 } as const;
 type Flyout = { anchor: HTMLButtonElement; entry: SideEntry };
-export type RealSidebar = {scope:string;groups:{label:string;entries:SideEntry[]}[];footer:SideEntry[];accounts:{value:string;label:string}[];account:string;onAccount:(value:string)=>void;identity:{name:string;email:string;account:string};events:Record<string,string[]>;today:string;balance:string;sparkline:string;signature:string;actions:Result[]};
+export type RealSidebar = {scope:string;groups:{label:string;entries:SideEntry[]}[];footer:SideEntry[];accounts:{value:string;label:string}[];account:string;onAccount:(value:string)=>void;identity:{name:string;email:string;account:string};events:Record<string,string[]>;today:string;balance:string;sparkline:string;signature:string;actions:Result[];presentation?:boolean};
 type Props = { real?:RealSidebar; active: string; collapsed: boolean; onCollapse: () => void; onNavigate: (name: string) => void; theme: Theme; setTheme: (theme: Theme) => void; rows: Transaction[]; onTransaction: (row: Transaction) => void };
-const demoAccounts = [
-  {value:"ryzon", label:"Grupo Ryzon", icon:<Building2 size={16}/>},
-  {value:"demo", label:"Loja demonstrativa", icon:<Building2 size={16}/>},
-  {value:"add", label:"Adicionar conta", icon:<Plus size={16}/>},
-];
 export function DesktopSidebar({active,collapsed,onCollapse,onNavigate,theme,setTheme,rows,onTransaction,real}:Props) {
   const reduced = useReducedMotion(), sidebar = useRef<HTMLElement>(null), navRef = useRef<HTMLElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null), flyRef=useRef<HTMLDivElement>(null), dismissTimer=useRef<ReturnType<typeof setTimeout> | null>(null);
   const sideGroups=real?.groups??demoGroups,sideFooter=real?.footer??demoFooter,sideEntries=sideGroups.flatMap(g=>g.entries),allPages=[...sideEntries.flatMap(e=>[e,...(e.children??[])]),...sideFooter];
   const scope=real?.scope??"";
-  const [account,setAccount]=useState(()=>readSidebarState("account","ryzon"));
   const [pinned,setPinned] = useState<string[]>(()=>readSidebarState(scope+"pinned",[]));
   const [expanded,setExpanded]=useState<string[]>(()=>readSidebarState(scope+"expanded",[]));
   const [seen,setSeen]=useState<Record<string,string[]>>(()=>readSidebarState(scope+"seen",{}));
   const [command,setCommand]=useState(false), [fly,setFly]=useState<Flyout|null>(null);
-  const [hover,setHover] = useState<string|null>(null);
   const [pulse,setPulse]=useState(false);
   const eventIds=real?.events??unreadEvents(rows);
   const approved=rows.filter(row=>row.status==="Aprovada");
@@ -59,7 +51,7 @@ export function DesktopSidebar({active,collapsed,onCollapse,onNavigate,theme,set
   },[active,rows,real?.events,markRead]);
   const dismissFly=useCallback(()=>{if(dismissTimer.current)clearTimeout(dismissTimer.current);setFly(null);},[]);
   const navigate=(name:string)=>{
-    dismissFly();setHover(null);
+    dismissFly();
     const page=name==="Transações"||name==="Links de pagamento"?"Vendas":name;
     markRead(page,eventIds[page]??[]);onNavigate(name);
   };
@@ -116,15 +108,15 @@ export function DesktopSidebar({active,collapsed,onCollapse,onNavigate,theme,set
   const activePill=activeParent&&(collapsed||!expanded.includes(activeParent.name))?activeParent.name:active;
   function row(entry:SideEntry,child=false,allowPin=true){
     const Icon=entry.icon;
-    const unread=(eventIds[entry.name]??[]).filter(id=>!(seen[entry.name]??[]).includes(id)).length;
+    const read=new Set(seen[entry.name]??[]);
+    const unread=(eventIds[entry.name]??[]).filter(id=>!read.has(id)).length;
     const current=active===entry.name;
     const hasChildren=!child&&!!entry.children?.length;
     const isExpanded=expanded.includes(entry.name);
-    return <div className={"spx-side-row"+(child?" is-child":"")+(activePill===entry.name?" is-active":"")+(hover===entry.name?" is-hover":"")} key={entry.name}>
-      {hover===entry.name&&activePill!==entry.name&&<motion.div layoutId="spx-side-hover" className="spx-side-hover-surface" transition={reduced?{duration:0}:spring}/>}
+    return <div className={"spx-side-row"+(child?" is-child":"")+(activePill===entry.name?" is-active":"")} key={entry.name}>
       {activePill===entry.name&&<motion.div layoutId="spx-side-selection" className="spx-side-selection" transition={reduced?{duration:0}:spring}/>}
       <button className="spx-side-link" type="button" data-side-nav={entry.name} aria-label={entry.name} aria-current={current?"page":undefined} aria-haspopup={collapsed&&hasChildren?"menu":undefined}
-        onClick={()=>navigate(entry.name)} onPointerEnter={e=>{setHover(entry.name);showFly(entry,e.currentTarget);}} onPointerLeave={()=>{setHover(null);deferFly();}}
+        onClick={()=>navigate(entry.name)} onPointerEnter={e=>showFly(entry,e.currentTarget)} onPointerLeave={deferFly}
         onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))showFly(entry,e.currentTarget);}} onBlur={e=>{if(!flyRef.current?.contains(e.relatedTarget as Node))deferFly();}}>
         <span className="spx-side-icon"><Icon size={18} strokeWidth={1.5}/>{collapsed&&unread>0&&<span className={"spx-side-badge is-icon"+(entry.name==="Assinaturas"?" is-failed":"")}>{unread}</span>}</span>
         <span className="spx-side-copy">{entry.name}</span>
@@ -148,8 +140,9 @@ export function DesktopSidebar({active,collapsed,onCollapse,onNavigate,theme,set
   const flyRect=fly?.anchor.getBoundingClientRect();
   return <>
     <aside ref={sidebar} className={"spx-desktop-sidebar"+(collapsed?" is-collapsed":"")} aria-label="Barra lateral">
-      <div className="spx-side-header"><Brand/><button className="spx-side-collapse" aria-label={collapsed?"Expandir barra lateral":"Recolher barra lateral"} onClick={()=>{dismissFly();onCollapse();}}>{collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button></div>
-      <GlassSelect label="Selecionar conta ou adicionar conta" value={real?.account??account} options={real?.accounts??demoAccounts} onChange={value=>{if(real)real.onAccount(value);else if(value==="add")navigate("Adicionar conta");else {setAccount(value);writeSidebarState("account",value);}}} icon={<span className="spx-side-account-icon">{real?real.identity.name.charAt(0).toUpperCase():account==="demo"?"D":"R"}</span>} className="spx-side-account"/>
+      <div className="spx-side-header">
+        {collapsed?<button type="button" className="spx-side-brand-toggle" aria-label="Expandir barra lateral" onClick={()=>{dismissFly();onCollapse();}}><Brand/><span className="spx-side-brand-expand"><ChevronsRight size={20}/></span></button>:<><Brand/><button type="button" className="spx-side-collapse" aria-label="Recolher barra lateral" onClick={()=>{dismissFly();onCollapse();}}><ChevronsLeft size={17}/></button></>}
+      </div>
       <button ref={searchButton} className="spx-side-search" aria-label="Buscar ou ir para…" onClick={()=>{dismissFly();setCommand(true);}}><Search size={18}/><span className="spx-side-copy">Buscar ou ir para…</span><kbd>⌘K</kbd></button>
       <button className="spx-side-today" aria-label="Hoje · vendas e saldo disponível" onClick={()=>navigate("Vendas")}>
         {collapsed?<span className="spx-side-today-icon"><Activity size={19}/><i key={saleSignature} className={pulse?"is-pulse":""}/></span>:<><div className="spx-side-today-head"><span><i key={saleSignature} className={pulse?"is-pulse":""}/> Hoje</span><svg width="48" height="19" viewBox="0 0 48 19" aria-hidden="true"><path d={real?.sparkline??sparkline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></div><strong>{real?.today??money(today)}</strong><small>Saldo disponível <b>{real?.balance??money(1248234.9,"BRL",true)}</b></small></>}
@@ -162,7 +155,7 @@ export function DesktopSidebar({active,collapsed,onCollapse,onNavigate,theme,set
             return entries.length>0&&<section className="spx-side-group" key={group.label}><h3>{group.label}</h3>{entries.map(renderEntry)}</section>;
           })}
         </nav>
-        <div className="spx-side-footer">{sideFooter.map(entry=>row(entry,false,false))}<div className="spx-side-profile"><ProfileMenu theme={theme} setTheme={setTheme} onAction={navigate} placement="sidebar" identity={real?.identity}/></div></div>
+        <div className="spx-side-footer">{sideFooter.map(entry=>row(entry,false,false))}<div className="spx-side-profile"><ProfileMenu theme={theme} setTheme={setTheme} onAction={navigate} placement="sidebar" identity={real?.identity} accounts={real?.accounts} account={real?.account} onAccount={real?.onAccount} presentation={real?.presentation}/></div></div>
       </LayoutGroup>
     </aside>
     {host&&createPortal(<AnimatePresence>{collapsed&&fly&&flyRect&&<motion.div ref={flyRef} className="spx-side-flyout spx-glass-material" role={fly.entry.children?"menu":"tooltip"} aria-label={fly.entry.name} style={{left:flyRect.right+12,top:Math.max(12,Math.min(flyRect.top,window.innerHeight-((fly.entry.children?.length??0)*38+60)))}} initial={reduced?false:{opacity:0,x:-5}} animate={{opacity:1,x:0}} exit={{opacity:0}} transition={{duration:reduced?0:.15}} onPointerEnter={()=>{if(dismissTimer.current)clearTimeout(dismissTimer.current);}} onPointerLeave={deferFly} onKeyDown={e=>{
