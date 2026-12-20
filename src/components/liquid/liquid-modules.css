@@ -1242,3 +1242,5 @@ html[data-spx-lm] .spx-profile-menu .lq-menu-caption { padding: 10px 12px 2px; f
   & :is(.module-tabs, .financial-module-tabs, .reports-module-tabs, .subscriptions-tabs, .report-tabs, .integration-tabs, .kyc-tabs, .push-tabs, .pv2-tabs, .social-tabs, .notification-filters, .vitrine-filters) > :is(a, button) svg { color: currentColor !important; stroke: currentColor; opacity: 1 !important; }
   & .subscriptions-date-group > :is(span, label) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 }
+:root .spx-liquid.spx-lm .spx-real-module .dashboard-realtime > * { align-self: center !important; grid-column: auto !important; grid-row: auto !important; }
+:root .spx-liquid.spx-lm .spx-real-module .dashboard-realtime.reconnecting > i { background: var(--lq-amber); }
