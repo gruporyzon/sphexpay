@@ -55,7 +55,7 @@ export function BottomNav({
   onAction, allowedEntries,
 }: {
   active: string;
-  allowedEntries?: {name:string;icon:LucideIcon}[];
+  allowedEntries?: {name:string;icon:import("./sidebarModel").SideIcon}[];
   onNavigate: (s: string) => void;
   onAction: (s: string) => void;
 }) {

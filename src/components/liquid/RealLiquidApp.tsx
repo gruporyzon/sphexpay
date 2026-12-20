@@ -27,6 +27,12 @@ import {useRealLiquidData,ready} from "./useRealLiquidData";
 import {balanceFor} from "../../features/finance/financeSummary";
 import type {PeriodFilter} from "../../types";
 import "./liquid.css";
+import "./liquid-modules.css";
+import {liquidUiEnabled} from "./liquidUi";
+import {moduleGlyph} from "./glyphs";
+import {TabBar} from "./TabBar";
+import {usePresentationData} from "./usePresentationData";
+import {PresentationToast} from "./PresentationToast";
 
 const LiquidPresentation=lazy(()=>import("./LiquidPresentation"));
 
@@ -40,7 +46,8 @@ const items={
  "Verificação":{path:"/app/verificacao",icon:ShieldCheck},"Afiliados":{path:"/app/afiliados",icon:Users},"Premiações":{path:"/app/premiacoes",icon:Gift},"Competição":{path:"/app/competicao",icon:Trophy},"Vitrine":{path:"/app/vitrine",icon:Store},"Social":{path:"/app/social",icon:UserRound},
 } as const;
 type Name=keyof typeof items;
-const entry=(name:Name,children?:Name[]):SideEntry=>({name,icon:items[name].icon,children:children?.map(n=>entry(n))});
+const lm=liquidUiEnabled();
+const entry=(name:Name,children?:Name[]):SideEntry=>({name,icon:(lm&&moduleGlyph[name])||items[name].icon,children:children?.map(n=>entry(n))});
 const groups=[{label:"Visão",entries:[entry("Visão geral"),entry("Relatórios")]},{label:"Vendas",entries:[entry("Vendas",["Vendas ao vivo"]),entry("Assinaturas"),entry("Clientes"),entry("Produtos",["Checkouts","Links de pagamento","Cupons","Fretes"])]},{label:"Dinheiro",entries:[entry("Financeiro"),entry("Repasses"),entry("Cobranças"),entry("Taxas"),entry("Reserva de imposto")]},{label:"Sistema",entries:[entry("Integrações"),entry("Configurações"),entry("Verificação"),entry("Afiliados"),entry("Premiações"),entry("Competição"),entry("Vitrine"),entry("Social")]}];
 const aliases:Record<string,Name>={"Cobrar":"Cobranças","Link de pagamento":"Links de pagamento","Abrir links de pagamento":"Links de pagamento","Sacar":"Repasses","Perfil":"Configurações","Dados da empresa":"Configurações","Nova ação":"Cobranças"};
 const brl=(cents:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",notation:Math.abs(cents)>=100000000?"compact":"standard"}).format(cents/100);
@@ -75,21 +82,23 @@ function RealShell({options}:{options:Workspace[]}){
  const canFinance=can("finance.read"),canSubscriptions=can("subscriptions.read"),canProducts=can("catalog.write"),canSales=can("sales.read");
  const presentationAllowed=!workspace&&canAccessDemo(user?.email)&&normalizeDemoEmail(user?.email)==="gruporyzon@gmail.com";
  const presenting=presentationAllowed&&pathname.replace(/\/$/,"")==="/app/apresentacao";
- const snapshot=useRealLiquidData(sellerId!,period,visitStart,{finance:canFinance,subscriptions:canSubscriptions,products:canProducts},!presenting);
+ const realSnapshot=useRealLiquidData(sellerId!,period,visitStart,{finance:canFinance,subscriptions:canSubscriptions,products:canProducts},!presenting);
+ const staging=presenting&&lm,show=usePresentationData(staging,period),snapshot=staging&&show.snapshot?show.snapshot:realSnapshot;
  const {data}=snapshot,sales=ready(data.sales),finance=ready(data.finance),subs=ready(data.subscriptions);
  const active=(Object.keys(items) as Name[]).sort((a,b)=>items[b].path.length-items[a].path.length).find(n=>n!=="Visão geral"&&(pathname===items[n].path||pathname.startsWith(items[n].path+"/")))??"Visão geral";
  const toggle=()=>setCollapsed(v=>{writeSidebarState(scope+"collapsed",!v);return !v});
  useEffect(()=>{const mq=matchMedia("(max-width:1279px)");const sync=()=>{if(readSidebarState<boolean|null>(scope+"collapsed",null)===null)setCollapsed(mq.matches)};const handler=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="b"&&matchMedia("(min-width:768px)").matches){e.preventDefault();setCollapsed(v=>{writeSidebarState(scope+"collapsed",!v);return !v})}};mq.addEventListener("change",sync);window.addEventListener("keydown",handler);return()=>{mq.removeEventListener("change",sync);window.removeEventListener("keydown",handler)}},[scope]);
  useEffect(()=>{if(preference!=="system")return;const mq=matchMedia("(prefers-color-scheme:dark)"),sync=()=>setTheme("system");mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[preference,setTheme]);
- useLayoutEffect(()=>{const root=document.documentElement;root.setAttribute("data-spx-liquid-theme",theme);return()=>root.removeAttribute("data-spx-liquid-theme")},[theme]);
+ useLayoutEffect(()=>{const root=document.documentElement;root.setAttribute("data-spx-liquid-theme",theme);if(lm)root.setAttribute("data-spx-lm","");return()=>{root.removeAttribute("data-spx-liquid-theme");root.removeAttribute("data-spx-lm")}},[theme]);
  useEffect(()=>{if(user?.id)void referralService.claimPending()},[user?.id]);
  useEffect(()=>{if(readSidebarState<string|null>(scope+"last-sales-visit",null)===null)writeSidebarState(scope+"last-sales-visit",visitStart)},[scope,visitStart]);
  useEffect(()=>{if(active==="Vendas"||active==="Vendas ao vivo"){const now=new Date().toISOString();writeSidebarState(scope+"last-sales-visit",now);setVisitStart(now)}},[active,scope]);
  useEffect(()=>{document.querySelector(".spx-liquid")?.scrollTo({top:0});setScrolled(false)},[pathname]);
  const name=String(user?.user_metadata?.full_name||user?.email?.split("@")[0]||"Minha conta"),identity={name,email:user?.email??"",account:workspace?.ownerName||"Minha conta"};
  const chooseAccount=(value:string)=>{if(value==="add"){navigate("/app/configuracoes");return}useWorkspaceStore.getState().setWorkspace(options.find(w=>w.ownerId===value)??null);location.assign("/app")};
+ useEffect(()=>{if(!staging)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("[role=dialog]"))navigate("/app")};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[staging,navigate]);
  const onAction=(name:string)=>{
-  if(name==="Apresentação"){if(presentationAllowed)navigate("/app/apresentacao");return}
+  if(name==="Apresentação"){if(presentationAllowed)navigate(staging?"/app":"/app/apresentacao");return}
   if(name==="Perfil"){navigate("/app/configuracoes?secao=Perfil");return}
   if(name==="Sair"){useWorkspaceStore.getState().setWorkspace(null);void signOut().then(()=>navigate("/entrar",{replace:true}));return}
   if(name==="Nova ação"){const target=(["Cobranças","Links de pagamento","Produtos"] as Name[]).find(allowed);if(target)navigate(items[target].path);return}
@@ -98,7 +107,7 @@ function RealShell({options}:{options:Workspace[]}){
   if(target in items&&allowed(target))navigate(items[target].path);
  };
  const visibleGroups=groups.map(g=>({...g,entries:g.entries.filter(e=>allowed(e.name as Name)).map(e=>({...e,children:e.children?.filter(c=>allowed(c.name as Name))}))})).filter(g=>g.entries.length);
- const footer=[entry("Notificações"),{name:"Suporte",icon:CircleHelp}];
+ const footer=[entry("Notificações"),{name:"Suporte",icon:(lm&&moduleGlyph.Suporte)||CircleHelp}];
  const accounts=[{value:"own",label:"Minha conta"},...options.map(w=>({value:w.ownerId,label:w.ownerName||w.ownerEmail}))];
  const activity=useMemo(()=>{
   const approved=(sales?.today??[]).filter(r=>r.status==="approved"&&r.currency==="BRL"),todayAmount=approved.reduce((sum,r)=>sum+(r.grossAmountCents??r.amountCents),0);
@@ -107,14 +116,14 @@ function RealShell({options}:{options:Workspace[]}){
   return{todayAmount,sparkline:"M1 17 "+points.join(" "),signature:approved.slice(0,40).map(r=>r.transactionId).join("|")};
  },[sales?.today]);
  const events=useMemo(()=>({Vendas:(sales?.sinceVisit??[]).filter(r=>r.status==="approved").map(r=>r.transactionId),Repasses:finance?.mode==="live"?finance.payouts.filter(p=>p.status==="failed"||p.status==="pending").map(p=>p.id+":"+p.status):[],Assinaturas:subs&&!subs.truncated?subs.items.filter(r=>r.status==="past_due"||r.status==="inactive").map(r=>r.id+":"+r.status+":"+r.statusChangedAt):[]}),[sales,finance,subs]);
- const real:RealSidebar={scope,groups:visibleGroups,footer,accounts,account:workspace?.ownerId??"own",onAccount:chooseAccount,identity,events,today:sales&&canSales?brl(activity.todayAmount):"—",balance:finance?.mode==="live"&&finance.connected?brl(balanceFor(finance.balance.available)):"—",sparkline:activity.sparkline,signature:activity.signature,presentation:presentationAllowed,actions:[{id:"link",name:"Abrir links de pagamento",group:"Ações",icon:Link2,target:"Links de pagamento"},{id:"withdraw",name:"Sacar",group:"Ações",icon:Wallet,target:"Repasses"},{id:"charge",name:"Cobrar",group:"Ações",icon:ReceiptText,target:"Cobranças"}].filter(r=>allowed(r.target as Name))};
+ const real:RealSidebar={scope,groups:visibleGroups,footer,accounts,account:workspace?.ownerId??"own",onAccount:chooseAccount,identity,events,today:staging?brl(show.todayCents):sales&&canSales?brl(activity.todayAmount):"—",balance:finance?.mode==="live"&&finance.connected?brl(balanceFor(finance.balance.available)):"—",sparkline:activity.sparkline,signature:activity.signature,presentation:presentationAllowed,actions:[{id:"link",name:"Abrir links de pagamento",group:"Ações",icon:Link2,target:"Links de pagamento"},{id:"withdraw",name:"Sacar",group:"Ações",icon:Wallet,target:"Repasses"},{id:"charge",name:"Cobrar",group:"Ações",icon:ReceiptText,target:"Cobranças"}].filter(r=>allowed(r.target as Name))};
  const visibleEntries=visibleGroups.flatMap(g=>g.entries.flatMap(e=>[e,...(e.children??[])]));
- if(presenting)return <Suspense fallback={<div className="spx-real-gate" role="status">Preparando apresentação…</div>}><LiquidPresentation theme={theme} onExit={()=>navigate("/app")} onSettings={()=>navigate("/app/configuracoes?secao=Apresenta%C3%A7%C3%A3o")}/></Suspense>;
- return <MotionConfig reducedMotion="user"><div className={"spx-liquid spx-real-app spx-"+theme+(collapsed?" side-collapsed":"")} onScroll={e=>setScrolled(e.currentTarget.scrollTop>60)}>
-  <LocaleDocument/><WorkspaceSelectMenu/><KycCompletionPrompt/>
+ if(presenting&&!lm)return <Suspense fallback={<div className="spx-real-gate" role="status">Preparando apresentação…</div>}><LiquidPresentation theme={theme} onExit={()=>navigate("/app")} onSettings={()=>navigate("/app/configuracoes?secao=Apresenta%C3%A7%C3%A3o")}/></Suspense>;
+ return <MotionConfig reducedMotion="user"><div className={"spx-liquid spx-real-app spx-"+theme+(lm?" spx-lm":"")+(collapsed?" side-collapsed":"")} onScroll={e=>setScrolled(e.currentTarget.scrollTop>60)}>
+  <LocaleDocument/><WorkspaceSelectMenu/>{!staging&&<KycCompletionPrompt/>}
   <DesktopSidebar real={real} active={active} collapsed={collapsed} onCollapse={toggle} onNavigate={onAction} theme={preference} setTheme={setTheme} rows={emptyRows} onTransaction={()=>{}}/>
-  <div className="spx-main"><header className={"spx-top "+(scrolled?"is-scrolled":"")}><div className="spx-top-left"><div className="spx-breadcrumb">Operacional <ChevronRight size={13}/><b>{active}</b></div><span className="spx-mobile-greeting">{scrolled||active!=="Visão geral"?active:"Olá, "+name.split(" ")[0]}</span></div><div className="spx-top-right"><LanguagePicker/><NotificationBell/><ProfileMenu identity={identity} theme={preference} setTheme={setTheme} onAction={onAction} accounts={accounts} account={real.account} onAccount={chooseAccount} presentation={presentationAllowed}/></div></header>
-  <main id="workspace-content" tabIndex={-1}><MemberRouteGuard>{pathname.replace(/\/$/,"")==="/app"?<RealLiquidDashboard snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} onAction={onAction} allowedActions={["Cobrar","Link de pagamento","Sacar","Produtos"].filter(n=>allowed(aliases[n]??n as Name))} canReports={allowed("Relatórios")}/>:<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><Outlet context={{presentationAllowed}}/></div></div>}</MemberRouteGuard></main></div>
-  <BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/><WorkspaceHelp keyboardShortcut={false}/>
+  <div className="spx-main"><header className={"spx-top "+(scrolled?"is-scrolled":"")}><div className="spx-top-left"><div className="spx-breadcrumb">Operacional <ChevronRight size={13}/><b>{active}</b></div><span className="spx-mobile-greeting">{scrolled||active!=="Visão geral"?active:"Olá, "+name.split(" ")[0]}</span></div><div className="spx-top-right"><LanguagePicker/><NotificationBell/><ProfileMenu identity={identity} theme={preference} setTheme={setTheme} onAction={onAction} accounts={accounts} account={real.account} onAccount={chooseAccount} presentation={presentationAllowed} presenting={staging}/></div></header>
+  <main id="workspace-content" tabIndex={-1}><MemberRouteGuard>{pathname.replace(/\/$/,"")==="/app"||staging?<RealLiquidDashboard snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} onAction={onAction} allowedActions={["Cobrar","Link de pagamento","Sacar","Produtos"].filter(n=>allowed(aliases[n]??n as Name))} canReports={allowed("Relatórios")}/>:<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><Outlet context={{presentationAllowed,liquid:lm}}/></div></div>}</MemberRouteGuard></main></div>
+  {lm?<TabBar active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>:<BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>}<WorkspaceHelp keyboardShortcut={false}/>{staging&&<PresentationToast event={show.event} onClose={show.closeEvent} quiet/>}
  </div></MotionConfig>;
 }

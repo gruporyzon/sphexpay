@@ -15,19 +15,24 @@ import {
   X,
 } from "lucide-react";
 import { GlassSelect } from "./GlassSelect";
+import { liquidUiEnabled } from "./liquidUi";
+import { G } from "./glyphs";
+import { tapFeedback } from "../../lib/tapFeedback";
+
+const lm = liquidUiEnabled();
 import type { Theme } from "./model";
 export function ProfileMenu({
   theme,
   setTheme,
   onAction,
-  placement = "header", identity, accounts, account, onAccount, presentation,
+  placement = "header", identity, accounts, account, onAccount, presentation, presenting,
 }: {
   theme: Theme;
   setTheme: (t: Theme) => void;
   onAction: (s: string) => void;
   placement?: "header" | "sidebar";
   identity?: {name:string;email:string;account:string};
-  accounts?: {value:string;label:string}[]; account?:string; onAccount?:(value:string)=>void; presentation?:boolean;
+  accounts?: {value:string;label:string}[]; account?:string; onAccount?:(value:string)=>void; presentation?:boolean; presenting?:boolean;
 }) {
   const [open, setOpen] = useState(false),
     [anchor, setAnchor] = useState({ top: 64, right: 16, left: 16, bottom: 16 }),
@@ -178,6 +183,45 @@ export function ProfileMenu({
                     <X size={18} />
                   </button>
                 </header>
+                {lm ? (
+                  <>
+                    <div className="lq-menu-group">
+                      {[{ label: "Perfil", icon: G.profile }, { label: "Dados da empresa", icon: G.company }, ...(presentation ? [{ label: "Apresentação", icon: G.presentation }] : [])].map(({ label, icon: Icon }) => (
+                        <button type="button" className="spx-menu-row" key={label} onClick={() => { tapFeedback(); close(); onAction(label); }}>
+                          <span className="lq-app-icon is-small" style={{ "--tint": label === "Perfil" ? "#0080ff" : label === "Apresentação" ? "#ff9f0a" : "#8e8e93" } as React.CSSProperties}><Icon size={18} weight="fill" /></span>
+                          {label === "Apresentação" && presenting ? "Encerrar apresentação" : label}
+                          <G.chevron size={14} />
+                        </button>
+                      ))}
+                    </div>
+                    {accounts && accounts.length > 1 && account && onAccount && <div className="spx-profile-account"><label>Conta ativa</label><GlassSelect label="Alternar conta" className="spx-chip" value={account} options={accounts} onChange={value => { close(); onAccount(value); }} /></div>}
+                    <div className="lq-menu-caption">Aparência</div>
+                    <div className="lq-theme-switch" role="group" aria-label="Tema">
+                      {([{ id: "light", label: "Claro", icon: G.sun }, { id: "dark", label: "Escuro", icon: G.moon }, { id: "system", label: "Sistema", icon: G.system }] as const).map(({ id, label, icon: Icon }) => (
+                        <button type="button" key={id} aria-pressed={theme === id} onClick={() => { tapFeedback(); setTheme(id); }}>
+                          {theme === id && <motion.i layoutId="lq-theme-thumb" className="lq-theme-thumb" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }} />}
+                          <Icon size={16} weight={theme === id ? "fill" : "regular"} />
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="lq-menu-group">
+                      {[{ label: "Notificações", icon: G.notifications, tint: "#ff453a" }, { label: "Suporte", icon: G.support, tint: "#636366" }].map(({ label, icon: Icon, tint }) => (
+                        <button type="button" className="spx-menu-row" key={label} onClick={() => { tapFeedback(); close(); onAction(label); }}>
+                          <span className="lq-app-icon is-small" style={{ "--tint": tint } as React.CSSProperties}><Icon size={18} weight="fill" /></span>
+                          {label}
+                          <G.chevron size={14} />
+                        </button>
+                      ))}
+                    </div>
+                    <div className="lq-menu-group">
+                      <button type="button" className="spx-menu-row spx-negative" onClick={() => { close(); onAction("Sair"); }}>
+                        <span className="lq-app-icon is-small" style={{ "--tint": "#ff3b30" } as React.CSSProperties}><G.signOut size={18} weight="bold" /></span>
+                        Sair da conta
+                      </button>
+                    </div>
+                  </>
+                ) : (<>
                 {items.slice(0, 2).map(({ label, icon: Icon }, i) => (
                   <motion.button
                     initial={reduced ? false : { opacity: 0, y: 6 }}
@@ -237,6 +281,7 @@ export function ProfileMenu({
                     <ChevronRight size={15} />
                   </motion.button>
                 ))}
+                </>)}
               </motion.section>
             </>
           )}

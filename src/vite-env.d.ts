@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_GOOGLE_OAUTH?: string
   readonly VITE_ENABLE_APPLE_OAUTH?: string
   readonly VITE_ENABLE_LIQUID_PREVIEW?: 'true' | 'false'
+  readonly VITE_LIQUID_UI?: 'on' | 'off'
 }
 
 interface ImportMeta { readonly env: ImportMetaEnv }
