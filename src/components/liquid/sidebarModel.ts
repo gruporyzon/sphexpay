@@ -1,6 +1,7 @@
 import { ArrowLeftRight, BarChart3, Bell, CircleHelp, CreditCard, Handshake, LayoutDashboard, Link2, Package, Plug, Repeat2, Settings, ShieldCheck, Tag, Ticket, Users, Wallet, type LucideIcon } from "lucide-react";
 import type { Transaction } from "./model";
-export type SideEntry = { name: string; icon: LucideIcon; children?: SideEntry[] };
+export type SideIcon = LucideIcon | import("react").ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+export type SideEntry = { name: string; icon: SideIcon; children?: SideEntry[] };
 export const sideGroups: { label: string; entries: SideEntry[] }[] = [
   { label: "Visão", entries: [{ name: "Visão geral", icon: LayoutDashboard }, { name: "Relatórios", icon: BarChart3 }] },
   { label: "Vendas", entries: [

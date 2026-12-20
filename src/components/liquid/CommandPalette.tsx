@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, ArrowUpRight, CreditCard, CornerDownLeft, Link2, Package, Search, Users, Wallet, X, type LucideIcon } from "lucide-react";
+import type { SideIcon } from "./sidebarModel";
+import { ArrowDown, ArrowUp, ArrowUpRight, CreditCard, CornerDownLeft, Link2, Package, Search, Users, Wallet, X } from "lucide-react";
 import { allPages, type SideEntry } from "./sidebarModel";
 import { money, type Transaction } from "./model";
 
-export type Result = { id: string; name: string; group: string; detail?: string; icon: LucideIcon; target?: string; transaction?: Transaction };
+export type Result = { id: string; name: string; group: string; detail?: string; icon: SideIcon; target?: string; transaction?: Transaction };
 const actions: Result[] = [
   { id: "action-link", name: "Criar link de pagamento", group: "Ações", icon: Link2, target: "Criar link de pagamento" },
   { id: "action-withdraw", name: "Sacar", group: "Ações", icon: Wallet, target: "Sacar" },

@@ -26,7 +26,7 @@ export function PresentationSettings(){
   <section className="spx-scenario-section"><div className="spx-scenario-section-title"><SlidersHorizontal size={18}/><h3>Resultado inicial</h3></div><div className="spx-scenario-presets">{presentationPresets.map(p=><button type="button" key={p.label} className="spx-scenario-secondary" onClick={()=>{setConfig({...p.config});setMessage('')}}>{p.label}</button>)}</div>
    <div className="spx-scenario-form">
     <NumberField label="Volume processado" value={config.volume} onChange={number('volume')} suffix="R$" min={1} max={100000000} step={.01}/>
-    <NumberField label="Vendas aprovadas" value={config.sales} onChange={number('sales')} min={1} max={1500}/>
+    <NumberField label="Vendas aprovadas" value={config.sales} onChange={number('sales')} min={1} max={10000}/>
     <NumberField label="Taxa de aprovação" value={config.approval} onChange={number('approval')} suffix="%" min={50} max={100} step={.1}/>
     <NumberField label="Taxas da operação" value={config.fee} onChange={number('fee')} suffix="%" min={0} max={50} step={.1}/>
     <NumberField label="Variação vs. anterior" value={config.growth} onChange={number('growth')} suffix="%" min={-80} max={500} step={.1}/>
