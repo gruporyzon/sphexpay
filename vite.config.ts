@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   define: {
+    // Prévias da Vercel abrem direto no painel com dados fictícios (src/preview/showcase.ts).
+    'import.meta.env.VITE_SHOWCASE': JSON.stringify(process.env.VERCEL_ENV === 'preview' || process.env.SPX_SHOWCASE === 'true' ? 'true' : 'false'),
     'import.meta.env.VITE_ENABLE_LIQUID_PREVIEW': JSON.stringify(
       process.env.VERCEL_ENV === 'preview' && process.env.VITE_ENABLE_LIQUID_PREVIEW === 'true' ? 'true' : 'false'
     ),

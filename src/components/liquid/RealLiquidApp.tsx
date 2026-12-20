@@ -33,6 +33,7 @@ import {moduleGlyph} from "./glyphs";
 import {TabBar} from "./TabBar";
 import {usePresentationData} from "./usePresentationData";
 import {PresentationToast} from "./PresentationToast";
+import {isShowcase} from "../../preview/showcase";
 
 const LiquidPresentation=lazy(()=>import("./LiquidPresentation"));
 
@@ -83,7 +84,7 @@ function RealShell({options}:{options:Workspace[]}){
  const presentationAllowed=!workspace&&canAccessDemo(user?.email)&&normalizeDemoEmail(user?.email)==="gruporyzon@gmail.com";
  const presenting=presentationAllowed&&pathname.replace(/\/$/,"")==="/app/apresentacao";
  const realSnapshot=useRealLiquidData(sellerId!,period,visitStart,{finance:canFinance,subscriptions:canSubscriptions,products:canProducts},!presenting);
- const staging=presenting&&lm,show=usePresentationData(staging,period),snapshot=staging&&show.snapshot?show.snapshot:realSnapshot;
+ const staging=presenting&&lm,simulated=staging||(isShowcase&&lm),show=usePresentationData(simulated,period),snapshot=simulated&&show.snapshot?show.snapshot:realSnapshot;
  const {data}=snapshot,sales=ready(data.sales),finance=ready(data.finance),subs=ready(data.subscriptions);
  const active=(Object.keys(items) as Name[]).sort((a,b)=>items[b].path.length-items[a].path.length).find(n=>n!=="Visão geral"&&(pathname===items[n].path||pathname.startsWith(items[n].path+"/")))??"Visão geral";
  const toggle=()=>setCollapsed(v=>{writeSidebarState(scope+"collapsed",!v);return !v});
@@ -116,14 +117,14 @@ function RealShell({options}:{options:Workspace[]}){
   return{todayAmount,sparkline:"M1 17 "+points.join(" "),signature:approved.slice(0,40).map(r=>r.transactionId).join("|")};
  },[sales?.today]);
  const events=useMemo(()=>({Vendas:(sales?.sinceVisit??[]).filter(r=>r.status==="approved").map(r=>r.transactionId),Repasses:finance?.mode==="live"?finance.payouts.filter(p=>p.status==="failed"||p.status==="pending").map(p=>p.id+":"+p.status):[],Assinaturas:subs&&!subs.truncated?subs.items.filter(r=>r.status==="past_due"||r.status==="inactive").map(r=>r.id+":"+r.status+":"+r.statusChangedAt):[]}),[sales,finance,subs]);
- const real:RealSidebar={scope,groups:visibleGroups,footer,accounts,account:workspace?.ownerId??"own",onAccount:chooseAccount,identity,events,today:staging?brl(show.todayCents):sales&&canSales?brl(activity.todayAmount):"—",balance:finance?.mode==="live"&&finance.connected?brl(balanceFor(finance.balance.available)):"—",sparkline:activity.sparkline,signature:activity.signature,presentation:presentationAllowed,actions:[{id:"link",name:"Abrir links de pagamento",group:"Ações",icon:Link2,target:"Links de pagamento"},{id:"withdraw",name:"Sacar",group:"Ações",icon:Wallet,target:"Repasses"},{id:"charge",name:"Cobrar",group:"Ações",icon:ReceiptText,target:"Cobranças"}].filter(r=>allowed(r.target as Name))};
+ const real:RealSidebar={scope,groups:visibleGroups,footer,accounts,account:workspace?.ownerId??"own",onAccount:chooseAccount,identity,events,today:simulated?brl(show.todayCents):sales&&canSales?brl(activity.todayAmount):"—",balance:finance?.mode==="live"&&finance.connected?brl(balanceFor(finance.balance.available)):"—",sparkline:activity.sparkline,signature:activity.signature,presentation:presentationAllowed,actions:[{id:"link",name:"Abrir links de pagamento",group:"Ações",icon:Link2,target:"Links de pagamento"},{id:"withdraw",name:"Sacar",group:"Ações",icon:Wallet,target:"Repasses"},{id:"charge",name:"Cobrar",group:"Ações",icon:ReceiptText,target:"Cobranças"}].filter(r=>allowed(r.target as Name))};
  const visibleEntries=visibleGroups.flatMap(g=>g.entries.flatMap(e=>[e,...(e.children??[])]));
  if(presenting&&!lm)return <Suspense fallback={<div className="spx-real-gate" role="status">Preparando apresentação…</div>}><LiquidPresentation theme={theme} onExit={()=>navigate("/app")} onSettings={()=>navigate("/app/configuracoes?secao=Apresenta%C3%A7%C3%A3o")}/></Suspense>;
  return <MotionConfig reducedMotion="user"><div className={"spx-liquid spx-real-app spx-"+theme+(lm?" spx-lm":"")+(collapsed?" side-collapsed":"")} onScroll={e=>setScrolled(e.currentTarget.scrollTop>60)}>
-  <LocaleDocument/><WorkspaceSelectMenu/>{!staging&&<KycCompletionPrompt/>}
+  <LocaleDocument/><WorkspaceSelectMenu/>{!simulated&&<KycCompletionPrompt/>}
   <DesktopSidebar real={real} active={active} collapsed={collapsed} onCollapse={toggle} onNavigate={onAction} theme={preference} setTheme={setTheme} rows={emptyRows} onTransaction={()=>{}}/>
   <div className="spx-main"><header className={"spx-top "+(scrolled?"is-scrolled":"")}><div className="spx-top-left"><div className="spx-breadcrumb">Operacional <ChevronRight size={13}/><b>{active}</b></div><span className="spx-mobile-greeting">{scrolled||active!=="Visão geral"?active:"Olá, "+name.split(" ")[0]}</span></div><div className="spx-top-right"><LanguagePicker/><NotificationBell/><ProfileMenu identity={identity} theme={preference} setTheme={setTheme} onAction={onAction} accounts={accounts} account={real.account} onAccount={chooseAccount} presentation={presentationAllowed} presenting={staging}/></div></header>
   <main id="workspace-content" tabIndex={-1}><MemberRouteGuard>{pathname.replace(/\/$/,"")==="/app"||staging?<RealLiquidDashboard snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} onAction={onAction} allowedActions={["Cobrar","Link de pagamento","Sacar","Produtos"].filter(n=>allowed(aliases[n]??n as Name))} canReports={allowed("Relatórios")}/>:<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><Outlet context={{presentationAllowed,liquid:lm}}/></div></div>}</MemberRouteGuard></main></div>
-  {lm?<TabBar active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>:<BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>}<WorkspaceHelp keyboardShortcut={false}/>{staging&&<PresentationToast event={show.event} onClose={show.closeEvent} quiet/>}
+  {lm?<TabBar active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>:<BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>}<WorkspaceHelp keyboardShortcut={false}/>{simulated&&<PresentationToast event={show.event} onClose={show.closeEvent} quiet/>}
  </div></MotionConfig>;
 }
