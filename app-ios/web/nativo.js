@@ -17,17 +17,21 @@ export const cofre={
   if(!noIphone)return localStorage.getItem(k)
   if(k in memoria)return memoria[k]
   const v=await tenta(async()=>(await N.cofreLe({chave:k})).valor??null,null);if(v)return memoria[k]=v
-  return await tenta(async()=>(await N.arquivoLe({nome:arq(k)})).texto||null,null)
+  const a=await tenta(async()=>(await N.arquivoLe({nome:arq(k)})).texto||null,null);if(a)return memoria[k]=a
+  return tenta(async()=>localStorage.getItem(k),null)
  },
  setItem:async(k,v)=>{
   if(!noIphone)return localStorage.setItem(k,v)
   memoria[k]=v
-  try{await N.cofreGrava({chave:k,valor:v});if((await N.cofreLe({chave:k})).valor!==v)throw new Error('leitura');cofreEstado.modo='chaves';N.arquivoApaga({nome:arq(k)}).catch(()=>{});return}catch(e){cofreEstado.erro=String(e?.code||e?.message||'')}
-  cofreEstado.modo=await tenta(async()=>{await N.arquivoGrava({nome:arq(k),texto:v});return'arquivo'},'memoria')
+  try{await N.cofreGrava({chave:k,valor:v});if((await N.cofreLe({chave:k})).valor!==v)throw new Error('leitura');cofreEstado.modo='chaves';N.arquivoApaga({nome:arq(k)}).catch(()=>{});await tenta(async()=>localStorage.removeItem(k));return}catch(e){await tenta(()=>N.cofreApaga({chave:k}));cofreEstado.erro=String(e?.code||e?.message||'')}
+  cofreEstado.modo=await tenta(async()=>{await N.arquivoGrava({nome:arq(k),texto:v});if((await N.arquivoLe({nome:arq(k)})).texto!==v)throw new Error('leitura');return'arquivo'},'')
+  // último recurso: a área só deste app no iPhone. Sem isto, a pessoa teria de entrar de novo a cada abertura.
+  if(!cofreEstado.modo)cofreEstado.modo=await tenta(async()=>{localStorage.setItem(k,v);return'app'},'memoria')
+  else await tenta(async()=>localStorage.removeItem(k))
  },
  removeItem:async k=>{
   if(!noIphone)return localStorage.removeItem(k)
-  delete memoria[k];await tenta(()=>N.cofreApaga({chave:k}));await tenta(()=>N.arquivoApaga({nome:arq(k)}))
+  delete memoria[k];await tenta(()=>N.cofreApaga({chave:k}));await tenta(()=>N.arquivoApaga({nome:arq(k)}));await tenta(async()=>localStorage.removeItem(k))
  }
 }
 // Teclado: sem a barra de setas em cima; a tela recebe a altura e se ajusta junto.

@@ -10,16 +10,17 @@ const srv=createServer((q,r)=>{try{const f=q.url==='/'?'/index.html':q.url;r.set
 const base=`http://localhost:${srv.address().port}/`
 const b=await chromium.launch({args:['--no-sandbox'],executablePath:process.env.CHROME||undefined}),cx=await b.newContext({viewport:{width:393,height:+alt},deviceScaleFactor:1.5,colorScheme:cor,hasTouch:true,bypassCSP:false}),p=await cx.newPage()
 let falhas=0;const erro=(...a)=>{falhas++;console.log('FALHA',...a)}
-p.on('pageerror',e=>erro(e.message));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|ERR_|Failed to load/.test(m.text()))erro(m.text())})
+p.on('pageerror',e=>erro(e.message));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|ERR_|Failed to load|navigator\.vibrate/.test(m.text()))erro(m.text())})
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),user={id:'11111111-1111-4111-8111-111111111111',email:'vendedor@exemplo.com',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{full_name:'Loja <b>Exemplo</b>'},created_at:new Date().toISOString()},exp=Math.floor(Date.now()/1e3)+3600
 const sessao={access_token:`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:user.id,exp,aal:'aal1'})}.eHg`,token_type:'bearer',expires_in:3600,expires_at:exp,refresh_token:'r',user}
 const agora=Date.now(),D=864e5,tx=[];if(caso==='cheio')for(let i=0;i<70;i++){const t=new Date(agora-i*i*4.2e5-6e4).toISOString(),s=i%9===4?'pending':i%11===5?'refunded':'approved',c=[49700,4790,19700][i%3];tx.push({transaction_id:'t'+i,product_name:['Mentoria <script>','E-book Funil','Curso Tráfego'][i%3],customer_name:'Cliente '+i,payment_method:['pix','card','boleto'][i%3],status:s,amount_cents:c,fee_cents:Math.round(c*.04),net_amount_cents:null,currency:'BRL',occurred_at:t,financial_at:t})}
-let cobrancas=[],pedidos=[]
+let cobrancas=[],pedidos=[],nuvem=null,semRede=false
 const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','access-control-expose-headers':'*'},js=(r,o,s=200)=>r.fulfill({status:s,headers:H,contentType:'application/json',body:JSON.stringify(o)})
 await cx.route(/supabase\.co|sphexpay\.com\.br/,async r=>{const q=r.request(),u=q.url();if(q.method()==='OPTIONS')return r.fulfill({status:200,headers:H})
- if(u.includes('/token'))return JSON.parse(q.postData()).password==='certa'?js(r,sessao):js(r,{code:'invalid_credentials',message:'Invalid login credentials'},400)
+ if(semRede)return r.abort();if(u.includes('grant_type=refresh_token'))return js(r,{...sessao,refresh_token:'r2'});if(u.includes('/token'))return JSON.parse(q.postData()).password==='certa'?js(r,sessao):js(r,{code:'invalid_credentials',message:'Invalid login credentials'},400)
  if(/\/(otp|recover|signup|resend)/.test(u)){pedidos.push(u.match(/v1\/(\w+)/)[1]);return js(r,u.includes('signup')?{...user,identities:[{}]}:{})}
  if(u.includes('/verify')){const c=JSON.parse(q.postData());pedidos.push('verify:'+c.type);return c.token==='12345678'?js(r,sessao):js(r,{code:'otp_expired',message:'Token has expired or is invalid'},403)}
+ if(u.includes('app_wallet_cards')){if(q.method()==='GET')return js(r,nuvem?[{cards:nuvem}]:[]);nuvem=JSON.parse(q.postData()).cards;return js(r,null,201)}
  if(u.includes('security_audit_log'))return js(r,pedidos.includes('aceite')?[{id:1}]:[]);if(u.includes('record_security_event')){const c=JSON.parse(q.postData());if(c.p_event_type!=='legal_accepted'||!c.p_metadata.versao)erro('aceite',c);pedidos.push('aceite');return js(r,null)}
  if(u.includes('/auth/v1/user')&&q.method()==='PUT')pedidos.push('senha');if(u.includes('/auth/v1/user'))return js(r,user);if(u.includes('/logout'))return js(r,{})
  if(caso==='fora')return r.abort()
@@ -61,6 +62,11 @@ await toca('#tb1 [data-a="ir:globo"]');await esp(900);await foto('globo');await 
 await toca('.tb.on [data-a="ir:perfil"]');await esp(800);await foto('perfil');for(const k of['pers','seg','dados','sup','leg','wid']){await toca(`.ps.on [data-a="ir:${k}"]`);await esp(750);await foto(k);await p.locator('.ps.on [data-a=volta]').last().click();await esp(700)}
 await toca('.ps.on [data-a="ir:palco"]');await esp(700);await toca('.ps.on [data-a=liga]');await esp(2600);await foto('palco');await p.locator('.ps.on [data-a=volta]').last().click();await esp(600);await p.locator('.ps.on [data-a=volta]').last().click();await esp(700);await toca('#nv button[data-k="0"]');await esp(1200);await foto('demo');await p.evaluate(()=>document.getElementById('tb0').scrollTop=430);await esp(700);await foto('demo-meio');await p.evaluate(()=>document.getElementById('tb0').scrollTop=0)
 if(!await p.locator('#tb0 .tg').count())erro('selo de demonstração sumiu')
+// reabrir o app: continua na conta, os cartões voltam da conta e, sem internet, a sessão não se perde
+const dentro=()=>p.evaluate(()=>document.getElementById('en').classList.contains('of')&&!document.getElementById('nv').classList.contains('of'))
+nuvem=[{id:'cartao-da-conta-1',src:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q=='}]
+await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('cartoes-')).forEach(k=>localStorage.removeItem(k)));await p.reload();await esp(2500);if(!await dentro())erro('pediu login ao reabrir');if(await p.locator('#tb0 .pi img').count()!==1)erro('cartão da conta não voltou');await foto('reabriu')
+await p.evaluate(()=>{const s=JSON.parse(localStorage['sphexpay-app']);s.expires_at=1;localStorage['sphexpay-app']=JSON.stringify(s)});semRede=true;await p.reload();await esp(8200);if(!/continua na sua conta/.test(await p.textContent('#al')))erro('sem internet não avisou');await foto('sem-internet');semRede=false;await toca('[data-a=retoma]');await esp(3500);if(!await dentro())erro('não voltou com a internet')
 await p.evaluate(()=>document.querySelector('.tb.on [data-a="ir:perfil"]').click());await esp(700);await p.locator('.ps.on [data-a=sair]').click();await esp(1600);await foto('saiu')
 if(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('sphexpay-app')&&/access_token/.test(localStorage[k]))))erro('sessão ficou guardada depois de sair')
 console.log(falhas?`${falhas} falha(s)`:'tudo certo',caso,cor,alt);await b.close();srv.close();process.exit(falhas?1:0)

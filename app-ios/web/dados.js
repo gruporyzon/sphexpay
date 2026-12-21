@@ -75,7 +75,7 @@ export const erroLogin=e=>{const m=String(e?.message||'').toLowerCase(),c=String
  if(m.includes('invalid email')||c==='email_address_invalid')return'Confira o e-mail digitado.'
  if(m.includes('fetch')||m.includes('network')||m.includes('load failed'))return'Sem conexão. Verifique sua internet.'
  const x=limpa(c||cofreEstado.erro||e?.message).slice(0,40);return'Não deu certo agora. Tente de novo.'+(x?` (${x})`:'')}
-export async function pedeCodigo(){const{data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'}
+export async function pedeCodigo(){const{data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;return data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'}
 export async function confereCodigo(code){
  const{data,error}=await sb.auth.mfa.listFactors();if(error)throw error
  const f=data.totp.find(x=>x.status==='verified');if(!f)throw new Error('mfa')
@@ -97,3 +97,15 @@ export const forca=s=>[s.length>=8,/[A-Z]/.test(s),/[a-z]/.test(s),/\d/.test(s),
 // Aceite dos termos: fica no registro de segurança do banco, com a data do servidor. Cada conta só lê o próprio.
 export async function aceitou(versao){const{data,error}=await sb.from('security_audit_log').select('id').eq('event_type','legal_accepted').contains('metadata',{versao}).limit(1);if(error)throw error;return data.length>0}
 export async function registraAceite(versao){const{error}=await sb.rpc('record_security_event',{p_event_type:'legal_accepted',p_metadata:{versao,documentos:['termos','privacidade','cookies'],origem:'app-ios'}});if(error)throw error}
+// Ao abrir: 'login' só quando não há sessão mesmo. Sem internet, a sessão continua guardada e dá para tentar de novo.
+export async function retoma(){
+ const guardada=await cofre.getItem('sphexpay-app')
+ if(!guardada)return{estado:'login'}
+ // com o acesso vencido e sem internet, a biblioteca insiste por 30 s: a tela não espera tanto
+ const{data:{session},error}=await Promise.race([sb.auth.getSession(),new Promise(ok=>setTimeout(()=>ok({data:{session:null},error:{name:'AuthRetryableFetchError'}}),7000))])
+ if(!session)return{estado:error&&(error.name==='AuthRetryableFetchError'||!error.status)&&await cofre.getItem('sphexpay-app')?'fora':'login'}
+ try{return await pedeCodigo()?{estado:'login'}:{estado:'ok',user:session.user}}catch{return{estado:'fora'}}
+}
+// Cartões (só a arte) guardados na conta: aparecem em qualquer iPhone em que ela entrar.
+export async function cartoesLe(uid){const{data,error}=await sb.from('app_wallet_cards').select('cards').eq('user_id',uid).maybeSingle();if(error)throw error;return data?data.cards:null}
+export async function cartoesGrava(uid,cards){const{error}=await sb.from('app_wallet_cards').upsert({user_id:uid,cards,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
