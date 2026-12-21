@@ -14,14 +14,13 @@ describe('entrada direta na rota protegida',()=>{
  it('disponibiliza o Dashboard imediatamente após validar a sessão, sem animação de abertura',()=>{
   mocks.auth={user:{id:'user'},loading:true}
   const view=render(<ProtectedDashboard/>)
-  expect(screen.getByText('Validando acesso seguro')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Carregando')
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
   mocks.auth={user:{id:'user'},loading:false}
   view.rerender(<ProtectedDashboard/>)
   const dashboard=screen.getByRole('button',{name:'Dashboard disponível'})
   expect(dashboard).toBeVisible()
   expect(dashboard.closest('[inert]')).toBeNull()
-  expect(screen.queryByText('Validando acesso seguro')).not.toBeInTheDocument()
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
  })
  it('preserva o redirecionamento ao login e a rota de retorno sem sessão',()=>{
