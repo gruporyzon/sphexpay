@@ -26,6 +26,11 @@ export const avisosPede=()=>noIphone?tenta(()=>N.avisosPede(),{estado:'negado'})
 export const agenda=itens=>noIphone?tenta(()=>N.agenda({itens})):Promise.resolve()
 export const agendaLimpa=()=>{if(noIphone)N.agendaLimpa().catch(()=>{})}
 export const ajustes=()=>{if(noIphone)N.ajustes().catch(()=>{})}
+// Galeria do iPhone direto, sem o menu "câmera, arquivos". Devolve imagens prontas para a tela.
+export const fotos=max=>noIphone?tenta(async()=>(await N.fotos({max})).fotos||[],[]):new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='galeria';i.style.display='none';document.body.append(i);const fim=l=>{i.remove();ok(l)};i.oncancel=()=>fim([]);i.onchange=()=>Promise.all([...i.files].slice(0,max).map(f=>new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.onerror=()=>r('');l.readAsDataURL(f)}))).then(fim);i.click()})
+// Arquivos do app, só neste aparelho e protegidos pela senha do iPhone.
+export const arquivoLe=nome=>noIphone?tenta(async()=>(await N.arquivoLe({nome})).texto||'',''):Promise.resolve(localStorage.getItem(nome)||'')
+export const arquivoGrava=(nome,texto)=>noIphone?tenta(async()=>{await N.arquivoGrava({nome,texto});return true},false):tenta(async()=>{localStorage.setItem(nome,texto);return true},false)
 export const escuta=(evento,f)=>{if(noIphone)N.addListener(evento,f)}
 
 // As rotas /api do site não aceitam outra origem: no iPhone o pedido sai pelo sistema, não pela página.

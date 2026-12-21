@@ -4,6 +4,7 @@ import ActivityKit
 import Capacitor
 import Foundation
 import LocalAuthentication
+import PhotosUI
 import SafariServices
 import Security
 import UIKit
@@ -86,8 +87,13 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "avisosPede", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "agenda", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "agendaLimpa", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "ajustes", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "ajustes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fotos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "arquivoLe", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "arquivoGrava", returnType: CAPPluginReturnPromise)
     ]
+
+    private var pedidoFotos: CAPPluginCall?
 
     override public func load() {
         // o Keychain sobrevive à desinstalação: numa instalação nova, a sessão antiga não volta
@@ -277,6 +283,77 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
             call.resolve()
+        }
+    }
+}
+
+// Galeria do iPhone (o app só recebe as fotos escolhidas) e arquivos guardados no aparelho.
+extension SphexNativePlugin: PHPickerViewControllerDelegate {
+    @objc func fotos(_ call: CAPPluginCall) {
+        let maximo = max(1, min(10, call.getInt("max") ?? 1))
+        DispatchQueue.main.async {
+            guard let tela = self.bridge?.viewController, self.pedidoFotos == nil else { call.resolve(["fotos": []]); return }
+            self.pedidoFotos = call
+            var c = PHPickerConfiguration()
+            c.filter = .images
+            c.selectionLimit = maximo
+            c.selection = .ordered
+            let galeria = PHPickerViewController(configuration: c)
+            galeria.delegate = self
+            galeria.isModalInPresentation = true
+            tela.present(galeria, animated: true)
+        }
+    }
+
+    public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        let call = pedidoFotos
+        pedidoFotos = nil
+        let grupo = DispatchGroup()
+        var prontas: [Int: String] = [:]
+        for (i, r) in results.enumerated() where r.itemProvider.canLoadObject(ofClass: UIImage.self) {
+            grupo.enter()
+            r.itemProvider.loadObject(ofClass: UIImage.self) { objeto, _ in
+                let texto = (objeto as? UIImage).flatMap { SphexNativePlugin.reduz($0) }
+                DispatchQueue.main.async {
+                    if let t = texto { prontas[i] = t }
+                    grupo.leave()
+                }
+            }
+        }
+        grupo.notify(queue: .main) {
+            call?.resolve(["fotos": prontas.keys.sorted().compactMap { prontas[$0] }])
+        }
+    }
+
+    static func reduz(_ imagem: UIImage) -> String? {
+        let escala = min(1, 1400 / max(imagem.size.width, imagem.size.height, 1))
+        let lado = CGSize(width: imagem.size.width * escala, height: imagem.size.height * escala)
+        let formato = UIGraphicsImageRendererFormat()
+        formato.scale = 1
+        let menor = UIGraphicsImageRenderer(size: lado, format: formato).image { _ in imagem.draw(in: CGRect(origin: .zero, size: lado)) }
+        guard let d = menor.jpegData(compressionQuality: 0.9) else { return nil }
+        return "data:image/jpeg;base64," + d.base64EncodedString()
+    }
+
+    private func caminho(_ call: CAPPluginCall) -> URL? {
+        guard let nome = call.getString("nome"), nome.range(of: "^[a-z0-9-]{1,80}$", options: .regularExpression) != nil,
+              let pasta = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+        return pasta.appendingPathComponent(nome + ".json")
+    }
+
+    @objc func arquivoLe(_ call: CAPPluginCall) {
+        guard let u = caminho(call) else { call.reject("nome"); return }
+        call.resolve(["texto": (try? String(contentsOf: u, encoding: .utf8)) ?? ""])
+    }
+
+    @objc func arquivoGrava(_ call: CAPPluginCall) {
+        guard let u = caminho(call), let texto = call.getString("texto") else { call.reject("nome"); return }
+        do {
+            try Data(texto.utf8).write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            call.resolve()
+        } catch {
+            call.reject("não gravou")
         }
     }
 }
