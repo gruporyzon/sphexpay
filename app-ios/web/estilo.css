@@ -176,3 +176,4 @@ body{background:#000;position:fixed;inset:0;-webkit-user-select:none;user-select
 .fts button{aspect-ratio:auto;width:100%;height:min(calc((100cqw - 36px)*.631),calc(100% - var(--n)*var(--p1)));max-height:none}.fts img{height:100%;aspect-ratio:auto;min-height:calc((100cqw - 36px)*.631);object-position:top}
 #tb0:has(.fts) .wl .cd{height:clamp(104px,15.5cqh,134px)}#tb0:has(.fts) .wl .g1{font-size:32px}#tb0:has(.fts) .ds{top:11px}#tb0:has(.fts) .wl .bl{bottom:10px}
 .lc button{right:auto;left:50%;margin-left:-22px}
+@container (max-height:770px){#tb0:has(.fts) .ds{display:none}}
