@@ -1,0 +1,16 @@
+{
+  "name": "sphexpay-ios",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "build": "node scripts/monta.mjs" },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
+    "@supabase/supabase-js": "^2.110.8",
+    "d3-geo": "^3.1.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": { "@capacitor/cli": "8.7.1", "esbuild": "^0.25.0" }
+}
