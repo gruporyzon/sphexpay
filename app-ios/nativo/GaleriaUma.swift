@@ -1,3 +1,4 @@
+import Capacitor
 import UIKit
 
 // Plano B da galeria: uma foto por vez. Usado só se o Xcode do build não tiver a galeria de várias fotos.

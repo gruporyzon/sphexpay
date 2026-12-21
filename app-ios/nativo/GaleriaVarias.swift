@@ -1,3 +1,4 @@
+import Capacitor
 import PhotosUI
 import UIKit
 

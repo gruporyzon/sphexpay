@@ -92,7 +92,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "arquivoGrava", returnType: CAPPluginReturnPromise)
     ]
 
-    private var pedidoFotos: CAPPluginCall?
+    var pedidoFotos: CAPPluginCall?
 
     override public func load() {
         // o Keychain sobrevive à desinstalação: numa instalação nova, a sessão antiga não volta

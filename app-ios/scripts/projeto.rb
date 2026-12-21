@@ -20,6 +20,7 @@ app.build_configurations.each do |c|
 end
 pasta = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' } or abort('grupo App não encontrado')
 app.add_resources([pasta.new_reference('PrivacyInfo.xcprivacy')])
+app.add_file_references([pasta.new_reference('Galeria.swift')])
 
 ext = proj.new_target(:app_extension, 'SphexWidgets', :ios, '16.2', nil, :swift)
 grupo = proj.main_group.new_group('SphexWidgets', 'SphexWidgets')

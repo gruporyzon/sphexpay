@@ -53,7 +53,7 @@ def galeria():
         if r.returncode == 0:
             os.remove(teste)
             print('Galeria: várias fotos, com', ', '.join(lista))
-            return imports + '\n' + varias
+            return imports + '\n' + varias.replace('import PhotosUI\n', '', 1)
         resposta = r.stderr
     os.remove(teste)
     print('Galeria: uma foto por vez. Motivo:\n' + resposta[:800])
@@ -61,7 +61,9 @@ def galeria():
 
 
 # 1. código nativo do app
-fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift')] + [galeria()]
+fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift')]
+# a galeria fica em arquivo próprio: junto com o resto, o Xcode 26.5 não enxerga o PhotosUI
+grava(os.path.join(APP, 'Galeria.swift'), galeria())
 marca = '// ===== SphexPay ====='
 ad = os.path.join(APP, 'AppDelegate.swift')
 src = open(ad, encoding='utf-8').read()
