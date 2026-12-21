@@ -81,7 +81,7 @@ export async function confereCodigo(code){
  const f=data.totp.find(x=>x.status==='verified');if(!f)throw new Error('mfa')
  const r=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code});if(r.error)throw r.error
 }
-// Entrada, conta nova e senha nova por código de 6 números no e-mail.
+// Entrada, conta nova e senha nova por código no e-mail.
 export async function mandaCodigo(tipo,{email,senha,nome,fone}){
  const a=sb.auth
  const{error}=tipo==='criar'?await a.signUp({email,password:senha,options:{data:{full_name:nome,phone:fone,onboarding_complete:false},emailRedirectTo:SITE+'/auth/callback'}})

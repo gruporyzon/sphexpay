@@ -243,3 +243,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pa
 .m3{grid-template-columns:1fr 1.12fr 1fr}.m3 button{padding:9px 9px 10px}.m3 button>span{font-size:12.5px;letter-spacing:-.03em}.m3 b{font-size:16.5px}
 #fo{overflow-x:hidden}#fo .pg0{position:sticky;top:0;z-index:3}#fo .pg0:before{content:"";position:absolute;z-index:-1;inset:-14px -200px -9px;background:linear-gradient(var(--fo) 80%,transparent)}#fo .pg0:after{content:"";position:absolute;inset:0;border-radius:9px;background:var(--c2)}#fo{--fo:var(--bg)}.dk #fo{--fo:#111113}
 .cz>.v0{font-size:23.5px}
+.cd6{grid-template-columns:repeat(8,1fr);gap:6px}.cd6 span{height:54px;font-size:24px;border-radius:14px}
