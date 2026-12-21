@@ -1,0 +1,78 @@
+// Dados reais da conta: login, vendas, saldo, repasses, cobranças e avisos.
+// Leitura protegida pelo RLS do Supabase (cada vendedor só vê o que é dele); valores sempre em centavos.
+import {createClient} from '@supabase/supabase-js'
+import {SITE,SUPABASE_KEY,SUPABASE_URL} from './config.js'
+import {cofre,pede} from './nativo.js'
+
+export const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:cofre,storageKey:'sphexpay-app',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})
+
+// Tudo que vem de fora perde os caracteres de HTML antes de chegar à tela.
+export const limpa=s=>String(s??'').replace(/[<>&"'`]/g,'').trim()
+const metodo=s=>/pix/i.test(s)?'pix':/bolet/i.test(s)?'boleto':'cartao'
+const ESTADO={approved:'pago',pending:'pend',declined:'rec',refunded:'est',chargeback:'est'}
+export const venda=r=>({id:String(r.transaction_id),t:+new Date(r.financial_at||r.approved_at||r.occurred_at),p:limpa(r.product_name_snapshot||r.product_name)||'Produto',
+ n:limpa(r.customer_display_name||r.customer_name)||'Cliente',m:metodo(r.payment_method),s:ESTADO[r.status]||'pend',c:Number(r.amount_cents)||0,
+ liq:r.net_amount_cents==null?Math.max(0,(Number(r.amount_cents)||0)-(Number(r.fee_cents)||0)):Number(r.net_amount_cents)})
+const COLUNAS='transaction_id,product_name,product_name_snapshot,customer_name,customer_display_name,payment_method,status,amount_cents,fee_cents,net_amount_cents,currency,occurred_at,approved_at,financial_at'
+
+export async function vendas(uid,desde){
+ const linhas=[]
+ for(let de=0;;de+=500){
+  const{data,error}=await sb.from('payment_transactions').select(COLUNAS).eq('user_id',uid).eq('currency','BRL').gte('financial_at',new Date(desde).toISOString()).order('financial_at',{ascending:false}).order('transaction_id').range(de,de+499)
+  if(error)throw new Error('vendas')
+  linhas.push(...data.map(venda))
+  if(data.length<500)return linhas
+ }
+}
+export async function total(){const{data,error}=await sb.rpc('dashboard_eligible_revenue');if(error)throw new Error('total');return Number(data)||0}
+
+const autorizado=async(caminho,opcoes)=>{
+ const{data:{session}}=await sb.auth.getSession()
+ if(!session)throw new Error('Sua sessão expirou. Entre novamente.')
+ const{status,dados}=await pede(SITE+caminho,{...opcoes,headers:{Authorization:`Bearer ${session.access_token}`}})
+ if(status<200||status>299)throw new Error(limpa(dados?.message)||'Não foi possível falar com o servidor agora.')
+ return dados
+}
+const brl=l=>(l||[]).filter(x=>String(x.currency).toUpperCase()==='BRL').reduce((s,x)=>s+(Number(x.amountCents)||0),0)
+export async function financeiro(){
+ const f=await autorizado('/api/stripe/connect/status?view=finance')
+ return{conectada:!!f.connected,liberada:!!f.payoutsEnabled,teste:f.mode==='test',disp:f.connected?brl(f.balance?.available):0,rec:f.connected?brl(f.balance?.pending):0,agenda:f.schedule||null,metodos:f.methods||null,
+  repasses:(f.payouts||[]).filter(p=>String(p.currency).toUpperCase()==='BRL').map(p=>({id:p.id,c:Number(p.amountCents)||0,s:p.status,t:+new Date(p.createdAt||p.arrivalDate||0),chega:p.arrivalDate?+new Date(p.arrivalDate):0,banco:limpa(p.destination?.bankName),fim:limpa(p.destination?.last4)}))}
+}
+export const cobra=c=>autorizado('/api/stripe/connect/status?action=charge',{method:'POST',body:c})
+export async function avisos(uid){
+ const{data,error}=await sb.from('user_notifications').select('id,kind,title,description,created_at').eq('user_id',uid).is('archived_at',null).order('created_at',{ascending:false}).limit(40)
+ if(error)throw new Error('avisos')
+ return data.map(aviso)
+}
+const FIG={sale:'pix',payment:'cartao',subscription:'cartao',withdrawal:'sacar',achievement:'premio',goal:'alvo',security:'escudo',system:'info'}
+export const aviso=r=>({id:r.id,i:FIG[r.kind]||'sino',t:limpa(r.title),d:limpa(r.description),h:+new Date(r.created_at)})
+export async function aparelhos(){
+ const{data,error}=await sb.rpc('my_sessions');if(error)throw new Error('aparelhos')
+ return(data||[]).map(r=>{const u=String(r.user_agent||'');return{atual:r.current===true,t:+new Date(r.last_seen_at||r.created_at),n:/iPhone|iPad|CFNetwork/.test(u)?'iPhone':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':'Outro aparelho'}})
+}
+export function aoVivo(uid,{venda:v,aviso:a}){
+ const f=`user_id=eq.${uid}`,c=sb.channel('app-'+uid)
+ c.on('postgres_changes',{event:'INSERT',schema:'public',table:'payment_transactions',filter:f},p=>{if(p.new.currency==='BRL')v(venda(p.new))})
+ c.on('postgres_changes',{event:'UPDATE',schema:'public',table:'payment_transactions',filter:f},p=>{if(p.new.currency==='BRL')v(venda(p.new))})
+ c.on('postgres_changes',{event:'INSERT',schema:'public',table:'user_notifications',filter:f},p=>a(aviso(p.new)))
+ c.subscribe();return()=>{sb.removeChannel(c)}
+}
+// Guarda o endereço deste iPhone para os avisos com o app fechado.
+export const guardaAparelho=(token,ambiente)=>sb.rpc('register_ios_device',{p_token:token,p_environment:ambiente}).then(r=>!r.error,()=>false)
+export const soltaAparelho=token=>sb.rpc('unregister_ios_device',{p_token:token}).then(()=>{},()=>{})
+
+export const erroLogin=e=>{const m=String(e?.message||'').toLowerCase(),c=String(e?.code||'')
+ if(m.includes('invalid login')||c==='invalid_credentials')return'E-mail ou senha incorretos.'
+ if(m.includes('not confirmed'))return'Confirme seu e-mail antes de entrar.'
+ if(m.includes('banned'))return'Esta conta está indisponível.'
+ if(m.includes('rate')||m.includes('too many'))return'Muitas tentativas. Aguarde alguns minutos.'
+ if(m.includes('totp')||m.includes('invalid code')||c.startsWith('mfa'))return'Código incorreto. Confira no app autenticador.'
+ if(m.includes('fetch')||m.includes('network')||m.includes('load failed'))return'Sem conexão. Verifique sua internet.'
+ return'Não foi possível entrar. Tente de novo.'}
+export async function pedeCodigo(){const{data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'}
+export async function confereCodigo(code){
+ const{data,error}=await sb.auth.mfa.listFactors();if(error)throw error
+ const f=data.totp.find(x=>x.status==='verified');if(!f)throw new Error('mfa')
+ const r=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code});if(r.error)throw r.error
+}

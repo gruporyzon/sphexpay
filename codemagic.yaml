@@ -1,0 +1,77 @@
+# App do SphexPay para iPhone: compila na nuvem e entrega no TestFlight.
+# Roda só quando alguém manda (sem gatilho), para não gastar os minutos grátis.
+# Assinatura: certificado gerenciado pela Apple, usando a chave do App Store Connect já ligada na conta do Codemagic.
+workflows:
+  sphexpay-testflight:
+    name: SphexPay iPhone → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    working_directory: app-ios
+    integrations:
+      app_store_connect: speedclub-asc
+    environment:
+      node: 24
+      xcode: 26.5
+      vars:
+        APP_STORE_APPLE_ID: "6850317543"
+        TIME_APPLE: 22V5BQSQMQ
+    scripts:
+      - name: Instalar e montar as telas
+        script: |
+          npm ci
+          npm run build
+      - name: Preparar o projeto do iPhone
+        script: |
+          set -e
+          ULTIMO=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          export NUMERO_BUILD=$(( ${ULTIMO:-0} + 1 ))
+          npx cap add ios
+          npx cap sync ios
+          python3 scripts/prepara_ios.py
+      - name: Compilar
+        script: |
+          set -e -o pipefail
+          mkdir -p saida
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath saida/SphexPay.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > saida/compilacao.log 2>&1 \
+            || { grep -E "error:|fatal" saida/compilacao.log | sort -u | head -40; exit 1; }
+          # as permissões (avisos, Chaves dividido com o widget) entram aqui e a exportação assina de verdade
+          APP=saida/SphexPay.xcarchive/Products/Applications/App.app
+          for F in "$APP"/Frameworks/*; do [ -e "$F" ] && codesign -f -s - "$F"; done
+          codesign -f -s - --entitlements ios/App/SphexWidgets/SphexWidgets.entitlements "$APP/PlugIns/SphexWidgets.appex"
+          codesign -f -s - --entitlements ios/App/App/App.entitlements "$APP"
+      - name: Assinar para a App Store
+        script: |
+          set -e -o pipefail
+          CHAVE="$HOME/asc.p8"
+          trap 'rm -f "$CHAVE"' EXIT
+          (umask 077; printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$CHAVE")
+          cat > saida/opcoes.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>export</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TIME_APPLE</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath saida/SphexPay.xcarchive -exportOptionsPlist saida/opcoes.plist \
+            -exportPath saida/ipa -allowProvisioningUpdates -authenticationKeyPath "$CHAVE" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            | tail -40
+          # confere antes de enviar: avisos e o grupo do widget precisam estar na assinatura final
+          mkdir -p saida/confere && unzip -q saida/ipa/*.ipa -d saida/confere
+          codesign -d --entitlements :- saida/confere/Payload/App.app 2>/dev/null > saida/permissoes.txt
+          grep -q "aps-environment" saida/permissoes.txt && grep -q "br.com.sphexpay.compartilhado" saida/permissoes.txt \
+            || { echo "Faltou permissão na assinatura"; cat saida/permissoes.txt; exit 1; }
+    artifacts:
+      - app-ios/saida/ipa/*.ipa
+      - app-ios/saida/compilacao.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
