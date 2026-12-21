@@ -1,4 +1,5 @@
 import { sendPushToUser } from './send-service.js'
+import { sendApnsToUser } from './apns.js'
 import { REMINDER_HOURS,buildRevenueReminder,buildSaleNotification } from '../notifications/revenueMessages.js'
 
 // Avisos automáticos pedidos pelo próprio banco (pg_net), nunca pelo navegador:
@@ -30,9 +31,10 @@ export async function notifySale(client,transactionId,options={}){
  if(error)return{status:500,body:{success:false,code:'TRANSACTION_QUERY_FAILED'}}
  if(!sale||sale.provider!=='stripe'||!['approved','pending'].includes(sale.status))return{status:200,body:{success:true,skipped:true}}
  const message=buildSaleNotification(sale.status,Number(sale.amount_cents)||0,sale.currency||'BRL')
+ const ios=await sendApnsToUser({client,userId:sale.user_id,eventId:`sale:${sale.transaction_id}:${sale.status}`,title:message.title,body:message.body,route:`/app/vendas/${sale.transaction_id}`})
  const result=await sendPushToUser({client,userId:sale.user_id,eventId:`sale:${sale.transaction_id}:${sale.status}`,type:sale.status==='approved'?'sale_approved':'sale_pending',
   title:message.title,body:message.body,route:`/app/vendas/${sale.transaction_id}`,pushClient:options.pushClient})
- return{status:200,body:{success:true,sent:result.sent||0}}
+ return{status:200,body:{success:true,sent:(result.sent||0)+ios.sent}}
 }
 
 export async function notifyReminders(client,options={}){
@@ -48,6 +50,8 @@ export async function notifyReminders(client,options={}){
   const {data:claimed,error:claimError}=await client.from('revenue_reminder_log').upsert({user_id:target.user_id,slot},{onConflict:'user_id,slot',ignoreDuplicates:true}).select('user_id')
   if(claimError||!claimed?.length)continue
   const message=buildRevenueReminder({hour:now.hour,revenueCents:Number(target.revenue_cents)||0,sales:Number(target.sales)||0,style:target.style,firstName:target.first_name||undefined,seed:seedFor(target.user_id,now.date,now.hour)})
+  const ios=await sendApnsToUser({client,userId:target.user_id,eventId:`reminder:${slot}`,title:message.title,body:message.body,route:'/app'})
+  sent+=ios.sent
   try{
    const result=await sendPushToUser({client,userId:target.user_id,eventId:`reminder:${slot}`,type:'revenue_reminder',title:message.title,body:message.body,route:'/app',pushClient:options.pushClient})
    sent+=result.sent||0;users++
