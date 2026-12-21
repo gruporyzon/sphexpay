@@ -1,10 +1,11 @@
 import {providedCheckoutTemplate} from './checkoutTemplate'
 import type {CheckoutTemplate} from './checkoutTemplate'
+import type {CheckoutBackdrop} from './checkoutBackdrop'
 import {supabase} from '../../lib/supabase'
 export type CheckoutStatus='draft'|'published'|'paused'|'archived'
 export type CheckoutComponentType='logo'|'text'|'title'|'image'|'video'|'benefits'|'list'|'badge'|'warranty'|'testimonial'|'faq'|'timer'|'divider'|'spacer'|'banner'|'order_summary'|'buyer_form'|'payment_methods'|'order_bump'|'button'|'notice'|'footer'|'social_proof'|'purchase_notification'|'exit_intent'
 export type CheckoutBlock={id:string;type:CheckoutComponentType;hidden?:boolean;props:Record<string,string|number|boolean|string[]>}
-export type CheckoutDesign={primary:string;accent:string;background:string;card:string;text:string;radius:number;width:number;font:'Inter'|'system-ui'|'Arial';buttonStyle:'solid'|'soft'|'outline';buttonShape?:'rounded'|'square'|'pill'}
+export type CheckoutDesign={primary:string;accent:string;background:string;card:string;text:string;radius:number;width:number;font:'Inter'|'system-ui'|'Arial';buttonStyle:'solid'|'soft'|'outline';buttonShape?:'rounded'|'square'|'pill';backdrop?:CheckoutBackdrop}
 export type CheckoutSettings={buyerName:boolean;buyerEmail:boolean;buyerPhone:boolean;buyerTaxId:boolean;buyerAddress:boolean;showPrice:boolean;showDiscount:boolean;coupon:boolean;installments:boolean;warranty:boolean;timer:boolean;repeatEmail:boolean;optimizedFill:boolean;saveAllowedData:boolean;salesPageBack:boolean;redirectUrl:string;threeDS:boolean;captcha:boolean;templateConfig?:CheckoutTemplate}
 export type ProductCheckout={id:string;productId:string;sellerId:string;offerId:string;name:string;slug:string;template:string;status:CheckoutStatus;isDefault:boolean;layout:CheckoutBlock[];design:CheckoutDesign;settings:CheckoutSettings;publishedVersionId:string|null;lockVersion:number;createdAt:string;updatedAt:string;visits?:number;starts?:number;purchases?:number}
 export const defaultCheckoutDesign:CheckoutDesign={primary:'#6366f1',accent:'#6366f1',background:'#ffffff',card:'#ffffff',text:'#171717',radius:16,width:1100,font:'Inter',buttonStyle:'solid',buttonShape:'rounded'}
