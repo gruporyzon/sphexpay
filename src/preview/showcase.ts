@@ -21,7 +21,8 @@ function showcaseRequested(): boolean {
 
 export const isShowcase = showcaseRequested();
 
-if (isShowcase) installShowcase();
+// A comparação direta com a variável faz o build oficial descartar todo o código abaixo.
+if (import.meta.env.VITE_SHOWCASE === "true" && isShowcase) installShowcase();
 
 function installShowcase() {
   const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
