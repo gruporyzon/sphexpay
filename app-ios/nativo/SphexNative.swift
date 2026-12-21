@@ -29,14 +29,15 @@ enum SphexCofre {
         return String(data: d, encoding: .utf8)
     }
 
-    static func grava(_ chave: String, _ valor: String) -> Bool {
+    // Devolve o código do sistema quando não grava (0 = gravou), para o app saber o motivo.
+    static func grava(_ chave: String, _ valor: String) -> OSStatus {
         let d = Data(valor.utf8)
-        let status = SecItemUpdate(consulta(chave) as CFDictionary, [kSecValueData as String: d] as CFDictionary)
-        if status == errSecSuccess { return true }
+        if SecItemUpdate(consulta(chave) as CFDictionary, [kSecValueData as String: d] as CFDictionary) == errSecSuccess { return errSecSuccess }
+        SecItemDelete(consulta(chave) as CFDictionary)
         var q = consulta(chave)
         q[kSecValueData as String] = d
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
+        return SecItemAdd(q as CFDictionary, nil)
     }
 
     static func apaga(_ chave: String) {
@@ -89,7 +90,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ajustes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fotos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "arquivoLe", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "arquivoGrava", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "arquivoGrava", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "arquivoApaga", returnType: CAPPluginReturnPromise)
     ]
 
     var pedidoFotos: CAPPluginCall?
@@ -110,6 +112,9 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             guard let web = self?.bridge?.webView else { return }
             web.scrollView.bounces = false
             web.scrollView.contentInsetAdjustmentBehavior = .never
+            // app não dá zoom: nem com dois dedos, nem com toque duplo, nem ao focar um campo
+            web.scrollView.minimumZoomScale = 1
+            web.scrollView.maximumZoomScale = 1
             web.scrollView.pinchGestureRecognizer?.isEnabled = false
             web.allowsBackForwardNavigationGestures = false
             web.isOpaque = false
@@ -142,7 +147,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func cofreGrava(_ call: CAPPluginCall) {
         guard let k = call.getString("chave"), let v = call.getString("valor") else { call.reject("chave"); return }
-        if SphexCofre.grava(k, v) { call.resolve() } else { call.reject("não gravou") }
+        let r = SphexCofre.grava(k, v)
+        if r == errSecSuccess { call.resolve() } else { call.reject("não gravou", String(r)) }
     }
 
     @objc func cofreApaga(_ call: CAPPluginCall) {
@@ -313,10 +319,23 @@ extension SphexNativePlugin {
         guard let u = caminho(call), let texto = call.getString("texto") else { call.reject("nome"); return }
         do {
             try Data(texto.utf8).write(to: u, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            // a sessão não entra na cópia de segurança do iPhone
+            if u.lastPathComponent.hasPrefix("cofre-") {
+                var alvo = u
+                var v = URLResourceValues()
+                v.isExcludedFromBackup = true
+                try alvo.setResourceValues(v)
+            }
             call.resolve()
         } catch {
             call.reject("não gravou")
         }
+    }
+
+    @objc func arquivoApaga(_ call: CAPPluginCall) {
+        guard let u = caminho(call) else { call.reject("nome"); return }
+        try? FileManager.default.removeItem(at: u)
+        call.resolve()
     }
 }
 

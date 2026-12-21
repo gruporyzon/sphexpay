@@ -3,5 +3,16 @@
   "appName": "SphexPay",
   "webDir": "dist",
   "loggingBehavior": "none",
-  "ios": { "contentInset": "never", "backgroundColor": "#000000", "scrollEnabled": false, "zoomEnabled": false, "allowsLinkPreview": false }
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#000000",
+    "scrollEnabled": false,
+    "zoomEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "none"
+    }
+  }
 }

@@ -2,7 +2,7 @@
 // Leitura protegida pelo RLS do Supabase (cada vendedor só vê o que é dele); valores sempre em centavos.
 import {createClient} from '@supabase/supabase-js'
 import {SITE,SUPABASE_KEY,SUPABASE_URL} from './config.js'
-import {cofre,pede} from './nativo.js'
+import {cofre,cofreEstado,pede} from './nativo.js'
 
 export const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:cofre,storageKey:'sphexpay-app',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})
 
@@ -68,11 +68,29 @@ export const erroLogin=e=>{const m=String(e?.message||'').toLowerCase(),c=String
  if(m.includes('banned'))return'Esta conta está indisponível.'
  if(m.includes('rate')||m.includes('too many'))return'Muitas tentativas. Aguarde alguns minutos.'
  if(m.includes('totp')||m.includes('invalid code')||c.startsWith('mfa'))return'Código incorreto. Confira no app autenticador.'
+ if(c==='otp_expired'||m.includes('token has expired')||m.includes('otp'))return'Código incorreto ou vencido. Confira ou peça outro.'
+ if(m.includes('already registered'))return'Já existe uma conta com este e-mail.'
+ if(m.includes('weak')||m.includes('password should'))return'Use uma senha mais forte.'
+ if(m.includes('different from the old')||c==='same_password')return'A nova senha precisa ser diferente da atual.'
+ if(m.includes('invalid email')||c==='email_address_invalid')return'Confira o e-mail digitado.'
  if(m.includes('fetch')||m.includes('network')||m.includes('load failed'))return'Sem conexão. Verifique sua internet.'
- return'Não foi possível entrar. Tente de novo.'}
+ const x=limpa(c||cofreEstado.erro||e?.message).slice(0,40);return'Não deu certo agora. Tente de novo.'+(x?` (${x})`:'')}
 export async function pedeCodigo(){const{data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'}
 export async function confereCodigo(code){
  const{data,error}=await sb.auth.mfa.listFactors();if(error)throw error
  const f=data.totp.find(x=>x.status==='verified');if(!f)throw new Error('mfa')
  const r=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code});if(r.error)throw r.error
 }
+// Entrada, conta nova e senha nova por código de 6 números no e-mail.
+export async function mandaCodigo(tipo,{email,senha,nome,fone}){
+ const a=sb.auth
+ const{error}=tipo==='criar'?await a.signUp({email,password:senha,options:{data:{full_name:nome,phone:fone,onboarding_complete:false},emailRedirectTo:SITE+'/auth/callback'}})
+  :tipo==='senha'?await a.resetPasswordForEmail(email,{redirectTo:SITE+'/nova-senha'})
+  :await a.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:SITE+'/auth/callback'}})
+ // não revela se o e-mail tem conta: a tela do código aparece do mesmo jeito
+ if(error&&!/signups not allowed|otp_disabled|user not found/i.test(error.message+' '+error.code))throw error
+}
+export async function mandaDeNovo(tipo,d){if(tipo!=='criar')return mandaCodigo(tipo,d);const{error}=await sb.auth.resend({type:'signup',email:d.email,options:{emailRedirectTo:SITE+'/auth/callback'}});if(error)throw error}
+export async function usaCodigo(tipo,email,token){const{error}=await sb.auth.verifyOtp({email,token,type:{criar:'signup',senha:'recovery'}[tipo]||'email'});if(error)throw error}
+export async function trocaSenha(password){const{error}=await sb.auth.updateUser({password});if(error)throw error}
+export const forca=s=>[s.length>=8,/[A-Z]/.test(s),/[a-z]/.test(s),/\d/.test(s),/[^A-Za-z0-9]/.test(s)].filter(Boolean).length

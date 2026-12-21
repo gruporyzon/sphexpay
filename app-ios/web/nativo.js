@@ -1,5 +1,6 @@
 // Ponte com o iPhone (nativo/SphexNative.swift). No navegador, usado só nos testes, cai em alternativas simples.
 import {Capacitor,CapacitorHttp,registerPlugin} from '@capacitor/core'
+import {Keyboard,KeyboardStyle} from '@capacitor/keyboard'
 
 export const noIphone=Capacitor.isNativePlatform()
 const N=registerPlugin('SphexNative')
@@ -7,12 +8,34 @@ const tenta=async(f,padrao)=>{try{return await f()}catch{return padrao}}
 
 export const vibra=tipo=>{if(noIphone)N.vibra({tipo}).catch(()=>{});else navigator.vibrate?.(8)}
 
-// Sessão guardada no Chaves (Keychain) do iPhone, nunca em texto aberto.
+// Sessão guardada no Chaves (Keychain) do iPhone. Se o Chaves falhar neste aparelho, vai para um arquivo protegido do
+// próprio app, e em último caso fica só na memória: entrar nunca pode depender de uma gravação que falhou.
+const memoria={},arq=k=>'cofre-'+k.replace(/[^a-z0-9-]/g,'')
+export const cofreEstado={modo:'chaves',erro:''}
 export const cofre={
- getItem:async k=>noIphone?(await N.cofreLe({chave:k})).valor??null:localStorage.getItem(k),
- setItem:async(k,v)=>{if(noIphone)await N.cofreGrava({chave:k,valor:v});else localStorage.setItem(k,v)},
- removeItem:async k=>{if(noIphone)await N.cofreApaga({chave:k});else localStorage.removeItem(k)}
+ getItem:async k=>{
+  if(!noIphone)return localStorage.getItem(k)
+  if(k in memoria)return memoria[k]
+  const v=await tenta(async()=>(await N.cofreLe({chave:k})).valor??null,null);if(v)return memoria[k]=v
+  return await tenta(async()=>(await N.arquivoLe({nome:arq(k)})).texto||null,null)
+ },
+ setItem:async(k,v)=>{
+  if(!noIphone)return localStorage.setItem(k,v)
+  memoria[k]=v
+  try{await N.cofreGrava({chave:k,valor:v});if((await N.cofreLe({chave:k})).valor!==v)throw new Error('leitura');cofreEstado.modo='chaves';N.arquivoApaga({nome:arq(k)}).catch(()=>{});return}catch(e){cofreEstado.erro=String(e?.code||e?.message||'')}
+  cofreEstado.modo=await tenta(async()=>{await N.arquivoGrava({nome:arq(k),texto:v});return'arquivo'},'memoria')
+ },
+ removeItem:async k=>{
+  if(!noIphone)return localStorage.removeItem(k)
+  delete memoria[k];await tenta(()=>N.cofreApaga({chave:k}));await tenta(()=>N.arquivoApaga({nome:arq(k)}))
+ }
 }
+// Teclado: sem a barra de setas em cima; a tela recebe a altura e se ajusta junto.
+export const teclado=f=>{
+ if(noIphone){Keyboard.addListener('keyboardWillShow',i=>f(i.keyboardHeight||0));Keyboard.addListener('keyboardWillHide',()=>f(0));tenta(()=>Keyboard.setAccessoryBarVisible({isVisible:false}));tenta(()=>Keyboard.setScroll({isDisabled:true}))}
+ else addEventListener('teclado',e=>f(e.detail))
+}
+export const tecladoCor=escuro=>{if(noIphone)tenta(()=>Keyboard.setStyle({style:escuro?KeyboardStyle.Dark:KeyboardStyle.Light}))}
 export const faceId=motivo=>noIphone?tenta(()=>N.faceId({motivo}),{ok:false}):Promise.resolve({ok:true})
 export const trocaIcone=nome=>noIphone?tenta(()=>N.icone({nome}),{ok:false}):Promise.resolve({ok:true})
 export const barra=claro=>{if(noIphone)N.barra({claro}).catch(()=>{})}
