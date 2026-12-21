@@ -32,10 +32,22 @@ workflows:
         script: |
           set -e -o pipefail
           mkdir -p saida
-          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath saida/SphexPay.xcarchive \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > saida/compilacao.log 2>&1 \
-            || { grep -E "error:|fatal" saida/compilacao.log | sort -u | head -40; exit 1; }
+          compila() {
+            xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -destination 'generic/platform=iOS' -archivePath saida/SphexPay.xcarchive \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > saida/compilacao.log 2>&1
+          }
+          erros() { grep -E "error:|fatal" saida/compilacao.log | sort -u | head -40; }
+          if ! compila; then
+            erros
+            grep -q "PHPicker" saida/compilacao.log || exit 1
+            echo "Tentando com a galeria de uma foto por vez"
+            NUMERO=$(grep -m1 -oE "CURRENT_PROJECT_VERSION = [0-9]+" ios/App/App.xcodeproj/project.pbxproj | grep -oE "[0-9]+")
+            rm -rf ios saida/SphexPay.xcarchive
+            npx cap add ios && npx cap sync ios
+            GALERIA=uma NUMERO_BUILD="$NUMERO" python3 scripts/prepara_ios.py
+            compila || { erros; exit 1; }
+          fi
           # as permissões (avisos, Chaves dividido com o widget) entram aqui e a exportação assina de verdade
           APP=saida/SphexPay.xcarchive/Products/Applications/App.app
           for F in "$APP"/Frameworks/*; do [ -e "$F" ] && codesign -f -s - "$F"; done

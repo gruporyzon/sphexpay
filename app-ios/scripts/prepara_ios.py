@@ -29,8 +29,39 @@ def sem_imports(t):
     return '\n'.join(l for l in t.splitlines() if not l.startswith('import '))
 
 
+def galeria():
+    """Escolhe a galeria: testa no SDK deste Xcode, em segundos, antes da compilação completa."""
+    varias, uma = le('nativo', 'GaleriaVarias.swift'), le('nativo', 'GaleriaUma.swift')
+    if os.environ.get('GALERIA') == 'uma':
+        print('Galeria: uma foto por vez (plano B)')
+        return uma
+    if not shutil.which('xcrun'):
+        return varias
+    sdk = subprocess.run(['xcrun', '--sdk', 'iphoneos', '--show-sdk-path'], capture_output=True, text=True).stdout.strip()
+    base = os.path.join(sdk, 'System', 'Library', 'Frameworks')
+    achados = subprocess.run(['grep', '-rlE', 'PHPickerViewControllerDelegate', base, '--include=*.h', '--include=*.swiftinterface'], capture_output=True, text=True).stdout.split('\n')
+    modulos = ['PhotosUI'] + sorted({m.group(1) for a in achados for m in [re.search(r'/([A-Za-z0-9_]+)\.framework/', a)] if m} - {'PhotosUI'})
+    print('Galeria: definição encontrada em', modulos[1:] or [a for a in achados if a][:3] or 'nenhum lugar')
+    teste = os.path.join(IOS, 'teste_galeria.swift')
+    resposta = ''
+    for lista in [['PhotosUI'], ['Photos', 'PhotosUI']] + [['PhotosUI', m] for m in modulos[1:]] + [['PhotosUI', 'SwiftUI']]:
+        imports = '\n'.join('import ' + m for m in lista)
+        grava(teste, imports + '\nimport UIKit\nfinal class T: NSObject, PHPickerViewControllerDelegate {\n'
+              'func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {}\n'
+              'func abre() { var c = PHPickerConfiguration(); c.filter = .images; c.selection = .ordered; _ = PHPickerViewController(configuration: c) }\n}\n')
+        r = subprocess.run(['xcrun', '--sdk', 'iphoneos', 'swiftc', '-typecheck', '-swift-version', '5', '-target', 'arm64-apple-ios16.2', teste], capture_output=True, text=True)
+        if r.returncode == 0:
+            os.remove(teste)
+            print('Galeria: várias fotos, com', ', '.join(lista))
+            return imports + '\n' + varias
+        resposta = r.stderr
+    os.remove(teste)
+    print('Galeria: uma foto por vez. Motivo:\n' + resposta[:800])
+    return uma
+
+
 # 1. código nativo do app
-fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift')]
+fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift')] + [galeria()]
 marca = '// ===== SphexPay ====='
 ad = os.path.join(APP, 'AppDelegate.swift')
 src = open(ad, encoding='utf-8').read()
