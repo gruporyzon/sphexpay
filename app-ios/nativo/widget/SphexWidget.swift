@@ -149,51 +149,70 @@ struct SphexVendas: Widget {
     }
 }
 
-// Ilha Dinâmica do modo apresentação. O selo "Demonstração" fica sempre visível.
+// Ilha Dinâmica: vendas do dia ou modo apresentação (este sempre com o selo "Demonstração").
 struct SphexIlha: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SphexAtividade.self) { ctx in
             HStack(spacing: 14) {
-                Marca(altura: 26).foregroundStyle(Color.white)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(LinearGradient(colors: [cores(ctx.attributes.vermelho)[2], cores(ctx.attributes.vermelho)[1]], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                Selo(vermelho: ctx.attributes.vermelho, lado: 46)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ctx.state.titulo).font(.system(size: 15, weight: .medium))
-                    Text("Demonstração").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.orange)
+                    Text(ctx.state.titulo).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    Legenda(ctx: ctx)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(ctx.state.valor).font(.system(size: 19, weight: .semibold))
-                    Text(ctx.state.vendas == 1 ? "1 venda" : "\(ctx.state.vendas) vendas").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.6))
-                }
+                Text(ctx.state.valor).font(.system(size: 22, weight: .regular)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
             }
             .foregroundStyle(Color.white)
             .padding(16)
             .activityBackgroundTint(Color.black.opacity(0.85))
         } dynamicIsland: { ctx in
-            DynamicIsland {
+            let cor = cores(ctx.attributes.vermelho)[2]
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Marca(altura: 26).foregroundStyle(Color.white).padding(.leading, 6)
+                    Selo(vermelho: ctx.attributes.vermelho, lado: 44).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(ctx.state.valor).font(.system(size: 18, weight: .semibold)).padding(.trailing, 6)
+                    Text(ctx.state.valor).font(.system(size: 22, weight: .regular)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
+                        .frame(maxHeight: .infinity).padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
-                        Text(ctx.state.titulo).font(.system(size: 14, weight: .medium))
+                        Text(ctx.state.titulo).font(.system(size: 15, weight: .medium)).lineLimit(1)
                         Spacer()
-                        Text("Demonstração").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.orange)
+                        Legenda(ctx: ctx)
                     }
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, 6).padding(.top, 4)
                 }
             } compactLeading: {
-                Marca(altura: 18).foregroundStyle(Color.white)
+                Marca(altura: 18).foregroundStyle(cor)
             } compactTrailing: {
-                Text("Demo").font(.system(size: 13, weight: .semibold)).foregroundStyle(cores(ctx.attributes.vermelho)[2])
+                Text(ctx.attributes.demo ? "Demo \(ctx.state.curto)" : ctx.state.curto)
+                    .font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(cor)
             } minimal: {
-                Marca(altura: 16).foregroundStyle(cores(ctx.attributes.vermelho)[2])
+                Marca(altura: 16).foregroundStyle(cor)
             }
-            .keylineTint(cores(ctx.attributes.vermelho)[2])
+            .keylineTint(cor)
+        }
+    }
+}
+
+struct Selo: View {
+    var vermelho: Bool
+    var lado: CGFloat
+    var body: some View {
+        Marca(altura: lado * 0.55).foregroundStyle(Color.white)
+            .frame(width: lado, height: lado)
+            .background(Circle().fill(LinearGradient(colors: [cores(vermelho)[2], cores(vermelho)[1]], startPoint: .topLeading, endPoint: .bottomTrailing)))
+    }
+}
+
+struct Legenda: View {
+    var ctx: ActivityViewContext<SphexAtividade>
+    var body: some View {
+        if ctx.attributes.demo {
+            Text("Demonstração").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.orange)
+        } else {
+            Text(ctx.state.vendas == 1 ? "1 venda hoje" : "\(ctx.state.vendas) vendas hoje").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.65))
         }
     }
 }

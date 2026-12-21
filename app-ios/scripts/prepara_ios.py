@@ -92,6 +92,16 @@ s2 = s.replace('customClass="CAPBridgeViewController" customModule="Capacitor"',
 if s2 == s:
     sys.exit('Tela principal não encontrada no Main.storyboard')
 grava(sb, s2)
+# Desde o Capacitor 8.7 quem abre a tela é o SceneDelegate, e não o storyboard. Sem esta troca o app abre,
+# mas nada do iPhone funciona (Face ID, avisos, ícones, widgets, Chaves).
+sd = os.path.join(APP, 'SceneDelegate.swift')
+if os.path.exists(sd):
+    c = open(sd, encoding='utf-8').read()
+    if c.count('CAPBridgeViewController()') != 1:
+        sys.exit('SceneDelegate.swift mudou: confira onde a tela principal é criada')
+    grava(sd, c.replace('CAPBridgeViewController()', 'SphexViewController()'))
+elif 'SphexViewController' not in s2:
+    sys.exit('A tela principal não usa a parte do iPhone do SphexPay')
 
 # 2. permissões e textos
 ip = os.path.join(APP, 'Info.plist')

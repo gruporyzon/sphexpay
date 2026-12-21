@@ -42,7 +42,11 @@ export const barra=claro=>{if(noIphone)N.barra({claro}).catch(()=>{})}
 export const abreSite=url=>{if(noIphone)N.abre({url}).catch(()=>{});else window.open(url,'_blank','noopener')}
 export const compartilha=texto=>noIphone?tenta(()=>N.compartilha({texto})):tenta(()=>navigator.share({text:texto}))
 export const widget=dados=>{if(noIphone)N.widget({dados:JSON.stringify(dados)}).catch(()=>{})}
+// Ilha Dinâmica de verdade (a do iPhone). O sistema só a mostra quando a pessoa sai do app.
 export const ilhaInicia=d=>noIphone?tenta(()=>N.ilhaInicia(d),{ok:false}):Promise.resolve({ok:false})
+export const ilhaMuda=dados=>{if(noIphone)N.ilhaMuda({dados}).catch(()=>{})}
+export const ilhaRoteiro=passos=>{if(noIphone)N.ilhaRoteiro({passos}).catch(()=>{})}
+export const avisa=d=>noIphone?tenta(()=>N.avisa(d),{ok:false}):Promise.resolve({ok:false})
 export const ilhaEncerra=()=>{if(noIphone)N.ilhaEncerra().catch(()=>{})}
 export const avisosEstado=()=>noIphone?tenta(()=>N.avisosEstado(),{estado:'negado'}):Promise.resolve({estado:'web'})
 export const avisosPede=()=>noIphone?tenta(()=>N.avisosPede(),{estado:'negado'}):Promise.resolve({estado:'web'})

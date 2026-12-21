@@ -94,3 +94,6 @@ export async function mandaDeNovo(tipo,d){if(tipo!=='criar')return mandaCodigo(t
 export async function usaCodigo(tipo,email,token){const{error}=await sb.auth.verifyOtp({email,token,type:{criar:'signup',senha:'recovery'}[tipo]||'email'});if(error)throw error}
 export async function trocaSenha(password){const{error}=await sb.auth.updateUser({password});if(error)throw error}
 export const forca=s=>[s.length>=8,/[A-Z]/.test(s),/[a-z]/.test(s),/\d/.test(s),/[^A-Za-z0-9]/.test(s)].filter(Boolean).length
+// Aceite dos termos: fica no registro de segurança do banco, com a data do servidor. Cada conta só lê o próprio.
+export async function aceitou(versao){const{data,error}=await sb.from('security_audit_log').select('id').eq('event_type','legal_accepted').contains('metadata',{versao}).limit(1);if(error)throw error;return data.length>0}
+export async function registraAceite(versao){const{error}=await sb.rpc('record_security_event',{p_event_type:'legal_accepted',p_metadata:{versao,documentos:['termos','privacidade','cookies'],origem:'app-ios'}});if(error)throw error}

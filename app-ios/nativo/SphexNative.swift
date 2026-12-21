@@ -53,10 +53,10 @@ final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
     static let shared = SphexAvisos()
     var aoTocar: (() -> Void)?
 
-    // com o app aberto quem mostra o aviso é a própria tela do app
+    // com o app aberto o aviso também é o do iPhone; o que vem do servidor só entra na lista, para não repetir o do app
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([])
+        completionHandler(notification.request.trigger is UNPushNotificationTrigger ? [.list] : [.banner, .list, .sound])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
@@ -82,7 +82,10 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "compartilha", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilhaInicia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ilhaMuda", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ilhaRoteiro", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilhaEncerra", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "avisa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "avisosEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "avisosPede", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "agenda", returnType: CAPPluginReturnPromise),
@@ -95,6 +98,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     var pedidoFotos: CAPPluginCall?
+    private var roteiro: Task<Void, Never>?
+    private var folego: UIBackgroundTaskIdentifier = .invalid
 
     override public func load() {
         // o Keychain sobrevive à desinstalação: numa instalação nova, a sessão antiga não volta
@@ -213,16 +218,28 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    // Ilha Dinâmica: o iPhone só deixa criar com o app aberto e só mostra depois que a pessoa sai dele.
+    private func estadoIlha(_ d: [String: Any]) -> SphexAtividade.ContentState {
+        return SphexAtividade.ContentState(titulo: d["titulo"] as? String ?? "SphexPay",
+                                           valor: d["valor"] as? String ?? "",
+                                           curto: d["curto"] as? String ?? "",
+                                           vendas: (d["vendas"] as? NSNumber)?.intValue ?? 0)
+    }
+
+    private func mostraIlha(_ d: [String: Any]) async {
+        let conteudo = ActivityContent(state: estadoIlha(d), staleDate: nil)
+        for a in Activity<SphexAtividade>.activities { await a.update(conteudo) }
+    }
+
     @objc func ilhaInicia(_ call: CAPPluginCall) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["ok": false]); return }
-        let estado = SphexAtividade.ContentState(titulo: call.getString("titulo") ?? "SphexPay",
-                                                 valor: call.getString("valor") ?? "",
-                                                 vendas: call.getInt("vendas") ?? 0)
-        let dados = SphexAtividade(vermelho: call.getString("tema") == "verm", inicio: Date())
+        let d = call.getObject("dados") ?? [:]
+        let conteudo = ActivityContent(state: estadoIlha(d), staleDate: nil)
+        let atributos = SphexAtividade(vermelho: call.getString("tema") == "verm", demo: call.getBool("demo") ?? false, inicio: Date())
         Task {
             for a in Activity<SphexAtividade>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             do {
-                _ = try Activity.request(attributes: dados, content: ActivityContent(state: estado, staleDate: Date().addingTimeInterval(3600)), pushType: nil)
+                _ = try Activity.request(attributes: atributos, content: conteudo, pushType: nil)
                 call.resolve(["ok": true])
             } catch {
                 call.resolve(["ok": false])
@@ -230,10 +247,63 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func ilhaMuda(_ call: CAPPluginCall) {
+        let d = call.getObject("dados") ?? [:]
+        Task {
+            await self.mostraIlha(d)
+            call.resolve()
+        }
+    }
+
+    // Ao sair do app o iPhone dá alguns segundos: dá para a ilha continuar mudando nesse tempo.
+    @objc func ilhaRoteiro(_ call: CAPPluginCall) {
+        let passos = (call.getArray("passos") ?? []).compactMap { $0 as? [String: Any] }
+        DispatchQueue.main.async {
+            self.paraRoteiro()
+            self.folego = UIApplication.shared.beginBackgroundTask { self.paraRoteiro() }
+            self.roteiro = Task {
+                var antes = 0.0
+                for p in passos {
+                    let em = (p["em"] as? NSNumber)?.doubleValue ?? 0
+                    if em > 24 || Task.isCancelled { break }
+                    try? await Task.sleep(nanoseconds: UInt64(max(0.3, em - antes) * 1_000_000_000))
+                    if Task.isCancelled { break }
+                    antes = em
+                    await self.mostraIlha(p)
+                }
+                DispatchQueue.main.async { self.paraRoteiro() }
+            }
+            call.resolve()
+        }
+    }
+
+    private func paraRoteiro() {
+        roteiro?.cancel()
+        roteiro = nil
+        if folego != .invalid {
+            UIApplication.shared.endBackgroundTask(folego)
+            folego = .invalid
+        }
+    }
+
     @objc func ilhaEncerra(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.paraRoteiro() }
         Task {
             for a in Activity<SphexAtividade>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             call.resolve()
+        }
+    }
+
+    // Aviso do próprio iPhone, na hora.
+    @objc func avisa(_ call: CAPPluginCall) {
+        let c = UNMutableNotificationContent()
+        c.title = call.getString("titulo") ?? "SphexPay"
+        c.subtitle = call.getString("selo") ?? ""
+        c.body = call.getString("texto") ?? ""
+        c.sound = .default
+        c.threadIdentifier = call.getString("grupo") ?? "vendas"
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { erro in
+            call.resolve(["ok": erro == nil])
         }
     }
 
@@ -267,7 +337,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         for (i, item) in itens.prefix(60).enumerated() {
             guard let d = item as? [String: Any], let em = (d["em"] as? NSNumber)?.doubleValue else { continue }
             let c = UNMutableNotificationContent()
-            c.title = d["titulo"] as? String ?? "Demonstração"
+            c.title = d["titulo"] as? String ?? "Venda aprovada"
+            c.subtitle = "Demonstração"
             c.body = d["texto"] as? String ?? ""
             c.sound = .default
             c.threadIdentifier = "apresentacao"
