@@ -330,7 +330,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // avisos do modo apresentação com o app fora da tela (sempre com "Demonstração" no título)
+    // avisos do modo apresentação com o app fora da tela (sempre com "Apresentação" embaixo do título)
     @objc func agenda(_ call: CAPPluginCall) {
         let itens = call.getArray("itens") ?? []
         let central = UNUserNotificationCenter.current()
@@ -338,7 +338,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             guard let d = item as? [String: Any], let em = (d["em"] as? NSNumber)?.doubleValue else { continue }
             let c = UNMutableNotificationContent()
             c.title = d["titulo"] as? String ?? "Venda aprovada"
-            c.subtitle = "Demonstração"
+            c.subtitle = "Apresentação"
             c.body = d["texto"] as? String ?? ""
             c.sound = .default
             c.threadIdentifier = "apresentacao"

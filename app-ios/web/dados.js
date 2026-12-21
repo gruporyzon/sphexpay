@@ -109,3 +109,5 @@ export async function retoma(){
 // Cartões (só a arte) guardados na conta: aparecem em qualquer iPhone em que ela entrar.
 export async function cartoesLe(uid){const{data,error}=await sb.from('app_wallet_cards').select('cards').eq('user_id',uid).maybeSingle();if(error)throw error;return data?data.cards:null}
 export async function cartoesGrava(uid,cards){const{error}=await sb.from('app_wallet_cards').upsert({user_id:uid,cards,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
+// Cotação do dia (ExchangeRate-API, gratuita, sem chave). Devolve quantos reais vale 1 euro e 1 dólar, ou null.
+export async function cambio(){try{const{status,dados}=await pede('https://open.er-api.com/v6/latest/BRL'),e=1/Number(dados?.rates?.EUR),u=1/Number(dados?.rates?.USD);return status===200&&e>1&&e<50&&u>1&&u<50?{EUR:e,USD:u,em:Date.now()}:null}catch{return null}}

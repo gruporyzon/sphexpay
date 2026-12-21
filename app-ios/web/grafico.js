@@ -13,16 +13,17 @@ export function grafico(el,o){
  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return
  let g=el._g
  if(!g){
-  el.innerHTML='<svg><defs><linearGradient id="'+o.id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--li)" stop-opacity=".28"/><stop offset="1" stop-color="var(--li)" stop-opacity="0"/></linearGradient></defs><g class="gd"></g><path class="ar" fill="url(#'+o.id+')"/><path class="an"/><path class="at0"/><path class="pt"/><circle class="bo0" r="3.6"/><g class="cs"><path/><circle r="4"/><circle r="5"/></g></svg><span class="dc" role="status"></span>'
-  const q=s=>el.querySelector(s);g=el._g={ar:q('.ar'),an:q('.an'),at:q('.at0'),pt:q('.pt'),bo:q('.bo0'),gd:q('.gd'),cs:q('.cs'),dc:q('.dc'),e:null};leitura(el,g)
+  el.innerHTML='<svg><defs><linearGradient id="'+o.id+'" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--li)" stop-opacity=".28"/><stop offset="1" stop-color="var(--li)" stop-opacity="0"/></linearGradient><clipPath id="'+o.id+'c"><rect y="-20" height="900" width="0"/></clipPath></defs><g class="gd"></g><g clip-path="url(#'+o.id+'c)"><path class="ar" fill="url(#'+o.id+')"/><path class="an"/><path class="at0"/><path class="pt"/></g><circle class="bo0" r="3.6"/><g class="cs"><path/><circle r="4"/><circle r="5"/></g></svg><span class="dc" role="status"></span>'
+  const q=s=>el.querySelector(s);g=el._g={rc:q('clipPath rect'),ar:q('.ar'),an:q('.an'),at:q('.at0'),pt:q('.pt'),bo:q('.bo0'),gd:q('.gd'),cs:q('.cs'),dc:q('.dc'),e:null};leitura(el,g)
  }
  g.o=o;const chave=JSON.stringify([w,h,o.v,o.ant,o.fim,o.max,o.y,o.x]);if(g.chave===chave)return;const novo=g.chave!==undefined&&g.w===w&&g.h===h;g.chave=chave;g.w=w;g.h=h
  const X=f=>ESQ+f*(w-ESQ-DIR),Y=f=>TOPO+(1-f)*(h-TOPO-BASE);g.X=X;g.Y=Y
  g.gd.innerHTML=o.y.map((t,i)=>`<path d="M${ESQ} ${Y(i/3)}H${w-DIR}"/><text x="${ESQ-9}" y="${Y(i/3)+4}" text-anchor="end">${t}</text>`).join('')+o.x.map((t,i)=>`<text x="${i===0?Math.max(0,X(t[0])-18):X(t[0])}" y="${h-4}" text-anchor="${i===0?'start':t[0]>.97?'end':'middle'}">${t[1]}</text>`).join('')
  const f=o.fim,n=o.v.length-1,alvo={a:curva(o.v.slice(0,f+1)).map(v=>v/o.max),b:curva(o.ant).map(v=>v/o.max),x:n?f/n:0,q:o.aberto&&f?(f-1)/f:1}
- const de=g.e&&novo?g.e:g.e||{a:alvo.a.map(()=>0),b:alvo.b.map(()=>0),x:alvo.x,q:alvo.q}
+ const nasce=!g.e&&!calmo,de=g.e||{a:alvo.a.map(v=>v*.55),b:alvo.b.map(v=>v*.55),x:alvo.x,q:alvo.q}
+ if(nasce){g.nt=performance.now();el.classList.add('nasce')}
  cancelAnimationFrame(g.r);const t0=performance.now(),mix=(p,q,k)=>p+(q-p)*k
- const quadro=t=>{const z=calmo||!g.o?1:Math.max(0,Math.min(1,(t-t0)/620)),k=1-(1-z)**4,e=g.e={a:alvo.a.map((v,i)=>mix(de.a[i],v,k)),b:alvo.b.map((v,i)=>mix(de.b[i],v,k)),x:mix(de.x,alvo.x,k),q:mix(de.q,alvo.q,k)};pinta(g,e,w,h);if(z<1)g.r=requestAnimationFrame(quadro)}
+ const quadro=t=>{const z=calmo||!g.o?1:Math.max(0,Math.min(1,(t-t0)/620)),k=1-(1-z)**4,r=calmo?1:Math.max(0,Math.min(1,(t-(g.nt||0))/1250)),e=g.e={a:alvo.a.map((v,i)=>mix(de.a[i],v,k)),b:alvo.b.map((v,i)=>mix(de.b[i],v,k)),x:mix(de.x,alvo.x,k),q:mix(de.q,alvo.q,k)};g.rc.setAttribute('width',r<1?ESQ+(w-ESQ)*(1-(1-r)**3):w+40);if(r>=1)el.classList.remove('nasce');pinta(g,e,w,h);if(z<1||r<1)g.r=requestAnimationFrame(quadro)}
  quadro(t0);solta(el,g)
 }
 const linha=(p,X,Y)=>p.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')

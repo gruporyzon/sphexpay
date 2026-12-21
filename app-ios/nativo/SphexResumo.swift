@@ -12,6 +12,7 @@ struct SphexResumo: Codable {
     var tema: String
     var oculto: Bool
     var dia: Double
+    var moeda: String?
 
     static func consulta() -> [String: Any] {
         return [kSecClass as String: kSecClassGenericPassword,

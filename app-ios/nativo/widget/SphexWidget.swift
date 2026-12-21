@@ -9,11 +9,11 @@ func cores(_ vermelho: Bool) -> [Color] {
         : [Color(red: 0.03, green: 0.07, blue: 0.72), Color(red: 0.17, green: 0.42, blue: 1.0), Color(red: 0.10, green: 0.71, blue: 1.0)]
 }
 
-func reais(_ centavos: Double) -> String {
+func reais(_ centavos: Double, _ moeda: String = "BRL") -> String {
     let f = NumberFormatter()
     f.numberStyle = .currency
     f.locale = Locale(identifier: "pt_BR")
-    f.currencyCode = "BRL"
+    f.currencyCode = moeda
     return f.string(from: NSNumber(value: centavos / 100)) ?? "R$ 0,00"
 }
 
@@ -28,8 +28,8 @@ struct Entrada: TimelineEntry {
     }
     var valor: String {
         guard let r = resumo else { return "Abra o app" }
-        if r.oculto { return "R$ ••••" }
-        return deHoje ? reais(r.vendido) : reais(0)
+        if r.oculto { return "••••" }
+        return reais(deHoje ? r.vendido : 0, r.moeda ?? "BRL")
     }
     var vendas: Int { return deHoje ? (resumo?.vendas ?? 0) : 0 }
     var parte: Double {
@@ -149,7 +149,7 @@ struct SphexVendas: Widget {
     }
 }
 
-// Ilha Dinâmica: vendas do dia ou modo apresentação (este sempre com o selo "Demonstração").
+// Ilha Dinâmica: vendas do dia ou modo apresentação (este com o selo "Apresentação").
 struct SphexIlha: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SphexAtividade.self) { ctx in
@@ -186,7 +186,10 @@ struct SphexIlha: Widget {
             } compactLeading: {
                 Marca(altura: 18).foregroundStyle(cor)
             } compactTrailing: {
-                Text(ctx.attributes.demo ? "Demo \(ctx.state.curto)" : ctx.state.curto)
+                HStack(spacing: 3) {
+                    if ctx.attributes.demo { Image(systemName: "play.fill").font(.system(size: 8)) }
+                    Text(ctx.state.curto)
+                }
                     .font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(cor)
             } minimal: {
                 Marca(altura: 16).foregroundStyle(cor)
@@ -210,7 +213,7 @@ struct Legenda: View {
     var ctx: ActivityViewContext<SphexAtividade>
     var body: some View {
         if ctx.attributes.demo {
-            Text("Demonstração").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.orange)
+            Text("Apresentação").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.orange)
         } else {
             Text(ctx.state.vendas == 1 ? "1 venda hoje" : "\(ctx.state.vendas) vendas hoje").font(.system(size: 12)).foregroundStyle(Color.white.opacity(0.65))
         }
