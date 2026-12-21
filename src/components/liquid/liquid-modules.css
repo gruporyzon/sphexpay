@@ -432,7 +432,7 @@ html[data-spx-lm] :is(.modal-backdrop, .dropdown, .workspace-select-popover, .no
   & :is(.btn-danger, .btn.text-red-500) { background: var(--lq-red-soft); color: var(--lq-red) !important; border-color: transparent; box-shadow: none; }
   & .icon-btn, & .btn-icon { width: 40px; min-width: 40px; padding: 0; }
 
-  & :is(.input, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea):not(:where(.studio-canvas *, .checkout-public *, .co-public *)) {
+  & :is(.input, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea):not(:where(.studio-canvas *, .checkout-public *, .co-public *, .co-experience *)) {
     min-height: 46px;
     border: 0.5px solid transparent;
     border-radius: 14px;
@@ -449,7 +449,7 @@ html[data-spx-lm] :is(.modal-backdrop, .dropdown, .workspace-select-popover, .no
     outline: none;
   }
   & textarea { padding: 12px 14px; }
-  & select:not([multiple]):not(:where(.studio-canvas *)) {
+  & select:not([multiple]):not(:where(.studio-canvas *, .co-experience *)) {
     appearance: none;
     -webkit-appearance: none;
     padding-right: 38px;

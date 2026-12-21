@@ -2333,7 +2333,7 @@ html:root[data-spx-liquid-theme] #root {
   .spx-real-app .spx-real-module .reference-page .pv2-toolbar select {width:100%;max-width:100%;}
   .spx-real-app .spx-real-module .reference-page .subscriptions-date-group {display:flex;flex-wrap:wrap;gap:8px;}
   .spx-real-app .spx-real-module .reference-page .subscriptions-date-group .subscriptions-select {flex:1 1 120px;}
-  .spx-real-app .spx-real-module .reference-page :is(.input,.subscriptions-search input,.vitrine-search input):not(:where(.studio-canvas *,.checkout-public *)) {font-size:16px;max-width:100%;}
+  .spx-real-app .spx-real-module .reference-page :is(.input,.subscriptions-search input,.vitrine-search input):not(:where(.studio-canvas *,.checkout-public *,.co-experience *)) {font-size:16px;max-width:100%;}
   .spx-real-app .spx-real-module .reference-page :is(.pv2-tabs,.vitrine-filters) {max-width:100%;overflow-x:auto;}
   .spx-real-app .spx-real-module .reference-page :is(.pv2-tabs,.vitrine-filters)>button {flex:0 0 auto;white-space:nowrap;}
 }

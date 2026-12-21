@@ -16,6 +16,9 @@ import {CheckoutShippingFields} from './CheckoutShippingFields'
 import {emptyShippingAddress,shippingProblem,type ShippingAddressInput,type ShippingRateOption} from './checkoutShipping'
 import './checkout-experience.css'
 import './checkout-template.css'
+import './checkout-backdrop.css'
+import {activeCheckoutBackdrop} from './checkoutBackdrop'
+import {CheckoutBackdropLayer} from './CheckoutBackdropLayer'
 
 export type CheckoutBuyer={name:string;email:string;shipping?:{rateId:string;address:ShippingAddressInput};coupon?:{code:string;discountCents:number}}
 export type CheckoutProduct=PublishedCheckout['product']
@@ -47,7 +50,7 @@ export function CheckoutExperience({product,price,currency,layout,design=default
  const [couponInput,setCouponInput]=useState(''),[coupon,setCoupon]=useState<{code:string;discountCents:number}|null>(null),[couponBusy,setCouponBusy]=useState(false),[couponMessage,setCouponMessage]=useState(''),discountCents=coupon?.discountCents||0
  const applyCoupon=async()=>{if(!onPreviewCoupon||!couponInput.trim())return;setCouponBusy(true);setCouponMessage('');try{const result=await onPreviewCoupon(couponInput.trim().toUpperCase());setCoupon(result);setCouponMessage('')}catch(e){setCoupon(null);setCouponMessage(e instanceof Error?e.message:'Cupom inválido.')}finally{setCouponBusy(false)}}
  const buyer=():CheckoutBuyer=>({...(coupon?{coupon}:{}),name:name.trim(),email:email.trim().toLowerCase(),...(needsShipping?{shipping:{rateId,address:{...address,postalCode:address.postalCode.trim(),street:address.street.trim(),number:address.number.trim(),complement:address.complement.trim(),district:address.district.trim(),city:address.city.trim()}}}:{})})
- const template=readCheckoutTemplate(settings)
+ const template=readCheckoutTemplate(settings),backdrop=activeCheckoutBackdrop(design)
  const visible=layout.filter(b=>!b.hidden&&(b.type!=='warranty'||settings.warranty)&&(b.type!=='timer'||settings.timer)),get=(type:string)=>visible.find(b=>b.type===type),title=String(get('title')?.props.text||'Finalize sua compra')
  const special=['title','buyer_form','payment_methods','order_summary','button','logo','footer']
  const extras=visible.filter(b=>!special.includes(b.type)),isTop=(b:CheckoutBlock)=>template?checkoutElementSlot(template,checkoutElementKey(b),b.props.position==='summary'?'sidebar':['banner','image','video','timer'].includes(b.type)?'top':'form_bottom')==='top':['banner','image','video'].includes(b.type),top=extras.filter(isTop).sort((a,b)=>checkoutElementOrder(template,checkoutElementKey(a))-checkoutElementOrder(template,checkoutElementKey(b))),content=extras.filter(b=>!isTop(b)&&b.props.position!=='summary'),summary=extras.filter(b=>!isTop(b)&&b.props.position==='summary'),footer=visible.filter(b=>b.type==='footer')
@@ -81,7 +84,8 @@ export function CheckoutExperience({product,price,currency,layout,design=default
       {step===2&&<button className="co-back" type="button" disabled={busy||Boolean(parts?.locked)} onClick={()=>{setStep(1);setError('')}}><ArrowLeft/><T> Voltar para os dados</T></button>}</div>
      </form>)
 
- return <div className={`co-experience ${preview?'co-preview':''} ${template?'co-template-active':''}`} style={checkoutStyle(design)}>
+ return <div className={`co-experience ${preview?'co-preview':''} ${template?'co-template-active':''} ${backdrop?`co-has-backdrop ${backdrop.glass?'co-glass':''}`:''}`} style={checkoutStyle(design)}>
+  {backdrop&&<CheckoutBackdropLayer backdrop={backdrop}/>}
   <header className="co-header"><div className="co-container"><div className="co-brand">{logo&&safeCheckoutUrl(logo.props.url)?<CheckoutContentBlock block={logo}/>:<SphexPayLogo showName adaptiveTheme/>}</div><span><LockKeyhole/><T> Checkout protegido</T></span></div></header>
   {preview&&<div className="co-preview-notice"><T>PRÉVIA INTERATIVA · NENHUMA COBRANÇA SERÁ REALIZADA</T></div>}
   <main className="co-container co-main">
