@@ -1,9 +1,10 @@
-const CACHE='sphexpay-static-v15'
+const CACHE='sphexpay-static-v16'
 const STATIC=['/offline.html','/manifest.webmanifest','/icons/sphexpay-home-192-v2.png','/brand/sphex-symbol-white.png']
 
 self.addEventListener('install',event=>{
  self.skipWaiting()
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)))
+ // Um arquivo ausente não pode impedir a instalação: sem ela, nenhuma notificação chega.
+ event.waitUntil(caches.open(CACHE).then(cache=>Promise.allSettled(STATIC.map(file=>cache.add(file)))))
 })
 
 self.addEventListener('activate',event=>{
