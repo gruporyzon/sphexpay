@@ -81,10 +81,13 @@ workflows:
           codesign -d --entitlements :- saida/confere/Payload/App.app 2>/dev/null > saida/permissoes.txt
           grep -q "aps-environment" saida/permissoes.txt && grep -q "br.com.sphexpay.compartilhado" saida/permissoes.txt \
             || { echo "Faltou permissão na assinatura"; cat saida/permissoes.txt; exit 1; }
+      - name: Enviar ao TestFlight
+        script: |
+          set -e
+          # etapa própria: se não houver .ipa ou a Apple recusar, o build fica vermelho
+          IPA=$(ls saida/ipa/*.ipa | head -1)
+          [ -s "$IPA" ] || { echo "Nenhum .ipa para enviar"; exit 1; }
+          app-store-connect publish --path "$IPA"
     artifacts:
-      - app-ios/saida/ipa/*.ipa
-      - app-ios/saida/compilacao.log
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: false
+      - saida/ipa/*.ipa
+      - saida/compilacao.log
