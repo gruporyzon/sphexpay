@@ -240,22 +240,30 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     private func estadoIlha(_ d: [String: Any]) -> SphexAtividade.ContentState {
         func t(_ k: String) -> String { return d[k] as? String ?? "" }
         return SphexAtividade.ContentState(tipo: t("tipo"), titulo: t("titulo"), valor: t("valor"), curto: t("curto"),
-                                           pessoa: t("pessoa"), metodo: t("metodo"), hora: t("hora"))
+                                           pessoa: t("pessoa"), metodo: t("metodo"), hora: t("hora"), etapa: 1)
     }
 
     private func mostraIlha(_ d: [String: Any]) async {
-        let estado = estadoIlha(d)
-        let conteudo = ActivityContent(state: estado, staleDate: nil, relevanceScore: 100)
+        var estado = estadoIlha(d)
         let abre = d["alerta"] as? Bool ?? false
+        let corre = abre && estado.tipo == "venda"
+        if corre { estado.etapa = 0 }
+        let primeiro = ActivityContent(state: estado, staleDate: nil, relevanceScore: 100)
         for a in Activity<SphexAtividade>.activities {
             if abre {
                 let titulo = estado.titulo
                 let texto = estado.valor
-                await a.update(conteudo, alertConfiguration: AlertConfiguration(title: "\(titulo)", body: "\(texto)", sound: .default))
+                await a.update(primeiro, alertConfiguration: AlertConfiguration(title: "\(titulo)", body: "\(texto)", sound: .default))
             } else {
-                await a.update(conteudo)
+                await a.update(primeiro)
             }
         }
+        guard corre else { return }
+        // a ilha termina de abrir e só então a barra corre até o "Pago"
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        estado.etapa = 1
+        let pago = ActivityContent(state: estado, staleDate: nil, relevanceScore: 100)
+        for a in Activity<SphexAtividade>.activities { await a.update(pago) }
     }
 
     @objc func ilhaInicia(_ call: CAPPluginCall) {
@@ -289,13 +297,13 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             self.paraRoteiro()
             self.folego = UIApplication.shared.beginBackgroundTask { self.paraRoteiro() }
             self.roteiro = Task {
-                var antes = 0.0
+                let inicio = Date()
                 for p in passos {
                     let em = (p["em"] as? NSNumber)?.doubleValue ?? 0
                     if em > 31 || Task.isCancelled { break }
-                    try? await Task.sleep(nanoseconds: UInt64(max(0.05, em - antes) * 1_000_000_000))
+                    let falta = em - Date().timeIntervalSince(inicio)
+                    try? await Task.sleep(nanoseconds: UInt64(max(0.05, falta) * 1_000_000_000))
                     if Task.isCancelled { break }
-                    antes = em
                     await self.mostraIlha(p)
                 }
                 DispatchQueue.main.async { self.paraRoteiro() }

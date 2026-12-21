@@ -512,18 +512,18 @@ struct Jeito {
 
     init(_ tipo: String, _ tom: [Color]) {
         switch tipo {
-        case "venda": simbolo = "checkmark"; cor = verde; fim = "Pago"
-        case "pixg": simbolo = "clock.fill"; cor = Color.orange; fim = "Aguardando"
-        case "saque": simbolo = "arrow.up.right"; cor = tom[2]; fim = "Enviado"
-        case "meta": simbolo = "target"; cor = tom[2]; fim = "Quase lá"
-        case "rec": simbolo = "xmark"; cor = Color(red: 1, green: 0.27, blue: 0.23); fim = "Recusado"
-        case "est": simbolo = "arrow.uturn.backward"; cor = Color(white: 0.7); fim = "Estornado"
+        case "venda": simbolo = "checkmark"; cor = tom[1]; fim = "Pago"
+        case "pixg": simbolo = "clock.fill"; cor = tom[1]; fim = "Aguardando"
+        case "saque": simbolo = "arrow.up.right"; cor = tom[1]; fim = "Enviado"
+        case "meta": simbolo = "target"; cor = tom[1]; fim = "Quase lá"
+        case "rec": simbolo = "xmark"; cor = Color(white: 0.42); fim = "Recusado"
+        case "est": simbolo = "arrow.uturn.backward"; cor = Color(white: 0.42); fim = "Estornado"
         default: simbolo = "chart.bar.fill"; cor = tom[2]; fim = ""
         }
     }
 }
 
-// Círculo com a inicial de quem comprou; nos outros avisos, o símbolo.
+// Bolinha branca com a inicial de quem comprou; nos outros avisos, o símbolo.
 struct Selo: View {
     var estado: SphexAtividade.ContentState
     var tom: [Color]
@@ -531,43 +531,56 @@ struct Selo: View {
     var body: some View {
         Group {
             if estado.tipo == "venda", let i = estado.pessoa.first {
-                Text(String(i)).font(.system(size: lado * 0.42, weight: .medium))
+                Text(String(i)).font(.system(size: lado * 0.46, weight: .semibold))
             } else if estado.tipo == "dia" {
                 Marca(altura: lado * 0.55)
             } else {
                 Image(systemName: Jeito(estado.tipo, tom).simbolo).font(.system(size: lado * 0.38, weight: .semibold))
             }
         }
-        .foregroundStyle(Color.white)
+        .foregroundStyle(Color.black)
         .frame(width: lado, height: lado)
-        .background(Circle().fill(LinearGradient(colors: [tom[2], tom[1]], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .background(Circle().fill(Color.white))
     }
 }
 
-// Trilha listrada que termina no "Pago", como no app.
+// Trilha na cor do tema: começa curta, corre até o fim e o "Pago" acende.
 struct Trilha: View {
     var estado: SphexAtividade.ContentState
     var tom: [Color]
+
+    var cheia: Bool { return estado.etapa > 0 }
+    var parte: CGFloat {
+        if estado.tipo == "pixg" { return 0.6 }
+        return cheia ? 1 : 0.34
+    }
+
     var body: some View {
         let j = Jeito(estado.tipo, tom)
-        HStack(spacing: 0) {
-            Text(estado.metodo.isEmpty ? estado.titulo : estado.metodo).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.black.opacity(0.75)).lineLimit(1).padding(.leading, 14)
-            Spacer(minLength: 6)
-            HStack(spacing: 5) {
-                Image(systemName: j.simbolo).font(.system(size: 10, weight: .bold))
-                Text(j.fim).font(.system(size: 13, weight: .semibold))
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color(white: 0.13))
+                ZStack {
+                    Capsule().fill(LinearGradient(colors: [j.cor.opacity(0.7), j.cor], startPoint: .leading, endPoint: .trailing))
+                    Listras().stroke(Color.black.opacity(0.18), lineWidth: 3).clipShape(Capsule())
+                }
+                .frame(width: max(g.size.height, g.size.width * parte))
+                Text(estado.metodo.isEmpty ? estado.titulo : estado.metodo)
+                    .font(.system(size: 12, weight: .semibold)).lineLimit(1).padding(.leading, 12)
+                HStack(spacing: 4) {
+                    if cheia { Image(systemName: j.simbolo).font(.system(size: 9, weight: .bold)) }
+                    Text(cheia ? j.fim : "Pagando").font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(cheia ? Color.black : Color(white: 0.7))
+                .padding(.horizontal, 11).frame(height: 20)
+                .background(Capsule().fill(cheia ? Color.white : Color(white: 0.24)))
+                .padding(.trailing, 3)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .foregroundStyle(Color.white).padding(.horizontal, 12).frame(height: 24)
-            .background(Capsule().fill(Color.black.opacity(0.82)))
-            .padding(.trailing, 3)
+            .foregroundStyle(Color.white)
         }
-        .frame(height: 30)
-        .background(
-            ZStack {
-                Capsule().fill(LinearGradient(colors: [j.cor.opacity(0.65), j.cor], startPoint: .leading, endPoint: .trailing))
-                Listras().stroke(Color.black.opacity(0.16), lineWidth: 3).clipShape(Capsule())
-            }
-        )
+        .frame(height: 26)
+        .animation(.easeInOut(duration: 1.3), value: estado.etapa)
     }
 }
 
@@ -598,7 +611,7 @@ struct Quanto: View {
     var estado: SphexAtividade.ContentState
     var body: some View {
         VStack(alignment: .trailing, spacing: 1) {
-            Text(estado.hora.isEmpty ? "hoje" : estado.hora).font(.system(size: 12)).foregroundStyle(cinza)
+            if !estado.hora.isEmpty { Text(estado.hora).font(.system(size: 12)).foregroundStyle(cinza) }
             Text(estado.valor).font(.system(size: 20, weight: .regular)).monospacedDigit().minimumScaleFactor(0.55).lineLimit(1)
         }
     }
@@ -610,7 +623,7 @@ struct SphexIlha: Widget {
             let tom = cores(ctx.attributes.vermelho)
             VStack(spacing: 13) {
                 HStack(spacing: 12) {
-                    Selo(estado: ctx.state, tom: tom, lado: 42)
+                    Selo(estado: ctx.state, tom: tom, lado: 28)
                     Quem(estado: ctx.state)
                     Spacer(minLength: 6)
                     Quanto(estado: ctx.state)
@@ -626,7 +639,7 @@ struct SphexIlha: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 10) {
-                        Selo(estado: ctx.state, tom: tom, lado: 40)
+                        Selo(estado: ctx.state, tom: tom, lado: 26)
                         Quem(estado: ctx.state)
                     }
                     .padding(.leading, 4)
@@ -645,7 +658,7 @@ struct SphexIlha: Widget {
                 if ctx.state.curto.isEmpty {
                     Image(systemName: "chart.bar.fill").font(.system(size: 12)).foregroundStyle(tom[2])
                 } else {
-                    Text(ctx.state.curto).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(Jeito(ctx.state.tipo, tom).cor)
+                    Text(ctx.state.curto).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(tom[2])
                 }
             } minimal: {
                 Marca(altura: 16).foregroundStyle(Color.white)

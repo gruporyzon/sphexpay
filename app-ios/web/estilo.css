@@ -304,7 +304,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pa
 .br i{animation:bw0 .95s var(--ea) backwards}@keyframes bw0{from{width:0}}
 /* abertura */
 #sp{transition:opacity .6s .05s ease}
-.nasce .pg.on,.nasce #en{animation:nas .95s cubic-bezier(.22,.9,.25,1) both}@keyframes nas{from{transform:scale(.86) translateY(26px);border-radius:54px;opacity:.2}60%{border-radius:40px}to{transform:none;border-radius:0;opacity:1}}.nasce #nv{animation:nav0 .8s .28s var(--ea) both}@keyframes nav0{from{transform:translateY(110px);opacity:0}}
+.nasce .pg.on,.nasce #en:not(.of){animation:nas .95s cubic-bezier(.22,.9,.25,1) both}@keyframes nas{from{transform:scale(.86) translateY(26px);border-radius:54px;opacity:.2}60%{border-radius:40px}to{transform:none;border-radius:0;opacity:1}}.nasce #nv{animation:nav0 .8s .28s var(--ea) both}@keyframes nav0{from{transform:translateY(110px);opacity:0}}
 #app:not(.pronto) #en .bx>*,#app:not(.pronto) .tb.on>*{animation-play-state:paused}
 #en canvas{top:calc(var(--to) + 50px);height:41cqh;-webkit-mask:linear-gradient(90deg,#0000,#000 11% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 11% 86%,#0000)}
 @media(max-height:740px){.pb0{margin-top:6px;height:7px}.jr0{margin-top:7px}.d3{margin:4px 0 7px}.vt0{height:180px}}
@@ -347,3 +347,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pa
 @media(max-height:740px){#tb3>.vt0{height:180px}#tb3>.d3{margin-bottom:7px}}
 @media(max-height:740px){#tb2 .pi{--ch:calc(37cqh - 36px)}#tb2{gap:8px}.sd0 b{font-size:26px}}
 .sd0 [data-m]{font-size:min(1em,calc(330px/var(--ln0,10)))}
+/* com a conta aberta, a tela de entrada nem é desenhada */
+#en.of{visibility:hidden;transition:opacity .5s,transform .7s var(--ea),visibility 0s .7s}#app:not(.pronto) #en.of{transition:none}
+/* barra da venda na cor do tema */
+.tk>i{background:repeating-linear-gradient(115deg,var(--ac) 0 3px,color-mix(in srgb,var(--ac) 55%,#000) 3px 6px)}.tk>b{background:var(--ac);color:#fff}.tk>u{animation-name:tuT}@keyframes tuT{to{background:var(--ac);color:#fff;box-shadow:0 0 18px color-mix(in srgb,var(--ac) 70%,transparent)}}.tk>s{background:var(--ac2)!important}
+.ini0{margin:16px 0 4px;padding:14px 16px;border-radius:22px;background:var(--c1)}.ini0 input{width:62%;border:0;background:none;outline:0;text-align:right;color:var(--tx);font:300 26px/1.2 -apple-system,"SF Pro Display",Figtree,system-ui,sans-serif;font-size:26px!important;letter-spacing:-.04em;caret-color:var(--ac)}.ini0 input::placeholder{color:var(--t2);opacity:.6}.ini0 .chs{margin-top:12px;gap:7px}.ini0 .chs button{flex:1;padding:0;text-align:center;font-size:13.5px;background:var(--bg)}.ini0 .chs [aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ac)}.ini0 .bt{margin-top:12px;min-height:46px;font-size:15px}

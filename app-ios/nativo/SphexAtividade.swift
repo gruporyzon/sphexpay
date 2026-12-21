@@ -12,6 +12,8 @@ struct SphexAtividade: ActivityAttributes {
         var pessoa: String
         var metodo: String
         var hora: String
+        // 0 = pagamento entrando (barra curta), 1 = concluído (barra cheia)
+        var etapa: Int
     }
     var vermelho: Bool
     var inicio: Date
