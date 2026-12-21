@@ -314,28 +314,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:pan-x pa
 
 /* abertura feita de pontos (web/abertura.js) */
 #sp{display:block;animation:none}#sp.sai{background:#0000;transition:background .42s .12s ease,opacity .3s .1s}#sp canvas.ab0{position:absolute;inset:0;width:100%;height:100%;transition:opacity .3s}.ab1{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:16px;text-align:center;padding:0 40px}.ab1 span{font-size:62px}.ab1 p{color:#ffffffa8;font-size:15.5px}.ab1 .bt{margin-top:14px;width:auto;padding:0 34px}
-/* carteira: corpo escuro, cartões retos em degrau e bolso de vidro com recorte */
-.po .ca0,.po.v .ca0{border-radius:46px;background:linear-gradient(180deg,#232327,#0d0d0f 46%,#050506);box-shadow:inset 0 1.2px 0 #ffffff4d,inset 0 0 0 .75px #ffffff24,0 30px 46px -18px #000a}
-.po .fo0{position:absolute;left:4px;right:4px;top:40px;bottom:4px;border-radius:30px 30px 43px 43px;background:#000;box-shadow:inset 0 9px 20px #000,inset 0 1px 0 #ffffff14}
-.po .tt{top:11px;font-size:15.5px;color:#a9a9b0;z-index:1}
-.po .c{height:176px;border:0;border-radius:23px;left:var(--l);width:calc(344px - 2*var(--l));transform:translateY(var(--y));box-shadow:inset 0 1px 0 #ffffff8c,inset 0 0 0 .75px #ffffff38,0 -9px 18px -4px #000000a6}
-.po .c .sx{left:19px;top:10px;height:20px!important}.po .c2,.po.v .c2{--l:42px;--y:41px;left:var(--l);width:calc(344px - 2*var(--l))}.po .c1,.po.v .c1{--l:33px;--y:58px}.po .c3,.po.v .c3{--l:24px;--y:77px}.po .c4,.po.v .c4{--l:15px;--y:98px}
-.po .c2{background:linear-gradient(105deg,#1b2c86,#4668f0)}.po .c1{background:linear-gradient(100deg,#ffb48f,#ff7f58)}.po .c3{background:linear-gradient(100deg,#fff 18%,#cdd6fb 52%,#f2a08d 92%)}.po .c4{background:radial-gradient(70% 90% at 78% 10%,#38c8ff,#2458ff 56%,#0a1bb0)}
-.po.v .c2{background:linear-gradient(105deg,#34466f,#e08a4e)}.po.v .c1{background:linear-gradient(100deg,#e9e9ec,#a9a9b2)}.po.v .c3{background:linear-gradient(98deg,#f3ead7,#f1cf83 55%,#e2773f)}.po.v .c4{background:radial-gradient(70% 90% at 78% 10%,#ff9a6a,#d3302f 56%,#5a0a10)}
-.po .fr,.po.v .fr{left:4px;right:4px;bottom:4px;height:170px;border-radius:0;box-shadow:none;padding-top:20px;-webkit-backdrop-filter:blur(9px) saturate(1.75) brightness(.86);backdrop-filter:blur(9px) saturate(1.75) brightness(.86);background:linear-gradient(172deg,#ffffff38,#ffffff12 30%,#00000030 74%,#ffffff17)}
-.po.v .fr{background:linear-gradient(172deg,#ffb7a538,#ff5a4a12 30%,#1a040638 74%,#ff9a7a1c)}
-.po .fr:before,.po.v .fr:before{background:radial-gradient(120% 60% at 50% 112%,#0000008a,#0000 70%),linear-gradient(112deg,#ffffff38,#fff0 24% 76%,#ffffff1f);border-radius:0;inset:0}.po .fr:after,.po.v .fr:after{display:none}
+/* contorno de vidro do porta-cartões */
 .cn{position:absolute!important;inset:0;width:100%!important;height:100%!important;fill:none;overflow:visible;pointer-events:none}.cn path{stroke-width:2.2;vector-effect:non-scaling-stroke}
-.po .fr .t{font-size:14px}.po .ft{background:#111}
-.po.ab .c2{transform:translateY(4px)}.po.ab .c1{transform:translateY(28px)}.po.ab .c3{transform:translateY(53px)}.po.ab .c4{transform:translateY(80px)}.po.ab .fr{transform:translateY(5px)}
-.bo9 .ey{top:calc(7px + 121px*var(--bs,1));right:calc(15px*var(--bs,1))}
-/* carteira do dashboard na mesma família */
-.wl{border-radius:34px;background:linear-gradient(180deg,#1b1b1f,#08080a 40%,#000);box-shadow:inset 0 1.2px 0 #ffffff42,inset 0 0 0 .75px #ffffff21,0 24px 44px -18px #0009}.wl:before{display:none}.wl .hd{min-height:58px;padding-bottom:9px}
-.wl .cd,#tb0:has(.fts) .wl .cd{height:174px!important;border-radius:27px;box-shadow:none;background:#000}.wl .cd:before,.wl .cd:after{display:none}
-.cr0{position:absolute;left:10px;right:10px;top:0;height:150px;border-radius:22px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff80;animation:cr9 .9s .1s var(--sp) backwards}@keyframes cr9{from{transform:translateY(90px)}}.cr0:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff9c,inset 0 0 0 .75px #ffffff3d}
-.cr0 .lg0{left:16px;top:11px}.cr1{position:absolute;right:17px;top:15px;font-size:14.5px;color:#ffffffe0;letter-spacing:-.02em}
-.cr2{position:absolute;left:0;right:0;bottom:0;height:122px;clip-path:var(--cw);background:linear-gradient(172deg,#ffffff3d,#ffffff14 34%,#0000002e 76%,#ffffff14);-webkit-backdrop-filter:blur(10px) saturate(1.7) brightness(.8);backdrop-filter:blur(10px) saturate(1.7) brightness(.8)}
-.wl .bl,#tb0:has(.fts) .wl .bl{bottom:11px!important;text-align:left}.wl .bl .t{font-size:14px;color:#fffc}.wl .bl *{text-shadow:0 1px 12px #0008}
 /* ilha desenhada pelo app: em aparelho com Ilha Dinâmica ela nasce exatamente em cima da do iPhone */
 #app.di{--it:calc(var(--to) - 48px)}#app.di #il,#app.di #i2{border-radius:44px}#il.x{border-radius:42px}
 /* saque */
