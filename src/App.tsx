@@ -93,8 +93,9 @@ export default function App(){return <BrowserRouter><SystemChrome/><Routes>
  {import.meta.env.DEV&&<Route path="/dev/notifications-preview" element={<><DevPreviewNavigator/><DevNotificationsPreview/></>}/>}
  {import.meta.env.DEV&&<Route path="/dev/settings-preview" element={<><DevPreviewNavigator/><DevSettingsPreview/></>}/>}
  <Route path="/" element={<LandingPage/>}/>
- <Route path="/termos" element={<LegalPage type="terms"/>}/>
- <Route path="/privacidade" element={<LegalPage type="privacy"/>}/>
+ <Route path="/termos" element={<LegalPage type="termos"/>}/>
+ <Route path="/privacidade" element={<LegalPage type="privacidade"/>}/>
+ <Route path="/cookies" element={<LegalPage type="cookies"/>}/>
  <Route element={<PublicOnlyRoute/>}><Route path="/entrar" element={<LoginPage/>}/><Route path="/criar-conta" element={<SignupPage/>}/><Route path="/recuperar-senha" element={<ForgotPasswordPage/>}/><Route path="/verificar-email" element={<VerifyEmailPage/>}/></Route>
  <Route path="/nova-senha" element={<ResetPasswordPage/>}/><Route path="/auth/callback" element={<AuthCallbackPage/>}/>
  <Route path="/pay/:checkoutId" element={<Deferred><StripePaymentPage/></Deferred>}/><Route path="/p/:productId" element={<Deferred><ProductCheckoutRedirect/></Deferred>}/><Route element={<ProtectedRoute/>}><Route path="/app/financeiro/stripe/:mode" element={<StripeConnectRedirect/>}/></Route>

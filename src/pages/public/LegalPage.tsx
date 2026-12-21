@@ -1,4 +1,29 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { SphexPayLogo } from '../../components/branding/SphexPayLogo'
-export default function LegalPage({type}:{type:'terms'|'privacy'}){const privacy=type==='privacy';return <main className="legal-page"><header><Link to="/"><SphexPayLogo showName priority/></Link><Link to="/"><ArrowLeft/> Voltar</Link></header><article><span>DOCUMENTO INFORMATIVO</span><h1>{privacy?'Política de Privacidade':'Termos de Uso'}</h1><p className="legal-warning">Este conteúdo é uma estrutura inicial e deve ser revisado pelo responsável jurídico antes da publicação comercial.</p><section><h2>{privacy?'Tratamento de dados':'Uso da plataforma'}</h2><p>{privacy?'A SphexPay utiliza dados de identificação e sessão somente para fornecer acesso, segurança e preferências da conta. Senhas são processadas pelo provedor de autenticação e não são armazenadas pelo frontend.':'A plataforma atual apresenta recursos e valores ilustrativos. Operações financeiras reais dependem de integrações oficiais, contratos e requisitos regulatórios aplicáveis.'}</p></section><section><h2>Segurança e responsabilidades</h2><p>O acesso deve ser mantido em dispositivo confiável. Incidentes, acessos indevidos e solicitações relacionadas aos dados devem ser comunicados pelos canais oficiais definidos para a operação.</p></section><section><h2>Atualizações</h2><p>Este documento poderá ser atualizado quando integrações, serviços e obrigações jurídicas forem formalizados.</p></section></article></main>}
+import legal from '../../content/legal.json'
+
+const DOCS = [
+  { type: 'termos', to: '/termos' },
+  { type: 'privacidade', to: '/privacidade' },
+  { type: 'cookies', to: '/cookies' },
+] as const
+
+export default function LegalPage({ type }: { type: (typeof DOCS)[number]['type'] }) {
+  const doc = legal[type]
+  return <main className="legal-page legal-full">
+    <header>
+      <Link to="/"><SphexPayLogo showName priority /></Link>
+      <Link to="/"><ArrowLeft /> Voltar</Link>
+    </header>
+    <article>
+      <nav aria-label="Documentos">
+        {DOCS.map(item => <Link key={item.type} to={item.to} aria-current={item.type === type ? 'page' : undefined}>{legal[item.type].titulo}</Link>)}
+      </nav>
+      <h1>{doc.titulo}</h1>
+      <p>{doc.resumo}</p>
+      <small>Versão de {legal.data}</small>
+      {doc.secoes.map(([title, text], index) => <section key={title}><h2>{index + 1}. {title}</h2><p>{text}</p></section>)}
+    </article>
+  </main>
+}

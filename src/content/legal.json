@@ -1,0 +1,136 @@
+{
+ "versao": "2026-12-21",
+ "data": "21 de dezembro de 2026",
+ "contato": "gruporyzon@gmail.com",
+ "cnpj": "",
+ "termos": {
+  "titulo": "Termos de Uso",
+  "resumo": "O que você pode esperar do SphexPay e o que esperamos de você.",
+  "secoes": [
+   [
+    "Quem somos",
+    "O SphexPay é uma plataforma de tecnologia para vender pela internet, operada pelo Grupo Ryzon, de Uberlândia, Minas Gerais. Estes termos valem para o site sphexpay.com.br e para o aplicativo. Ao criar uma conta ou usar o serviço, você concorda com eles."
+   ],
+   [
+    "O que o SphexPay faz",
+    "Você cria produtos, páginas de checkout, cobranças e links de pagamento, e acompanha vendas, repasses e relatórios. O SphexPay não é banco nem instituição de pagamento. Os pagamentos são processados pela Stripe, que tem os próprios termos e pode pedir documentos antes de liberar recebimentos."
+   ],
+   [
+    "Sua conta",
+    "Você precisa ter 18 anos ou mais, ou representar uma empresa com poderes para isso, e informar dados verdadeiros e atualizados. A senha, os códigos enviados por e-mail e o acesso ao seu aparelho são responsabilidade sua. Avise logo se perceber um acesso estranho."
+   ],
+   [
+    "O dinheiro das suas vendas",
+    "O valor da venda é seu. Do total são descontadas a taxa do SphexPay e os custos do meio de pagamento, mostrados no painel. O saldo vai para a sua conta bancária pela Stripe, na agenda da sua conta. Prazos podem mudar por análise de risco, contestação, reembolso, feriado ou ordem de autoridade."
+   ],
+   [
+    "Seus deveres como vendedor",
+    "Você responde pelo que vende: oferta clara, entrega, nota fiscal, impostos, garantia, atendimento e direito de arrependimento do consumidor. Os impostos das suas vendas são seus. A reserva de imposto do painel é só uma ajuda para se organizar e não substitui o seu contador."
+   ],
+   [
+    "O que não é permitido",
+    "É proibido usar o SphexPay para golpes, lavagem de dinheiro, produtos ilegais ou falsificados, conteúdo que explore menores, promessas de ganho garantido, uso de dados de cartão de outra pessoa ou qualquer atividade proibida pela lei ou pela Stripe. Também não é permitido tentar invadir, copiar ou sobrecarregar a plataforma."
+   ],
+   [
+    "Modo Apresentação",
+    "Ele mostra vendas fictícias, com o selo Demonstração, para você apresentar o painel. Não use esses números como prova de faturamento nem para convencer alguém a comprar ou investir."
+   ],
+   [
+    "Reembolsos e contestações",
+    "Pedidos de reembolso são tratados entre você e o seu comprador, respeitando a lei. Se o comprador contestar a compra no cartão, o valor pode ser retido ou devolvido, e a tarifa da contestação pode ser cobrada de você."
+   ],
+   [
+    "Suspensão e encerramento",
+    "Podemos limitar ou suspender a conta diante de fraude, risco, ordem de autoridade ou descumprimento destes termos. Sempre que possível, avisamos o motivo e ouvimos você. Você pode pedir o encerramento a qualquer momento. Valores pendentes seguem o prazo de liberação e as obrigações já assumidas."
+   ],
+   [
+    "Disponibilidade e responsabilidade",
+    "Trabalhamos para manter tudo no ar, mas podem ocorrer manutenção, falhas de internet ou de fornecedores. Respondemos pelos danos que causarmos, na forma da lei. Nada nestes termos retira direitos que a lei garante ao consumidor."
+   ],
+   [
+    "Marca e conteúdo",
+    "A marca, o gavião, o design e o código do SphexPay são nossos. As imagens, marcas e textos que você envia continuam seus, e você nos autoriza a exibi-los só para prestar o serviço."
+   ],
+   [
+    "Mudanças e foro",
+    "Podemos atualizar estes termos. Se a mudança for importante, avisamos e pedimos um novo aceite. Vale a lei brasileira. O foro é o de Uberlândia, Minas Gerais, respeitado o direito do consumidor de escolher o do próprio domicílio. Fale com a gente em gruporyzon@gmail.com."
+   ]
+  ]
+ },
+ "privacidade": {
+  "titulo": "Política de Privacidade",
+  "resumo": "Quais dados usamos, por quê, com quem e como você controla.",
+  "secoes": [
+   [
+    "Quem cuida dos seus dados",
+    "O Grupo Ryzon, responsável pelo SphexPay, é o controlador dos dados da sua conta. Sobre os dados dos seus compradores, você também decide como eles são usados e tem deveres próprios. O canal para assuntos de privacidade é gruporyzon@gmail.com."
+   ],
+   [
+    "Dados que usamos",
+    "Conta: nome, e-mail, telefone e senha, que é guardada de forma embaralhada e que ninguém nosso consegue ler. Verificação: CPF ou CNPJ, data de nascimento, endereço e documentos, quando exigidos. Vendas: produtos, valores, forma de pagamento, nome e contato do comprador. Uso: data, hora, endereço IP, tipo de aparelho e registros de segurança. Não guardamos o número completo do cartão: ele vai direto para a Stripe."
+   ],
+   [
+    "Dados do aplicativo",
+    "O Face ID é feito pelo iPhone, e não recebemos o seu rosto nem a sua digital. As imagens de cartões que você adiciona ficam só no aparelho. Se você ligar os avisos, guardamos um código que permite enviar notificações para o seu iPhone. O widget mostra só totais, sem dados de clientes."
+   ],
+   [
+    "Por que usamos",
+    "Para criar e manter a sua conta e processar vendas (execução de contrato). Para cumprir regras fiscais e guardar registros de acesso (obrigação legal). Para evitar fraude e proteger a plataforma (legítimo interesse e proteção do crédito). Para enviar avisos, quando você permite (consentimento)."
+   ],
+   [
+    "Com quem compartilhamos",
+    "Só com quem ajuda o serviço a funcionar: Stripe (pagamentos), Supabase (banco de dados e login), Vercel (hospedagem), Resend (e-mails) e Apple (notificações e aplicativo). Também com autoridades, quando a lei obriga. Não vendemos os seus dados."
+   ],
+   [
+    "Dados fora do Brasil",
+    "Alguns desses fornecedores podem tratar dados em outros países. Quando isso acontece, buscamos as garantias que a LGPD exige para a transferência internacional."
+   ],
+   [
+    "Por quanto tempo guardamos",
+    "Enquanto a conta estiver ativa. Depois, só o necessário para cumprir a lei ou defender direitos: registros de acesso por pelo menos 6 meses e documentos fiscais e de vendas pelo prazo legal, em regra 5 anos. O resto é apagado ou deixa de identificar você."
+   ],
+   [
+    "Seus direitos",
+    "Você pode confirmar se tratamos os seus dados, acessar, corrigir, pedir cópia, portabilidade, anonimização ou exclusão, saber com quem compartilhamos, retirar o consentimento e se opor a usos indevidos. É gratuito: escreva para gruporyzon@gmail.com. Podemos confirmar a sua identidade antes. Se não ficar satisfeito, você pode procurar a ANPD."
+   ],
+   [
+    "Segurança",
+    "Usamos conexão criptografada, acesso separado por conta, verificação em duas etapas e registros de segurança. Nenhum sistema é infalível. Se um incidente puder causar risco relevante a você, avisamos você e a ANPD."
+   ],
+   [
+    "Menores de idade",
+    "O SphexPay não é para menores de 18 anos. Se soubermos de uma conta criada por menor, ela será encerrada."
+   ],
+   [
+    "Mudanças",
+    "Se esta política mudar de forma importante, avisamos e mostramos a nova versão no aplicativo antes de você continuar."
+   ]
+  ]
+ },
+ "cookies": {
+  "titulo": "Cookies e armazenamento",
+  "resumo": "Usamos só o necessário para funcionar. Nada de anúncios.",
+  "secoes": [
+   [
+    "O que são",
+    "Cookies e armazenamento local são pequenos arquivos que guardam informações no seu aparelho, como o fato de você já ter entrado na conta."
+   ],
+   [
+    "O que o aplicativo guarda",
+    "A sessão, para você não digitar a senha toda hora. As suas preferências, como tema, ícone e sons. As imagens dos seus cartões. O resumo do dia, para o widget. Tudo isso é necessário para o app funcionar e some quando você o apaga."
+   ],
+   [
+    "O que o site guarda",
+    "A sessão, as preferências de aparência e idioma e arquivos para abrir mais rápido. No checkout, a Stripe pode usar cookies próprios para evitar fraude."
+   ],
+   [
+    "O que não usamos",
+    "Não usamos cookies de publicidade nem rastreamos você em outros aplicativos ou sites. Se um dia usarmos algo além do necessário, vamos pedir a sua autorização antes, com opção de recusar."
+   ],
+   [
+    "Como controlar",
+    "No navegador, você pode apagar ou bloquear cookies, mas pode precisar entrar de novo. No iPhone, apagar o app remove o que ele guardou no aparelho."
+   ]
+  ]
+ }
+}
