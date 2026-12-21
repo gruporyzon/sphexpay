@@ -8,9 +8,12 @@ Sua conta está quase pronta.
 
 Que bom ter você na SphexPay. Para ativar sua conta e continuar o cadastro, confirme que este endereço é seu.
 Depois da confirmação, você responde algumas perguntas rápidas sobre o seu negócio e já acessa o painel.
+Seu código
+{{ .Token }}
+
 Confirmar meu e-mail → ({{ .ConfirmationURL }})
 
-Por segurança, este link expira em breve e só pode ser usado uma vez.
+Está no aplicativo? Digite o código acima. O código e o link expiram em breve e só funcionam uma vez.
 
 Se o botão não funcionar, copie e cole este endereço no navegador:
 {{ .ConfirmationURL }} ({{ .ConfirmationURL }})

@@ -6,11 +6,14 @@ Recuperação de acesso
 
 Vamos criar uma nova senha.
 
-Recebemos um pedido para redefinir a senha da sua conta SphexPay. Clique no botão abaixo para escolher uma nova senha.
+Recebemos um pedido para redefinir a senha da sua conta SphexPay. No aplicativo, digite o código. No site, use o botão.
 Se você não pediu a redefinição, pode ignorar este e-mail com tranquilidade: sua senha atual continua valendo.
+Seu código
+{{ .Token }}
+
 Redefinir minha senha → ({{ .ConfirmationURL }})
 
-O link expira em breve e só pode ser usado uma vez. Nunca compartilhe este e-mail com outras pessoas.
+O código e o link expiram em breve e só funcionam uma vez. Nunca compartilhe este e-mail com outras pessoas.
 
 Se o botão não funcionar, copie e cole este endereço no navegador:
 {{ .ConfirmationURL }} ({{ .ConfirmationURL }})

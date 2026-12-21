@@ -17,7 +17,8 @@ export const authTemplates={
    title:'Sua conta está quase pronta.',
    paragraphs:['Que bom ter você na SphexPay. Para ativar sua conta e continuar o cadastro, confirme que este endereço é seu.','Depois da confirmação, você responde algumas perguntas rápidas sobre o seu negócio e já acessa o painel.'],
    button:{label:'Confirmar meu e-mail',href:'{{ .ConfirmationURL }}'},
-   note:'Por segurança, este link expira em breve e só pode ser usado uma vez.',
+   code:'{{ .Token }}',
+   note:'Está no aplicativo? Digite o código acima. O código e o link expiram em breve e só funcionam uma vez.',
    fallbackLink:'{{ .ConfirmationURL }}',
    reason:'Você recebeu este e-mail porque uma conta SphexPay foi criada com este endereço. Se não foi você, ignore esta mensagem.'
   }
@@ -28,22 +29,24 @@ export const authTemplates={
    preheader:'Recebemos um pedido para redefinir a senha da sua conta SphexPay.',
    eyebrow:'Recuperação de acesso',
    title:'Vamos criar uma nova senha.',
-   paragraphs:['Recebemos um pedido para redefinir a senha da sua conta SphexPay. Clique no botão abaixo para escolher uma nova senha.','Se você não pediu a redefinição, pode ignorar este e-mail com tranquilidade: sua senha atual continua valendo.'],
+   paragraphs:['Recebemos um pedido para redefinir a senha da sua conta SphexPay. No aplicativo, digite o código. No site, use o botão.','Se você não pediu a redefinição, pode ignorar este e-mail com tranquilidade: sua senha atual continua valendo.'],
    button:{label:'Redefinir minha senha',href:'{{ .ConfirmationURL }}'},
-   note:'O link expira em breve e só pode ser usado uma vez. Nunca compartilhe este e-mail com outras pessoas.',
+   code:'{{ .Token }}',
+   note:'O código e o link expiram em breve e só funcionam uma vez. Nunca compartilhe este e-mail com outras pessoas.',
    fallbackLink:'{{ .ConfirmationURL }}',
    reason:reasonAccount
   }
  },
  magic_link:{
-  subject:'Seu link de acesso à SphexPay',
+  subject:'Seu código de acesso à SphexPay',
   content:{
-   preheader:'Use este link para entrar na sua conta SphexPay sem senha.',
+   preheader:'Use este código para entrar na sua conta SphexPay sem senha.',
    eyebrow:'Acesso seguro',
-   title:'Seu acesso está a um clique.',
-   paragraphs:['Use o botão abaixo para entrar na sua conta SphexPay. O link é pessoal e funciona uma única vez.'],
+   title:'Seu código de acesso.',
+   paragraphs:['Digite o código abaixo no aplicativo para entrar na sua conta. Se preferir, use o botão para entrar pelo site.'],
    button:{label:'Entrar na SphexPay',href:'{{ .ConfirmationURL }}'},
-   note:'Se você não tentou entrar agora, ignore este e-mail. Ninguém acessa sua conta sem este link.',
+   code:'{{ .Token }}',
+   note:'Se você não tentou entrar agora, ignore este e-mail e não passe o código para ninguém.',
    fallbackLink:'{{ .ConfirmationURL }}',
    reason:reasonAccount
   }

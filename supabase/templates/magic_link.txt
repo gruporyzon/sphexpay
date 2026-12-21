@@ -4,12 +4,15 @@ SphexPay
 
 Acesso seguro
 
-Seu acesso está a um clique.
+Seu código de acesso.
 
-Use o botão abaixo para entrar na sua conta SphexPay. O link é pessoal e funciona uma única vez.
+Digite o código abaixo no aplicativo para entrar na sua conta. Se preferir, use o botão para entrar pelo site.
+Seu código
+{{ .Token }}
+
 Entrar na SphexPay → ({{ .ConfirmationURL }})
 
-Se você não tentou entrar agora, ignore este e-mail. Ninguém acessa sua conta sem este link.
+Se você não tentou entrar agora, ignore este e-mail e não passe o código para ninguém.
 
 Se o botão não funcionar, copie e cole este endereço no navegador:
 {{ .ConfirmationURL }} ({{ .ConfirmationURL }})
