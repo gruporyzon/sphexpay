@@ -1,6 +1,6 @@
 # App do SphexPay para iPhone: compila na nuvem e entrega no TestFlight.
 # Roda só quando alguém manda (sem gatilho), para não gastar os minutos grátis.
-# Assinatura: certificado gerenciado pela Apple, usando a chave do App Store Connect já ligada na conta do Codemagic.
+# Assinatura: certificado gerenciado pela Apple. A chave "sphexpay-admin" (acesso Admin) fica em Codemagic > Settings > Integrations > Developer Portal.
 workflows:
   sphexpay-testflight:
     name: SphexPay iPhone → TestFlight
@@ -8,7 +8,7 @@ workflows:
     max_build_duration: 40
     working_directory: app-ios
     integrations:
-      app_store_connect: speedclub-asc
+      app_store_connect: sphexpay-admin
     environment:
       node: 24
       xcode: 26.5
