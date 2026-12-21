@@ -1,4 +1,5 @@
 import { pushConfiguration } from '../../server/push/config.js'
+import { apnsConfigured } from '../../server/push/apns.js'
 import { createClient } from '@supabase/supabase-js'
 import { serviceRoleKey, supabaseUrl } from '../../server/push/config.js'
 
@@ -18,6 +19,8 @@ export default async function handler(request,response){
  const healthy=sendConfigured&&subscriptionsTableAccessible&&deliveryLogTableAccessible
  return response.status(200).json({
   success:true,
+  // o app do iPhone usa isto para saber se as mensagens do dia já vêm do servidor
+  iosConfigured:apnsConfigured(),
   vapidConfigured,
   storageConfigured,
   sendConfigured:healthy,
