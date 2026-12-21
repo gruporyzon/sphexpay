@@ -46,7 +46,8 @@ workflows:
           set -e -o pipefail
           CHAVE="$HOME/asc.p8"
           trap 'rm -f "$CHAVE"' EXIT
-          (umask 077; printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$CHAVE")
+          # a chave pode vir com quebras de linha trocadas por \n ou como @file:caminho; aqui vira um .p8 válido
+          CHAVE="$CHAVE" python3 scripts/chave_asc.py
           cat > saida/opcoes.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
