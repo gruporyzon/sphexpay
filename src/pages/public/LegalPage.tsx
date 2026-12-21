@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { SphexPayLogo } from '../../components/branding/SphexPayLogo'
 import legal from '../../content/legal.json'
 
 const DOCS = [
@@ -13,7 +12,7 @@ export default function LegalPage({ type }: { type: (typeof DOCS)[number]['type'
   const doc = legal[type]
   return <main className="legal-page legal-full">
     <header>
-      <Link to="/"><SphexPayLogo showName priority /></Link>
+      <Link to="/" className="legal-brand"><img src="/brand/sphex-symbol-mask.png" alt="" width="28" height="36" />SphexPay</Link>
       <Link to="/"><ArrowLeft /> Voltar</Link>
     </header>
     <article>
