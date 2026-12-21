@@ -13,6 +13,21 @@ struct SphexResumo: Codable {
     var oculto: Bool
     var dia: Double
     var moeda: String?
+    // a partir da 1.0.3; opcionais para ler o resumo gravado por uma versão anterior
+    var ontem: Double?
+    var base: Double?
+    var semana: [Double]?
+    var horas: [Double]?
+    var saldo: Double?
+    var receber: Double?
+    var ultimas: [Venda]?
+
+    // só forma de pagamento, valor e hora
+    struct Venda: Codable, Hashable {
+        var m: String
+        var c: Double
+        var t: Double
+    }
 
     static func consulta() -> [String: Any] {
         return [kSecClass as String: kSecClassGenericPassword,

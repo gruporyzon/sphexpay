@@ -78,6 +78,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "faceId", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "icone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "barra", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "barraSome", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ambiente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "abre", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compartilha", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
@@ -191,6 +193,21 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    // A hora e a bateria saem da frente enquanto a ilha desenhada pelo app está aberta.
+    @objc func barraSome(_ call: CAPPluginCall) {
+        let some = call.getBool("some") ?? false
+        DispatchQueue.main.async {
+            self.bridge?.statusBarAnimation = .fade
+            self.bridge?.statusBarVisible = !some
+            call.resolve()
+        }
+    }
+
+    // O recibo do TestFlight tem outro nome: é assim que a apresentação some sozinha no app da loja.
+    @objc func ambiente(_ call: CAPPluginCall) {
+        call.resolve(["teste": Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"])
+    }
+
     @objc func abre(_ call: CAPPluginCall) {
         guard let s = call.getString("url"), let url = URL(string: s), url.scheme == "https" else { call.reject("url"); return }
         DispatchQueue.main.async {
@@ -219,23 +236,33 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     // Ilha Dinâmica: o iPhone só deixa criar com o app aberto e só mostra depois que a pessoa sai dele.
+    // Com "alerta" o iPhone abre a ilha sozinho, com o cartão da venda; sem ele, só troca o que está dentro.
     private func estadoIlha(_ d: [String: Any]) -> SphexAtividade.ContentState {
-        return SphexAtividade.ContentState(titulo: d["titulo"] as? String ?? "SphexPay",
-                                           valor: d["valor"] as? String ?? "",
-                                           curto: d["curto"] as? String ?? "",
-                                           vendas: (d["vendas"] as? NSNumber)?.intValue ?? 0)
+        func t(_ k: String) -> String { return d[k] as? String ?? "" }
+        return SphexAtividade.ContentState(tipo: t("tipo"), titulo: t("titulo"), valor: t("valor"), curto: t("curto"),
+                                           pessoa: t("pessoa"), metodo: t("metodo"), hora: t("hora"))
     }
 
     private func mostraIlha(_ d: [String: Any]) async {
-        let conteudo = ActivityContent(state: estadoIlha(d), staleDate: nil)
-        for a in Activity<SphexAtividade>.activities { await a.update(conteudo) }
+        let estado = estadoIlha(d)
+        let conteudo = ActivityContent(state: estado, staleDate: nil, relevanceScore: 100)
+        let abre = d["alerta"] as? Bool ?? false
+        for a in Activity<SphexAtividade>.activities {
+            if abre {
+                let titulo = estado.titulo
+                let texto = estado.valor
+                await a.update(conteudo, alertConfiguration: AlertConfiguration(title: "\(titulo)", body: "\(texto)", sound: .default))
+            } else {
+                await a.update(conteudo)
+            }
+        }
     }
 
     @objc func ilhaInicia(_ call: CAPPluginCall) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["ok": false]); return }
         let d = call.getObject("dados") ?? [:]
         let conteudo = ActivityContent(state: estadoIlha(d), staleDate: nil)
-        let atributos = SphexAtividade(vermelho: call.getString("tema") == "verm", demo: call.getBool("demo") ?? false, inicio: Date())
+        let atributos = SphexAtividade(vermelho: call.getString("tema") == "verm", inicio: Date())
         Task {
             for a in Activity<SphexAtividade>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             do {
@@ -265,8 +292,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 var antes = 0.0
                 for p in passos {
                     let em = (p["em"] as? NSNumber)?.doubleValue ?? 0
-                    if em > 24 || Task.isCancelled { break }
-                    try? await Task.sleep(nanoseconds: UInt64(max(0.3, em - antes) * 1_000_000_000))
+                    if em > 31 || Task.isCancelled { break }
+                    try? await Task.sleep(nanoseconds: UInt64(max(0.05, em - antes) * 1_000_000_000))
                     if Task.isCancelled { break }
                     antes = em
                     await self.mostraIlha(p)
@@ -330,28 +357,34 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // avisos do modo apresentação com o app fora da tela (sempre com "Apresentação" embaixo do título)
+    // Avisos programados. Grupos: "apresentacao" (até 50) e "dia" (até 10); o iPhone aceita 64 no total.
+    private func grupoAgenda(_ call: CAPPluginCall) -> (String, Int) {
+        return call.getString("grupo") == "dia" ? ("dia", 10) : ("apresentacao", 50)
+    }
+
     @objc func agenda(_ call: CAPPluginCall) {
         let itens = call.getArray("itens") ?? []
+        let (grupo, limite) = grupoAgenda(call)
         let central = UNUserNotificationCenter.current()
-        for (i, item) in itens.prefix(60).enumerated() {
+        for (i, item) in itens.prefix(limite).enumerated() {
             guard let d = item as? [String: Any], let em = (d["em"] as? NSNumber)?.doubleValue else { continue }
             let c = UNMutableNotificationContent()
             c.title = d["titulo"] as? String ?? "Venda aprovada"
-            c.subtitle = "Apresentação"
             c.body = d["texto"] as? String ?? ""
             c.sound = .default
-            c.threadIdentifier = "apresentacao"
+            c.threadIdentifier = grupo
             let gatilho = UNTimeIntervalNotificationTrigger(timeInterval: max(1, em), repeats: false)
-            central.add(UNNotificationRequest(identifier: "apresentacao-\(i)", content: c, trigger: gatilho))
+            central.add(UNNotificationRequest(identifier: "\(grupo)-\(i)", content: c, trigger: gatilho))
         }
         call.resolve()
     }
 
     @objc func agendaLimpa(_ call: CAPPluginCall) {
-        let ids = (0..<60).map { "apresentacao-\($0)" }
+        let (grupo, limite) = grupoAgenda(call)
+        let ids = (0..<limite).map { "\(grupo)-\($0)" }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
+        // a mensagem do dia que já chegou fica na Central de Notificações
+        if grupo != "dia" { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
         call.resolve()
     }
 

@@ -46,7 +46,7 @@ export const barra=claro=>{if(noIphone)N.barra({claro}).catch(()=>{})}
 export const abreSite=url=>{if(noIphone)N.abre({url}).catch(()=>{});else window.open(url,'_blank','noopener')}
 export const compartilha=texto=>noIphone?tenta(()=>N.compartilha({texto})):tenta(()=>navigator.share({text:texto}))
 export const widget=dados=>{if(noIphone)N.widget({dados:JSON.stringify(dados)}).catch(()=>{})}
-// Ilha Dinâmica de verdade (a do iPhone). O sistema só a mostra quando a pessoa sai do app.
+// Ilha Dinâmica do iPhone. O sistema só a mostra quando a pessoa sai do app; dentro dele, quem desenha é a tela (#il).
 export const ilhaInicia=d=>noIphone?tenta(()=>N.ilhaInicia(d),{ok:false}):Promise.resolve({ok:false})
 export const ilhaMuda=dados=>{if(noIphone)N.ilhaMuda({dados}).catch(()=>{})}
 export const ilhaRoteiro=passos=>{if(noIphone)N.ilhaRoteiro({passos}).catch(()=>{})}
@@ -54,8 +54,13 @@ export const avisa=d=>noIphone?tenta(()=>N.avisa(d),{ok:false}):Promise.resolve(
 export const ilhaEncerra=()=>{if(noIphone)N.ilhaEncerra().catch(()=>{})}
 export const avisosEstado=()=>noIphone?tenta(()=>N.avisosEstado(),{estado:'negado'}):Promise.resolve({estado:'web'})
 export const avisosPede=()=>noIphone?tenta(()=>N.avisosPede(),{estado:'negado'}):Promise.resolve({estado:'web'})
-export const agenda=itens=>noIphone?tenta(()=>N.agenda({itens})):Promise.resolve()
-export const agendaLimpa=()=>{if(noIphone)N.agendaLimpa().catch(()=>{})}
+// grupo: 'apresentacao' ou 'dia' (mensagens por horário); um não apaga o outro
+export const agenda=(itens,grupo)=>noIphone?tenta(()=>N.agenda({itens,grupo})):Promise.resolve()
+export const agendaLimpa=grupo=>{if(noIphone)N.agendaLimpa({grupo}).catch(()=>{})}
+// a hora e a bateria somem enquanto a ilha está aberta, como o iPhone faz
+export const barraSome=some=>{if(noIphone)N.barraSome({some}).catch(()=>{})}
+// teste = instalado pelo TestFlight
+export const ambiente=()=>noIphone?tenta(()=>N.ambiente(),{teste:false}):Promise.resolve({teste:true})
 export const ajustes=()=>{if(noIphone)N.ajustes().catch(()=>{})}
 // Galeria do iPhone direto, sem o menu "câmera, arquivos". Devolve imagens prontas para a tela.
 export const fotos=max=>noIphone?tenta(async()=>(await N.fotos({max})).fotos||[],[]):new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='galeria';i.style.display='none';document.body.append(i);const fim=l=>{i.remove();ok(l)};i.oncancel=()=>fim([]);i.onchange=()=>Promise.all([...i.files].slice(0,max).map(f=>new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.onerror=()=>r('');l.readAsDataURL(f)}))).then(fim);i.click()})

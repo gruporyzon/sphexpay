@@ -1,7 +1,7 @@
 import {PGlite} from '@electric-sql/pglite'
 import {readFileSync} from 'node:fs'
 import {afterAll,beforeAll,describe,expect,it} from 'vitest'
-import {buildRevenueReminder,buildSaleNotification,formatBRL} from '../../server/notifications/revenueMessages.js'
+import {buildNeutralReminder,buildRevenueReminder,buildSaleNotification,formatBRL} from '../../server/notifications/revenueMessages.js'
 
 describe('aviso de venda no padrão dos gateways',()=>{
  it('mostra só o status e o valor da venda',()=>{
@@ -38,6 +38,26 @@ describe('mensagens dos lembretes de faturamento',()=>{
    expect(message.body.length).toBeLessThanOrEqual(160)
    expect(message.body.charAt(0)).toBe(message.body.charAt(0).toUpperCase())
   }
+ })
+})
+
+describe('cumprimento certo para cada horário',()=>{
+ const allowed:Record<string,number[]>={'bom dia':[8],'boa tarde':[12,15],'boa noite':[18,20]}
+ it('bom dia só de manhã, boa tarde só à tarde, boa noite só à noite',()=>{
+  for(const hour of [0,8,12,15,18,20])for(let seed=0;seed<60;seed++){
+   const all=[buildNeutralReminder({hour,seed})]
+   for(const style of ['professional','humor','mixed'] as const)for(const revenueCents of [0,4990,250000,2_500_000])for(const costsCents of [0,1200])all.push(buildRevenueReminder({hour,revenueCents,sales:revenueCents?3:0,style,firstName:'Ana',seed,costsCents}))
+   for(const message of all){
+    const text=`${message.title} ${message.body}`.toLowerCase()
+    for(const [greeting,hours] of Object.entries(allowed))if(text.includes(greeting))expect(hours,`${hour}h: ${text}`).toContain(hour)
+    expect(text).not.toMatch(/undefined|nan/);expect(message.body.length).toBeLessThanOrEqual(160)
+   }
+  }
+ })
+ it('taxas e estornos só aparecem quando existem',()=>{
+  const base={hour:15,revenueCents:100000,sales:2,style:'professional' as const,seed:2}
+  expect(buildRevenueReminder(base).body).not.toMatch(/estorno/)
+  expect(buildRevenueReminder({...base,costsCents:5000}).body).toContain(formatBRL(95000))
  })
 })
 
