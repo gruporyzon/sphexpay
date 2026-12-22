@@ -387,6 +387,7 @@ html[data-spx-ax] .modal-surface .btn-primary { color: #fff !important; backgrou
     & :is(.module-tabs, .financial-module-tabs, .reports-module-tabs, .subscriptions-tabs, .integration-tabs, .kyc-tabs, .push-tabs, .pv2-tabs, .social-tabs, .notification-filters, .vitrine-filters, .affiliates-tabs) > :is(a, button) { min-width: 0; flex: 0 0 auto; }
     & .ax-period, & .period-selector:has(.ax-period) { min-width: 0; flex: 1 1 0; width: auto; } & .ax-period { width: 100%; } & .ax-period .spx-glass-select-value { max-width: none; } & .ax-period > svg:first-child:not(.spx-glass-select-chevron) { display: none; }
     & :is(.reports-overview-actions, .financial-overview-actions) { display: flex; gap: 8px; } & :is(.reports-overview-actions, .financial-overview-actions) > .btn { flex: 1 1 0; padding: 0 10px; }
+    & .reference-custom-period > div { left: auto; right: 0; }
     & .pv2-stats > * { min-width: 0; width: auto; } & .pv2-stats > * > span { white-space: normal; }
     & .pv2-toolbar { display: grid !important; grid-template-columns: 1fr 1fr; margin-inline: 0; padding: 2px 0 4px; overflow: visible; } & .pv2-toolbar > * { width: 100%; min-width: 0; } & .pv2-toolbar .pv2-search { grid-column: 1 / -1; }
     & .pv2-toolbar select { width: 100% !important; }
