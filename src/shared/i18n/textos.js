@@ -20,6 +20,11 @@ Saldo escondido ¦ Balance hidden ¦ Saldo oculto
 Abrir o Financeiro ¦ Open Finance ¦ Abrir Finanzas
 Carregando indicadores ¦ Loading figures ¦ Cargando indicadores
 Apresentação ¦ Presentation ¦ Presentación
+Simulação ¦ Simulation ¦ Simulación
+Controle da simulação ¦ Simulation controls ¦ Control de la simulación
+Abrir o controle da simulação ¦ Open simulation controls ¦ Abrir el control de la simulación
+Recolher o controle da simulação ¦ Collapse simulation controls ¦ Contraer el control de la simulación
+Ajustes da simulação ¦ Simulation settings ¦ Ajustes de la simulación
 Bom dia ¦ Good morning ¦ Buenos días
 Boa tarde ¦ Good afternoon ¦ Buenas tardes
 Boa noite ¦ Good evening ¦ Buenas noches

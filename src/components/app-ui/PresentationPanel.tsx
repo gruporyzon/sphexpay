@@ -75,7 +75,7 @@ export function PresentationPanel() {
           {tab === "panel" && staged && stage.liveSales >= MAX_VIVAS && <p className="ax-hint">Esta apresentação chegou ao limite de vendas. Recomece para continuar.</p>}
           {tab === "panel" && pending && <button type="button" className="ax-button" onClick={() => { tapFeedback(); stage.restart(); }}>Aplicar e recomeçar</button>}
           {tab === "panel" && staged && <button type="button" className="ax-button is-quiet" onClick={() => navigate("/app")}>Ver o painel <ArrowRight size={16} /></button>}
-          {staged && !mode && <button type="button" className="ax-button is-quiet" onClick={() => { tapFeedback(); stage.leave(); }}><RotateCcw size={15} /> Voltar aos meus números</button>}
+          {staged && <button type="button" className="ax-button is-quiet" onClick={() => { tapFeedback(); stage.leave(); }}><RotateCcw size={15} /> Voltar aos meus números</button>}
           {tab === "alerts" && <button type="button" className="ax-button is-quiet" onClick={() => { tapFeedback(); stage.alertNow(); }}><Bell size={16} /> Mandar um agora</button>}
           <p className="ax-hint">O que você muda aqui muda no app do iPhone também, e as vendas caem juntas nos dois.</p>
         </div>

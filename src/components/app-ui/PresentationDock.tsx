@@ -29,18 +29,18 @@ export function PresentationDock({ onSettings, onLeave }: { onSettings: () => vo
   return (
     <AnimatePresence>
       {visible && (
-        <motion.div className={"ax-dock lq-glass" + (small ? " is-small" : "")} role="group" aria-label="Controle da apresentação" layout={!reduced}
+        <motion.div className={"ax-dock lq-glass" + (small ? " is-small" : "")} role="group" aria-label="Controle da simulação" layout={!reduced}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 30 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}>
-          <button type="button" className="ax-dock-main" aria-label={small ? "Abrir o controle da apresentação" : "Recolher o controle da apresentação"} aria-expanded={!small} onClick={act(() => setSmall((value) => !value))}>
+          <button type="button" className="ax-dock-main" aria-label={small ? "Abrir o controle da simulação" : "Recolher o controle da simulação"} aria-expanded={!small} onClick={act(() => setSmall((value) => !value))}>
             <span className={"ax-dock-dot" + (mode ? " is-live" : "")}><i className="ax-ring" /></span>
-            {small && <span className="ax-dock-word">Apresentação</span>}
-            {!small && <span className="ax-dock-copy"><b>Apresentação</b><small>{mode === "panel" ? "Venda em " + clock(left) : mode === "alerts" ? "Avisos ligados" : "Pausada"}</small></span>}
+            {small && <span className="ax-dock-word">Simulação</span>}
+            {!small && <span className="ax-dock-copy"><b>Simulação</b><small>{mode === "panel" ? "Venda em " + clock(left) : mode === "alerts" ? "Avisos ligados" : "Pausada"}</small></span>}
             {!small && <ChevronDown size={14} />}
           </button>
           {!small && <>
             <button type="button" aria-label={mode ? "Pausar" : "Continuar"} onClick={act(() => (mode ? pause() : start("panel")))}>{mode ? <Pause size={17} /> : <Play size={17} />}</button>
             {mode === "panel" && <button type="button" aria-label="Fazer cair uma venda agora" onClick={act(drop)}><Zap size={17} /></button>}
-            <button type="button" aria-label="Ajustes da apresentação" onClick={act(onSettings)}><SlidersHorizontal size={17} /></button>
+            <button type="button" aria-label="Ajustes da simulação" onClick={act(onSettings)}><SlidersHorizontal size={17} /></button>
             <button type="button" aria-label="Voltar aos meus números" onClick={act(() => { leave(); onLeave(); })}><X size={17} /></button>
           </>}
         </motion.div>
