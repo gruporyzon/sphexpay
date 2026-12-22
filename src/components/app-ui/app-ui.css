@@ -450,3 +450,7 @@ html[data-spx-ax] .modal-surface .btn-primary { color: #fff !important; backgrou
 @media (prefers-reduced-motion: reduce) {
   html[data-spx-ax] :is([class^="ax-"], [class*=" ax-"], [class^="ax-"] *, .spx-side-icon, .lq-tabbar button)::before, html[data-spx-ax] :is([class^="ax-"], [class*=" ax-"], [class^="ax-"] *, .spx-side-icon)::after, html[data-spx-ax] :is([class^="ax-"], [class*=" ax-"], [class^="ax-"] *) { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+/* O valor do topo encolhe conforme o espaço e o número de algarismos; nunca encosta nos botões. */
+.ax-finance-cards header { gap: 10px; } .ax-finance-cards header > span:first-child { flex: 1 1 0; min-width: 0; container-type: inline-size; }
+:root[data-spx-ax] .ax-finance-cards header strong { font-size: clamp(20px, calc(196cqi / var(--n, 14)), 42px); }
+@media (min-width: 768px) { .ax-metrics button, .spx-liquid .ax-metrics button { min-width: 0; padding-inline: 11px; } .ax-metrics b, .spx-liquid .ax-metrics b { display: block; margin-right: 0; font-size: 17px; } }

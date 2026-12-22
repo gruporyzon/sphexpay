@@ -1,5 +1,5 @@
 // Topo do Financeiro: saldo, cartões no porta-cartões de vidro e os números do período.
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, Eye, EyeOff, Landmark } from "lucide-react";
 import { useActiveSeller } from "../../hooks/useActiveSeller";
@@ -20,7 +20,7 @@ export function FinanceHero({ availableCents, pendingCents, soldCents, netCents,
   return (
     <div className="ax-finance">
       <section className="ax-finance-cards" aria-label="Cartões e saldo">
-        <header><span><small>Disponível</small><strong>{value(availableCents)}</strong></span>{!member && <button type="button" className="ax-dark-button" onClick={() => setManaging(true)}>{pictures.length ? "Meus cartões" : "Adicionar cartão"}</button>}<button type="button" className="ax-round" aria-label={hidden ? "Mostrar os valores" : "Esconder os valores"} aria-pressed={hidden} onClick={toggle}>{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></header>
+        <header><span><small>Disponível</small><strong style={{ "--n": Math.max(10, 6 + Math.ceil(String(Math.abs(availableCents ?? 0)).length * 1.2)) } as CSSProperties}>{value(availableCents)}</strong></span>{!member && <button type="button" className="ax-dark-button" onClick={() => setManaging(true)}>{pictures.length ? "Meus cartões" : "Adicionar cartão"}</button>}<button type="button" className="ax-round" aria-label={hidden ? "Mostrar os valores" : "Esconder os valores"} aria-pressed={hidden} onClick={toggle}>{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></header>
         <CardHolder hidden={hidden} pictures={pictures} onFront={wallet.front} cards={[{ key: "available", label: "Disponível", note: "Pronto para o próximo repasse", cents: availableCents }, { key: "pending", label: "A receber", note: "Vendas ainda em liberação", cents: pendingCents }, { key: "sold", label: "No período", note: "Total vendido no período", cents: soldCents }]} />
       </section>
       <div className="ax-finance-side">
