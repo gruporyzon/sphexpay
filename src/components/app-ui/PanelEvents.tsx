@@ -2,8 +2,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BanknoteArrowUp, Clock3, RotateCcw, Sun, Target, X } from "lucide-react";
-import { closeEvent, useEvents, type PanelEvent } from "./eventStore";
-import type { AlertKind } from "./presentationEngine";
+import { closeEvent, useEvents, type AlertKind, type PanelEvent } from "./eventStore";
 import { moneyText } from "./parts";
 
 const icons: Record<AlertKind, typeof Sun> = { sale: ArrowUpRight, pix: Clock3, goal: Target, payout: BanknoteArrowUp, declined: X, refund: RotateCcw, day: Sun };
@@ -33,7 +32,8 @@ export function PanelEvents() {
               transition={reduced ? { duration: 0.15 } : spring}>
               <span className="ax-island-icon"><Island size={19} /></span>
               <span className="ax-island-copy"><small>{island.title}</small><b>{island.cents === undefined ? island.detail : moneyText(island.cents, island.currency)}</b></span>
-              {island.cents !== undefined && <span className="ax-island-detail">{island.detail}</span>}
+              {island.cents !== undefined && <span className="ax-island-detail">{island.person && <b translate="no">{island.person}</b>}<span translate="no">{island.detail}</span></span>}
+              {island.staged && <span className="ax-mock is-dark">Apresentação</span>}
               {island.kind === "sale" && <span className="ax-paybar" aria-hidden="true"><i /><b>Recebendo</b><u>Pago</u></span>}
             </motion.aside>
           )}
@@ -44,7 +44,7 @@ export function PanelEvents() {
           {toast && Toast && (
             <motion.aside key={toast.id} className="ax-toast lq-glass" initial={reduced ? { opacity: 0 } : { opacity: 0, x: 40, scale: 0.96 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: reduced ? 0 : 30, transition: { duration: 0.2 } }} transition={spring}>
               <span className="ax-toast-icon"><Toast size={18} /></span>
-              <span className="ax-toast-copy"><b>{toast.title}</b><small>{[toast.cents === undefined ? "" : moneyText(toast.cents, toast.currency), toast.detail].filter(Boolean).join(" · ")}</small></span>
+              <span className="ax-toast-copy">{toast.staged && <span className="ax-mock">Apresentação</span>}<b>{toast.title}</b><small>{[toast.cents === undefined ? "" : moneyText(toast.cents, toast.currency), toast.detail].filter(Boolean).join(" · ")}</small></span>
               <button type="button" aria-label="Fechar aviso" onClick={() => closeEvent(toast.id)}><X size={15} /></button>
             </motion.aside>
           )}

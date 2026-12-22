@@ -76,3 +76,11 @@ O painel logado usa o mesmo desenho do app do iPhone. O código fica em `src/com
 - Movimento: só `transform` e `opacity` nos efeitos contínuos sempre que possível; tudo respeita `prefers-reduced-motion`.
 - Apresentação: só na conta autorizada. Vive na memória da aba, começa exatamente no valor escolhido e não grava nada no banco nem na Stripe. O controle "Apresentação" fica visível enquanto ela existe.
 - Conferência: `node scripts/app-ui-shots.mjs` fotografa os módulos e `node scripts/app-ui-check.mjs` percorre o roteiro completo.
+
+## Conta ligada, apresentação e menu (22/12/2026)
+- `src/shared/stage/timeline.js` é o motor único da apresentação (site e app do iPhone). Uma sessão (semente, moeda, produtos, trechos) gera sempre as mesmas vendas; nada é gravado como venda. Mudou uma regra: rode `appUiPresentation.test.tsx` e o `confere.mjs` do app.
+- `app_account_sync` leva idioma, foto e apresentação entre aparelhos; `app_wallet_cards` leva os cartões. Escrita sempre por `src/services/accountSync.ts`.
+- Enquanto a apresentação existe, a palavra "Apresentação" fica visível no controle, na ilha e nos avisos. Não remover: número simulado não pode passar por venda real.
+- Moeda do painel: `panelCurrency()`. Só a apresentação muda; placas continuam em real.
+- Idioma: escreva em português e acrescente a linha em `src/shared/i18n/textos.js` (português ¦ inglês ¦ espanhol). Nome de pessoa e de produto leva `translate="no"`.
+- Menu do computador: `FusedSidebar.tsx`. A barra e o painel são um contorno só; a ponte segue o ícone aberto.

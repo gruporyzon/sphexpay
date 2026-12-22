@@ -1,6 +1,6 @@
 import {supabase} from '../../lib/supabase'
 import type {FinancialTransaction} from '../../lib/dashboardFinance'
-import {PRIMARY_CURRENCY} from './financeSummary'
+import {panelCurrency} from '../../lib/panelCurrency'
 
 // Reserva de imposto: só um cálculo exibido ao vendedor. Nada é retido nem enviado ao Fisco;
 // o valor da venda continua indo inteiro para a conta Stripe do vendedor.
@@ -38,7 +38,7 @@ export type TaxRow={id:string;date:string;productName:string;grossCents:number;f
 export type TaxSummary={rows:TaxRow[];grossCents:number;feesCents:number;reserveCents:number;netAfterTaxCents:number;count:number}
 
 // Base: valor bruto de cada venda aprovada em reais. Líquido = bruto - taxa SphexPay - reserva.
-export function summarizeTaxReserve(transactions:FinancialTransaction[],bps:number,currency=PRIMARY_CURRENCY):TaxSummary{
+export function summarizeTaxReserve(transactions:FinancialTransaction[],bps:number,currency:string=panelCurrency()):TaxSummary{
  const rows=transactions.filter(row=>row.currency===currency&&row.status==='approved').map(row=>{
   const grossCents=row.grossAmountCents??row.amountCents,reserveCents=reserveFor(grossCents,bps)
   return{id:row.transactionId,date:row.occurredAt,productName:row.productName,grossCents,feeCents:row.feeCents,reserveCents,netCents:grossCents-row.feeCents-reserveCents}

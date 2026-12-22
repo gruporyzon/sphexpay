@@ -5,6 +5,7 @@ import { Check, ChevronLeft, ChevronRight, LockKeyhole, Target, X } from "lucide
 import { calmMotion } from "./appUi";
 import { Money, moneyText, shortNumber } from "./parts";
 import { revenueAwards } from "../../config/revenueAwards";
+import { uiLocale } from "../../i18n/localeStore";
 import { useStage } from "./presentationStore";
 import { useLiveSales } from "../../hooks/useLiveSales";
 import { useActiveSeller } from "../../hooks/useActiveSeller";
@@ -130,7 +131,8 @@ export function StageAwardWatcher() {
 const lastMonth = { preset: "30d" } as const;
 const seenKey = (user: string) => "spx-awards-seen-" + user;
 export function AwardStage({ soldCents, userId, celebrate, requested, onRequest }: { soldCents: number; userId: string; celebrate: boolean; requested: (id: string) => { label: string; editable: boolean } | null; onRequest: ((id: string) => void) | null }) {
-  const { sellerId } = useActiveSeller(), pace = useLiveSales(sellerId, lastMonth), monthCents = pace.loading ? 0 : pace.sales.reduce((sum, row) => sum + (row.status === "approved" && row.currency === "BRL" ? row.amountCents : 0), 0);
+  const { sellerId } = useActiveSeller(), pace = useLiveSales(sellerId, lastMonth), stageSales = useStage((state) => (state.staged ? state.sales : null));
+  const monthCents = stageSales ? stageSales.reduce((sum, sale) => sum + (sale.t > Date.now() - 30 * 86_400_000 ? sale.brl : 0), 0) : pace.loading ? 0 : pace.sales.reduce((sum, row) => sum + (row.status === "approved" && row.currency === "BRL" ? row.amountCents : 0), 0);
   const won = revenueAwards.filter((award) => soldCents >= award.target * 100).length, next = Math.min(revenueAwards.length - 1, won);
   const [selected, setSelected] = useState(next), [scene, setScene] = useState<{ id: string; preview: boolean } | null>(null), touched = useRef(false);
   useEffect(() => { if (!touched.current) setSelected(next); }, [next]);
@@ -155,12 +157,12 @@ export function AwardStage({ soldCents, userId, celebrate, requested, onRequest 
       <div className="ax-award-copy">
         <span className="state">{mine ? <Check size={14} /> : selected === next ? <Target size={14} /> : <LockKeyhole size={14} />}{order ? order.label : mine ? "Conquistada" : selected === next ? "Próxima placa" : "Bloqueada"}</span>
         <h2>{award.name}</h2>
-        <p>{mine ? award.description : <>Faltam <b>{moneyText(target - soldCents)}</b> · {progress.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</>}</p>
+        <p>{mine ? award.description : <>Faltam <b>{moneyText(target - soldCents, "BRL")}</b> · {progress.toLocaleString(uiLocale(), { maximumFractionDigits: 1 })}%</>}</p>
         <div className="ax-award-bar" role="progressbar" aria-label={`Progresso para ${award.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><i style={{ width: progress + "%" }} /></div>
       </div>
       <div className="ax-award-line" style={{ "--n": revenueAwards.length, "--w": line } as CSSProperties}><i aria-hidden="true" />{revenueAwards.map((item, i) => <button type="button" key={item.id} aria-pressed={i === selected} aria-label={item.name} className={soldCents >= item.target * 100 ? "is-won" : ""} onClick={() => pick(i)}><u><Check size={12} strokeWidth={3} /></u><span>{item.name.replace("Sphex ", "")}</span></button>)}</div>
       <div className="ax-tiles is-three">
-        <div className="ax-tile"><span className="ax-tile-label">Já vendido</span><strong className="ax-tile-value"><Money cents={soldCents} /></strong></div>
+        <div className="ax-tile"><span className="ax-tile-label">Já vendido</span><strong className="ax-tile-value"><Money cents={soldCents} currency="BRL" /></strong></div>
         <div className="ax-tile"><span className="ax-tile-label">Placas</span><strong className="ax-tile-value">{won} de {revenueAwards.length}</strong></div>
         <div className="ax-tile"><span className="ax-tile-label">Previsão</span><strong className="ax-tile-value">{!missing ? "Completa" : months === null ? "—" : months > 60 ? "Mais de 5 anos" : months === 1 ? "1 mês" : months + " meses"}</strong></div>
       </div>

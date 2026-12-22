@@ -1,3 +1,5 @@
+import { AvatarFace } from "../app-ui/AvatarFace";
+import { appUiEnabled } from "../app-ui/appUi";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -110,7 +112,7 @@ export function ProfileMenu({
           setOpen((v) => !v);
         }}
       >
-        <span className="spx-avatar">{initials}</span>
+        <span className="spx-avatar">{appUiEnabled() ? <AvatarFace initials={initials} /> : initials}</span>
         <span className="spx-profile-label">
           <b>{name.split(" ")[0]}</b>
           <small>{identity?.account ?? (placement === "sidebar" ? "Plano demonstrativo" : "Minha conta")}</small>
@@ -169,7 +171,7 @@ export function ProfileMenu({
               >
                 {mobile && <div className="spx-handle" />}
                 <header>
-                  <span className="spx-avatar large">{initials}</span>
+                  <span className="spx-avatar large">{appUiEnabled() ? <AvatarFace initials={initials} /> : initials}</span>
                   <div>
                     <b>{name}</b>
                     <small>{identity?.email??"ronaldy@exemplo.com"}</small>

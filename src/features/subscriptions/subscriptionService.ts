@@ -1,3 +1,4 @@
+import {panelCurrency} from '../../lib/panelCurrency'
 import {supabase} from '../../lib/supabase'
 import type {SubscriptionDataset,SubscriptionRecord,SubscriptionStatus} from './types'
 
@@ -48,4 +49,4 @@ export const subscriptionService={
 
 const MONTHS:Record<string,number>={month:1,quarter:3,semester:6,year:12}
 // Receita recorrente mensal: assinaturas ativas ou em atraso, em reais, normalizadas por mês.
-export const monthlyRecurringCents=(items:SubscriptionRecord[])=>Math.round(items.filter(item=>(item.status==='active'||item.status==='past_due')&&(item.currency||'BRL')==='BRL').reduce((sum,item)=>sum+(item.amountCents||0)/(MONTHS[item.billingInterval||'month']||1),0))
+export const monthlyRecurringCents=(items:SubscriptionRecord[])=>Math.round(items.filter(item=>(item.status==='active'||item.status==='past_due')&&(item.currency||'BRL')===panelCurrency()).reduce((sum,item)=>sum+(item.amountCents||0)/(MONTHS[item.billingInterval||'month']||1),0))

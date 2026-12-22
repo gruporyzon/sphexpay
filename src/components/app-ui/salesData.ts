@@ -3,6 +3,7 @@ import { convertCents, type Currency, type ExchangeRate, type FinancialTransacti
 import { methodLabel, summarizeTransactions } from "../../features/finance/financeSummary";
 import type { LineChartData } from "./lineChart";
 import type { ConnectionFlow, ConnectionNode } from "./Connections";
+import { uiLocale } from "../../i18n/localeStore";
 import { deltaOf, moneyText, shortNumber } from "./parts";
 
 const DAY = 86_400_000;
@@ -10,7 +11,7 @@ export type Bounds = { start: Date; end: Date };
 export type Metric = "gross" | "count" | "ticket" | "net" | "fees" | "approval";
 export const metricLabel: Record<Metric, string> = { gross: "Total vendido", count: "Vendas", ticket: "Ticket médio", net: "Líquido", fees: "Taxas", approval: "Aprovação" };
 const isMoney = (metric: Metric) => metric !== "count" && metric !== "approval";
-export const metricText = (metric: Metric, value: number, currency: string) => (isMoney(metric) ? moneyText(value, currency) : metric === "approval" ? Math.round(value) + "%" : Math.round(value).toLocaleString("pt-BR"));
+export const metricText = (metric: Metric, value: number, currency: string) => (isMoney(metric) ? moneyText(value, currency) : metric === "approval" ? Math.round(value) + "%" : Math.round(value).toLocaleString(uiLocale()));
 
 export function measure(metric: Metric, rows: FinancialTransaction[], currency: Currency) {
   const summary = summarizeTransactions(rows, currency);
@@ -35,10 +36,10 @@ export function slices(bounds: Bounds) {
   const size = days <= 1 ? DAY / 24 : days <= 31 ? DAY : days <= 120 ? 7 * DAY : Math.ceil(days / count) * DAY;
   return { days, count, size };
 }
-const day = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+const dayText = (at: Date) => new Intl.DateTimeFormat(uiLocale(), { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" }).format(at);
 export function sliceLabels(bounds: Bounds) {
   const { days, count, size } = slices(bounds);
-  return Array.from({ length: count }, (_, i) => (days <= 1 ? String(i).padStart(2, "0") + "h" : day.format(new Date(bounds.start.getTime() + i * size + 1))));
+  return Array.from({ length: count }, (_, i) => (days <= 1 ? String(i).padStart(2, "0") + "h" : dayText(new Date(bounds.start.getTime() + i * size + 1))));
 }
 function bucket(rows: FinancialTransaction[], start: number, count: number, size: number) {
   const groups = Array.from({ length: count }, () => [] as FinancialTransaction[]);
@@ -68,7 +69,7 @@ export function connectionData(rows: FinancialTransaction[], currency: Currency,
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   };
   if (!total) {
-    const from = ["Pix", "Cartão", "Boleto"].map((name) => ({ key: "m:" + name, name, badge: "0%", cents: 0 })), to = [1, 2, 3].map((n) => ({ key: "p:" + n, name: "Seu produto", badge: String(n), value: moneyText(0, currency), cents: 0 }));
+    const from = (currency === "BRL" ? ["Pix", "Cartão", "Boleto"] : ["Cartão", "Apple Pay", "Transferência"]).map((name) => ({ key: "m:" + name, name, badge: "0%", cents: 0 })), to = [1, 2, 3].map((n) => ({ key: "p:" + n, name: "Seu produto", badge: String(n), value: moneyText(0, currency), cents: 0 }));
     return { from, to, flows: from.flatMap((a) => to.map((b) => ({ from: a.key, to: b.key, cents: 0 }))), empty: true };
   }
   const fold = (list: [string, number][], other: string) => (list.length <= limit ? list : [...list.slice(0, limit - 1), [other, list.slice(limit - 1).reduce((sum, item) => sum + item[1], 0)] as [string, number]]);

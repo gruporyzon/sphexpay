@@ -33,6 +33,7 @@ export function PresentationDock({ onSettings, onLeave }: { onSettings: () => vo
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : 30 }} transition={{ type: "spring", stiffness: 420, damping: 34 }}>
           <button type="button" className="ax-dock-main" aria-label={small ? "Abrir o controle da apresentação" : "Recolher o controle da apresentação"} aria-expanded={!small} onClick={act(() => setSmall((value) => !value))}>
             <span className={"ax-dock-dot" + (mode ? " is-live" : "")}><i className="ax-ring" /></span>
+            {small && <span className="ax-dock-word">Apresentação</span>}
             {!small && <span className="ax-dock-copy"><b>Apresentação</b><small>{mode === "panel" ? "Venda em " + clock(left) : mode === "alerts" ? "Avisos ligados" : "Pausada"}</small></span>}
             {!small && <ChevronDown size={14} />}
           </button>
