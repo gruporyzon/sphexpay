@@ -8,10 +8,10 @@ export const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:cofre,stor
 
 // Tudo que vem de fora perde os caracteres de HTML antes de chegar à tela.
 export const limpa=s=>String(s??'').replace(/[<>&"'`]/g,'').trim()
-const metodo=s=>/pix/i.test(s)?'pix':/bolet/i.test(s)?'boleto':'cartao'
+const metodo=(s,moeda)=>/apple.?pay/i.test(s)?'apple':/pix/i.test(s)&&moeda==='BRL'?'pix':/bolet/i.test(s)&&moeda==='BRL'?'boleto':/transf|bank.transfer/i.test(s)?'transf':'cartao'
 const ESTADO={approved:'pago',pending:'pend',declined:'rec',refunded:'est',chargeback:'est'}
 export const venda=r=>({id:String(r.transaction_id),t:+new Date(r.financial_at||r.approved_at||r.occurred_at),p:limpa(r.product_name_snapshot||r.product_name)||'Produto',
- n:limpa(r.customer_display_name||r.customer_name)||'Cliente',m:metodo(r.payment_method),s:ESTADO[r.status]||'pend',c:Number(r.amount_cents)||0,
+ n:limpa(r.customer_display_name||r.customer_name)||'Cliente',m:metodo(r.payment_method,String(r.currency||'BRL').toUpperCase()),s:ESTADO[r.status]||'pend',c:Number(r.amount_cents)||0,
  liq:r.net_amount_cents==null?Math.max(0,(Number(r.amount_cents)||0)-(Number(r.fee_cents)||0)):Number(r.net_amount_cents)})
 const COLUNAS='transaction_id,product_name,product_name_snapshot,customer_name,customer_display_name,payment_method,status,amount_cents,fee_cents,net_amount_cents,currency,occurred_at,approved_at,financial_at'
 
@@ -115,3 +115,6 @@ export async function cambio(){try{const{status,dados}=await pede('https://open.
 export async function servidorAvisa(){try{const{status,dados}=await pede(SITE+'/api/push/health');return status===200&&dados?.iosConfigured===true}catch{return false}}
 // Produtos cadastrados no site: são eles que vendem na apresentação.
 export async function produtos(uid){const{data,error}=await sb.from('products').select('id,name,price_cents,currency,active,archived_at,deleted_at').eq('seller_id',uid).order('updated_at',{ascending:false}).limit(30);if(error)throw error;return(data||[]).filter(p=>p.active!==false&&!p.archived_at&&!p.deleted_at&&Number(p.price_cents)>0).map(p=>({id:String(p.id),name:limpa(p.name),cents:Number(p.price_cents),currency:p.currency||'BRL'}))}
+
+export const prefResumo=async uid=>{const {data,error}=await sb.from('revenue_reminder_settings').select('enabled').eq('user_id',uid).maybeSingle();return error?null:data?.enabled??null}
+export const salvaResumo=async(uid,enabled)=>{const {error}=await sb.from('revenue_reminder_settings').upsert({user_id:uid,enabled,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}

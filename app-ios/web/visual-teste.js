@@ -10,6 +10,6 @@ export const textoAvisoVenda=({privado,valor,produto})=>
  privado?`Valor: ${valor}`:`${valor} · ${produto}`
 
 export const tituloAvisoVenda=(privado,tituloPorMetodo)=>
- privado?'Venda aprovada!':tituloPorMetodo
+ tituloPorMetodo
 
 export const produtoNoAviso=(privado,produto)=>privado?'':produto

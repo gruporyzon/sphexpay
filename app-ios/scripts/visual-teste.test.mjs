@@ -25,7 +25,7 @@ test('dados reais não recebem rótulo de apresentação em nenhum ambiente',()=
 test('notificação privada de venda aprovada inclui somente título e valor exato',()=>{
  const privado=visualTestePrivado(conta)
  for(const produto of ['Teste de produto','Produto teste','Demonstração','Curso de design']){
-  assert.equal(tituloAvisoVenda(privado,'Venda aprovada no Pix'),'Venda aprovada!')
+  assert.equal(tituloAvisoVenda(privado,'Venda aprovada no Pix'),'Venda aprovada no Pix')
   assert.equal(textoAvisoVenda({privado,valor:'R$ 197,35',produto}),'Valor: R$ 197,35')
   assert.equal(produtoNoAviso(privado,produto),'')
  }

@@ -53,10 +53,10 @@ final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
     static let shared = SphexAvisos()
     var aoTocar: (() -> Void)?
 
-    // com o app aberto o aviso também é o do iPhone; o que vem do servidor só entra na lista, para não repetir o do app
+    // O servidor entrega vendas reais e resumo; o JavaScript não duplica o aviso quando APNs está disponível.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler(notification.request.trigger is UNPushNotificationTrigger ? [.list] : [.banner, .list, .sound])
+        completionHandler([.banner, .list, .sound])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
