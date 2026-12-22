@@ -20,7 +20,7 @@ export function StripeConnectCard(){
  useEffect(()=>{void load()},[load])
  const start=async()=>{if(busy)return;setBusy(true);setError('');try{if(!status.connected)await stripeConnectService.createAccount();const {url}=await stripeConnectService.onboarding();window.location.assign(url)}catch(e){setError(e instanceof Error?e.message:'Não foi possível iniciar a configuração.');setBusy(false)}}
  if(loading)return <Card className="stripe-connect-card stripe-connect-loading" role="status"><LoaderCircle className="spin"/><span><T>Consultando configuração de recebimentos...</T></span></Card>
- const state=content[status.onboardingStatus],Icon=state.Icon
+ const state=content[status.onboardingStatus]??content.pending,Icon=state.Icon
  return <Card className={`stripe-connect-card is-${status.onboardingStatus}`}><div className="stripe-connect-icon"><Icon/></div><div className="stripe-connect-copy"><span><T>STRIPE CONNECT</T><T>{status.mode==='test'?' · MODO TESTE':status.mode==='live'?' · MODO LIVE':''}</T></span><h2>{state.title}</h2><p>{state.text}</p>{status.connected&&<dl><div><dt><T>Pagamentos</T></dt><dd>{status.chargesEnabled?<><Check/><T> Ativos</T></>:status.detailsSubmitted?'Em análise':'Pendentes'}</dd></div><div><dt><T>Repasses</T></dt><dd>{status.payoutsEnabled?<><Check/><T> Ativos</T></>:status.detailsSubmitted?'Em análise':'Pendentes'}</dd></div></dl>}{error&&<p className="stripe-connect-error" role="alert">{error}</p>}</div><div className="stripe-connect-actions"><Button variant="primary" disabled={busy} onClick={()=>void start()}>{busy?<LoaderCircle className="spin"/>:<RefreshCw/>}{state.action}<ArrowRight/></Button><small><T>Você será direcionado ao ambiente seguro da Stripe.</T></small></div></Card>
 }
 

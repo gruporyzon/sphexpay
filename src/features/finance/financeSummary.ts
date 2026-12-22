@@ -1,10 +1,12 @@
 import type {FinancialTransaction} from '../../lib/dashboardFinance'
+import {panelCurrency} from '../../lib/panelCurrency'
+import {uiLocale} from '../../i18n/localeStore'
 import type {StripeAmount,StripePayout,StripePayoutSchedule,StripePayoutStatus} from '../../services/stripeConnectService'
 
 // Cálculos do Financeiro e dos Relatórios a partir de dados reais:
 // vendas em payment_transactions (só vendas live) e saldo/repasses da Stripe.
 export const PRIMARY_CURRENCY='BRL'
-export const centsMoney=(cents:number,currency=PRIMARY_CURRENCY)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency}).format(cents/100)
+export const centsMoney=(cents:number,currency:string=panelCurrency())=>new Intl.NumberFormat(uiLocale(),{style:'currency',currency}).format(cents/100)
 
 const gross=(row:FinancialTransaction)=>row.grossAmountCents??row.amountCents
 const net=(row:FinancialTransaction)=>row.netAmountCents??Math.max(0,row.amountCents-row.feeCents)
@@ -12,7 +14,7 @@ const sum=(rows:FinancialTransaction[],pick:(row:FinancialTransaction)=>number)=
 
 export type TransactionSummary={grossCents:number;feesCents:number;netCents:number;approvedCount:number;averageTicketCents:number;approvalRate:number;refundedCents:number;refundedCount:number;chargebackCents:number;chargebackCount:number;pendingCount:number;otherCurrencies:string[]}
 
-export function summarizeTransactions(rows:FinancialTransaction[],currency=PRIMARY_CURRENCY):TransactionSummary{
+export function summarizeTransactions(rows:FinancialTransaction[],currency:string=panelCurrency()):TransactionSummary{
  const list=rows.filter(row=>row.currency===currency),approved=list.filter(row=>row.status==='approved')
  const refunded=list.filter(row=>row.status==='refunded'),chargebacks=list.filter(row=>row.status==='chargeback')
  // Reembolsos e contestações foram aprovados antes; entram no denominador da aprovação.
@@ -27,7 +29,7 @@ export function summarizeTransactions(rows:FinancialTransaction[],currency=PRIMA
  }
 }
 
-export const balanceFor=(list:StripeAmount[]|undefined,currency=PRIMARY_CURRENCY)=>(list||[]).filter(item=>item.currency===currency).reduce((total,item)=>total+item.amountCents,0)
+export const balanceFor=(list:StripeAmount[]|undefined,currency:string=panelCurrency())=>(list||[]).filter(item=>item.currency===currency).reduce((total,item)=>total+item.amountCents,0)
 
 export const PAYOUT_STATUS_LABEL:Record<StripePayoutStatus,string>={paid:'Concluído',in_transit:'Em trânsito',pending:'Pendente',failed:'Falhou',canceled:'Cancelado'}
 const WEEKDAY:Record<string,string>={monday:'segunda-feira',tuesday:'terça-feira',wednesday:'quarta-feira',thursday:'quinta-feira',friday:'sexta-feira',saturday:'sábado',sunday:'domingo'}
@@ -64,7 +66,7 @@ export const ledgerCsv=(rows:LedgerRow[])=>rows.map(row=>({data:new Date(row.dat
 
 export type RevenuePoint={label:string;revenueCents:number;sales:number}
 
-export function revenueSeries(transactions:FinancialTransaction[],bounds:{start:Date;end:Date},currency=PRIMARY_CURRENCY):RevenuePoint[]{
+export function revenueSeries(transactions:FinancialTransaction[],bounds:{start:Date;end:Date},currency:string=panelCurrency()):RevenuePoint[]{
  const approved=transactions.filter(row=>row.currency===currency&&row.status==='approved')
  const span=bounds.end.getTime()-bounds.start.getTime(),hourly=span<=36*60*60*1000
  const points:RevenuePoint[]=[],index=new Map<string,RevenuePoint>()
@@ -81,12 +83,12 @@ export function revenueSeries(transactions:FinancialTransaction[],bounds:{start:
 
 export type Breakdown={label:string;revenueCents:number;sales:number;share:number}
 
-export function breakdownBy(transactions:FinancialTransaction[],pick:(row:FinancialTransaction)=>string,currency=PRIMARY_CURRENCY):Breakdown[]{
+export function breakdownBy(transactions:FinancialTransaction[],pick:(row:FinancialTransaction)=>string,currency:string=panelCurrency()):Breakdown[]{
  const approved=transactions.filter(row=>row.currency===currency&&row.status==='approved'),total=sum(approved,gross)
  const groups=new Map<string,Breakdown>()
  for(const row of approved){const label=pick(row)||'Outros',current=groups.get(label)??{label,revenueCents:0,sales:0,share:0};current.revenueCents+=gross(row);current.sales++;groups.set(label,current)}
  return[...groups.values()].map(item=>({...item,share:total?item.revenueCents/total*100:0})).sort((a,b)=>b.revenueCents-a.revenueCents)
 }
 
-const METHOD_LABEL:Record<string,string>={card:'Cartão',credit_card:'Cartão',pix:'Pix',boleto:'Boleto'}
+const METHOD_LABEL:Record<string,string>={card:'Cartão',credit_card:'Cartão',pix:'Pix',boleto:'Boleto',apple_pay:'Apple Pay'}
 export const methodLabel=(value:string)=>METHOD_LABEL[value.toLowerCase()]??value

@@ -1,6 +1,7 @@
 // Configurações no estilo dos Ajustes do iPhone (mesmo padrão do Speed Club):
 // lista agrupada com ícones coloridos; no computador o detalhe abre ao lado,
 // no celular a seção desliza por cima com botão de voltar.
+import { AvatarFace } from "../app-ui/AvatarFace";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "../../hooks/useAuth";
@@ -63,7 +64,7 @@ export function LiquidSettings<S extends string>({ available, tab, requested, on
   const list = (
     <nav className="lq-settings-list" aria-label={t("Seções das configurações")}>
       <button type="button" className="lq-settings-account" onClick={() => { tapFeedback(); onChoose("Perfil" as S); }}>
-        <span className="lq-settings-avatar">{initials}</span>
+        <span className="lq-settings-avatar"><AvatarFace initials={initials} /></span>
         <span>
           <b>{name}</b>
           <small>{user?.email}</small>

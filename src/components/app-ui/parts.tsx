@@ -2,6 +2,8 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { attachLiquidLight } from "./liquidLight";
 import { calmMotion } from "./appUi";
+import { panelCurrency } from "../../lib/panelCurrency";
+import { uiLocale, useAppLocale } from "../../i18n/localeStore";
 
 export function LiquidLight() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -10,14 +12,17 @@ export function LiquidLight() {
 }
 
 const formatters = new Map<string, Intl.NumberFormat>();
-export function moneyText(cents: number, currency = "BRL") {
-  let formatter = formatters.get(currency);
-  if (!formatter) { formatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency }); formatters.set(currency, formatter); }
+export function moneyText(cents: number, currency: string = panelCurrency()) {
+  const locale = uiLocale(), key = locale + currency;
+  let formatter = formatters.get(key);
+  if (!formatter) { formatter = new Intl.NumberFormat(locale, { style: "currency", currency }); formatters.set(key, formatter); }
   return formatter.format(cents / 100);
 }
+/** Onde começam os centavos no texto, em qualquer idioma: "R$ 10,50" e "10,50 €". */
+export const centsAt = (text: string) => { const found = text.match(/[.,]\d{2}(?=\D*$)/); return found ? [found.index!, found.index! + 3] as const : [text.length, text.length] as const; };
 export function shortNumber(value: number) {
-  const pt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-  return value >= 1e6 ? pt(value / 1e6) + " mi" : value >= 1e3 ? pt(value / 1e3) + " mil" : pt(value);
+  const locale = uiLocale(), pt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 }), en = locale === "en-US";
+  return value >= 1e6 ? pt(value / 1e6) + (en ? "M" : locale === "es-ES" ? " M" : " mi") : value >= 1e3 ? pt(value / 1e3) + (en ? "K" : " mil") : pt(value);
 }
 
 // O número é escrito direto no texto, sem redesenhar a tela a cada quadro.
@@ -40,23 +45,24 @@ function useRolling(value: number, write: (value: number) => void) {
   }, [value]);
 }
 
-export function Money({ cents, currency = "BRL", className = "" }: { cents: number; currency?: string; className?: string }) {
-  const whole = useRef<HTMLSpanElement>(null), part = useRef<HTMLSpanElement>(null), label = moneyText(cents, currency);
+export function Money({ cents, currency = panelCurrency(), className = "" }: { cents: number; currency?: string; className?: string }) {
+  const locale = useAppLocale((state) => state.locale), whole = useRef<HTMLSpanElement>(null), part = useRef<HTMLSpanElement>(null), tail = useRef<HTMLSpanElement>(null), label = moneyText(cents, currency);
   const write = (value: number) => {
-    const text = moneyText(value, currency), cut = text.lastIndexOf(",");
+    const text = moneyText(value, currency), [cut, end] = centsAt(text);
     if (whole.current) whole.current.textContent = text.slice(0, cut);
-    if (part.current) part.current.textContent = text.slice(cut);
+    if (part.current) part.current.textContent = text.slice(cut, end);
+    if (tail.current) tail.current.textContent = text.slice(end);
   };
   useRolling(cents, write);
-  useLayoutEffect(() => write(cents), [currency]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => write(cents), [currency, locale]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <span className={"ax-money " + className} style={{ "--ax-len": label.length } as CSSProperties}>
       <span className="sr-only">{label}</span>
-      <span aria-hidden="true"><span ref={whole} /><span ref={part} className="ax-cents" /></span>
+      <span aria-hidden="true"><span ref={whole} /><span ref={part} className="ax-cents" /><span ref={tail} /></span>
     </span>
   );
 }
-export function Count({ value, format = (n: number) => n.toLocaleString("pt-BR") }: { value: number; format?: (n: number) => string }) {
+export function Count({ value, format = (n: number) => n.toLocaleString(uiLocale()) }: { value: number; format?: (n: number) => string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useRolling(value, (next) => { if (ref.current) ref.current.textContent = format(next); });
   return <span className="ax-count" ref={ref} />;
@@ -65,7 +71,7 @@ export function Count({ value, format = (n: number) => n.toLocaleString("pt-BR")
 export const deltaOf = (now: number, before: number) => (before > 0 ? Math.round((now / before - 1) * 100) : null);
 export function Delta({ value }: { value: number | null }) {
   if (value === null) return null;
-  return <em className={"ax-delta" + (value < 0 ? " is-down" : value === 0 ? " is-flat" : "")}>{(value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toLocaleString("pt-BR")}%</em>;
+  return <em className={"ax-delta" + (value < 0 ? " is-down" : value === 0 ? " is-flat" : "")}>{(value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toLocaleString(uiLocale())}%</em>;
 }
 
 export function Tile({ label, children, foot, icon, onClick, className = "" }: { label: string; children: ReactNode; foot?: ReactNode; icon?: ReactNode; onClick?: () => void; className?: string }) {

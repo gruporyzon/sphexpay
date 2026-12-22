@@ -361,3 +361,11 @@ Ver a seção "Verificação" do plano de segurança e os testes:
 `src/test/securityHeaders.test.ts`, `src/test/webhookSecurity.test.ts`,
 `src/test/securityHardeningMigration.test.ts`, `src/test/twoFactor.test.tsx`,
 `supabase/tests/security_hardening_rls.sql`.
+
+## Conta ligada entre site e app (`app_account_sync`)
+
+- Uma linha por conta com idioma, foto de perfil reduzida e ajustes da apresentação. RLS habilitada: cada conta só lê e
+  muda a própria linha; `anon` sem acesso.
+- Nenhuma venda, saldo, saque ou dado de cartão passa por essa tabela. A apresentação guarda só ajustes e uma semente:
+  os números simulados são calculados em cada aparelho e nunca entram nas tabelas financeiras.
+- Foto e ajustes têm formato e tamanho limitados no banco.

@@ -11,3 +11,6 @@ export const normalizeAppLocale=(value:unknown):AppLocale=>value==='en-US'||valu
 export const useAppLocale=create<{locale:AppLocale;setLocale:(locale:AppLocale)=>void}>()(persist(set=>({
  locale:'pt-BR',setLocale:locale=>set({locale:normalizeAppLocale(locale)}),
 }),{name:'sphexpay-language-v1',version:1,partialize:state=>({locale:state.locale}),merge:(persisted,current)=>({...current,locale:normalizeAppLocale((persisted as {locale?:unknown}|undefined)?.locale)})}))
+
+/** Idioma para datas e números fora de componentes. */
+export const uiLocale=()=>useAppLocale.getState().locale

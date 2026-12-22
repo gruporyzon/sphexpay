@@ -1,3 +1,4 @@
+import {panelCurrency} from '../../lib/panelCurrency'
 import {translate as uiText} from '../../i18n'
 import {useAppLocale} from '../../i18n/localeStore'
 import {T} from '../../i18n'
@@ -22,7 +23,7 @@ type SortDirection='asc'|'desc'
 const pageSize=20
 const labels:Record<SubscriptionStatus,string>={active:'Ativa',past_due:'Em atraso',cancelled:'Cancelada',inactive:'Inativa'}
 const INTERVAL:Record<string,string>={month:'Mensal',quarter:'Trimestral',semester:'Semestral',year:'Anual'}
-const brl=(cents:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
+const brl=(cents:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:panelCurrency()}).format(cents/100)
 const emptyData:SubscriptionDataset={items:[],products:[],truncated:false}
 const day=(value:Date)=>new Date(value.getFullYear(),value.getMonth(),value.getDate())
 const endDay=(value:Date)=>new Date(value.getFullYear(),value.getMonth(),value.getDate(),23,59,59,999)

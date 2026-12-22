@@ -44,7 +44,7 @@ function installShowcase() {
   const session = { access_token: accessToken, refresh_token: "vitrine", expires_at: expiresAt, expires_in: 30 * 86400, token_type: "bearer", user };
   const product = (id: string, name: string, price: number, category: string) => ({
     id, seller_id: user.id, name, slug: id, description: "Produto de demonstração.", category, tags: [], price_cents: price, currency: "BRL",
-    product_type: "digital", status: "active", billing_type: "one_time", created_at: stamp, updated_at: stamp, product_offers: [], payment_transactions: [],
+    product_type: "digital", status: "active", active: true, archived_at: null, deleted_at: null, billing_type: "one_time", created_at: stamp, updated_at: stamp, product_offers: [], payment_transactions: [],
   });
   const products = [
     product("00000000-0000-4000-8000-0000000005a1", "Mentoria Conecta Founders", 199700, "Mentoria"),
@@ -86,7 +86,7 @@ function installShowcase() {
   };
   const finance = {
     mode: "live", configured: true, connected: true, payoutsEnabled: true, chargesEnabled: true, detailsSubmitted: true,
-    onboardingStatus: "complete", onboardingComplete: true, requirements: { currentlyDue: [], eventuallyDue: [], pastDue: [] },
+    onboardingStatus: "enabled", onboardingComplete: true, requirements: { currentlyDue: [], eventuallyDue: [], pastDue: [] },
     balance: { available: [{ amountCents: 1575297, currency: "BRL" }], pending: [{ amountCents: 846211, currency: "BRL" }] },
     schedule: { interval: "weekly", delayDays: 2, weeklyAnchor: "monday", monthlyAnchor: null },
     payouts: [], disputes: [], items: [], methods: { card: true, pix: true, boleto: true }, platformFeeBps: 350,
@@ -112,6 +112,9 @@ function installShowcase() {
     if (table === "get_dashboard_demo_access") return true;
     return [];
   };
+  // Conta ligada ao app: na vitrine, cartões, foto, idioma e apresentação ficam só neste navegador.
+  const accountTables = ["app_account_sync", "app_wallet_cards"];
+  const accountRow = (table: string): Record<string, unknown> | null => { try { return JSON.parse(localStorage.getItem("spx-showcase-" + table) || "null") as Record<string, unknown> | null; } catch { return null; } };
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href);
@@ -129,9 +132,10 @@ function installShowcase() {
       if (method !== "GET" && method !== "HEAD") {
         let body: Record<string, unknown> = {};
         try { body = JSON.parse(String(init?.body || "{}")) as Record<string, unknown>; } catch { /* corpo não é JSON */ }
+        if (accountTables.includes(table)) { try { localStorage.setItem("spx-showcase-" + table, JSON.stringify({ ...accountRow(table), ...body })); } catch { /* sem armazenamento */ } return json([], 201); }
         return json(checkoutRpc(table, body) ?? []);
       }
-      let data: unknown = tableData(table);
+      let data: unknown = accountTables.includes(table) ? [accountRow(table)].filter(Boolean) : tableData(table);
       const headers = init?.headers instanceof Headers ? init.headers.get("Accept") : (init?.headers as Record<string, string> | undefined)?.Accept ?? (init?.headers as Record<string, string> | undefined)?.accept;
       if (Array.isArray(data) && headers?.includes("vnd.pgrst.object")) data = data[0] ?? null;
       return json(data);

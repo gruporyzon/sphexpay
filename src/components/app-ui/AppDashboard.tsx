@@ -1,7 +1,7 @@
 // Visão geral no desenho do app: carteira com luz, números, gráfico de duas linhas, conexões e últimas vendas.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowRight, Barcode, CalendarDays, ChartNoAxesColumn, CircleDollarSign, CreditCard, QrCode, RefreshCw, ReceiptText } from "lucide-react";
+import { AlertCircle, ArrowRight, Barcode, CalendarDays, ChartNoAxesColumn, CircleDollarSign, CreditCard, Landmark, QrCode, Smartphone, RefreshCw, ReceiptText } from "lucide-react";
 import { GlassSelect } from "../liquid/GlassSelect";
 import { ready, type LiquidSnapshot } from "../liquid/useRealLiquidData";
 import { periodBounds, type Currency, type FinancialTransaction } from "../../lib/dashboardFinance";
@@ -9,9 +9,11 @@ import { balanceFor, methodLabel } from "../../features/finance/financeSummary";
 import { monthlyRecurringCents } from "../../features/subscriptions/subscriptionService";
 import { summarizeTaxReserve } from "../../features/finance/taxService";
 import type { PeriodFilter } from "../../types";
+import { uiLocale } from "../../i18n/localeStore";
 import { Count, Delta, Money, Tile, moneyText } from "./parts";
 import { Wallet, BrandMark } from "./Wallet";
 import { ConnectionsPanel, SalesChartPanel } from "./SalesPanels";
+import { useStageCurrency } from "./PresentationProvider";
 import { inCurrency, measure, metricDelta, type Metric } from "./salesData";
 
 const periods = [{ value: "today", label: "Hoje" }, { value: "7d", label: "Últimos 7 dias" }, { value: "30d", label: "Últimos 30 dias" }, { value: "90d", label: "Últimos 90 dias" }] as const;
@@ -21,12 +23,13 @@ const chartMetrics: Metric[] = ["gross", "count", "ticket", "fees"];
 const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite"; };
 export function MethodIcon({ method, size = 19 }: { method: string; size?: number }) {
   const name = methodLabel(method);
-  return name === "Pix" ? <QrCode size={size} /> : name === "Boleto" ? <Barcode size={size} /> : <CreditCard size={size} />;
+  return name === "Pix" ? <QrCode size={size} /> : name === "Boleto" ? <Barcode size={size} /> : name === "Apple Pay" ? <Smartphone size={size} /> : name === "Transferência" ? <Landmark size={size} /> : <CreditCard size={size} />;
 }
 
 type Props = { name: string; snapshot: LiquidSnapshot; period: PeriodFilter; setPeriod: (period: PeriodFilter) => void; canFinance: boolean; canSubscriptions: boolean; canReports: boolean; canCharge: boolean; onAction: (name: string) => void; staged: boolean };
 export function AppDashboard({ name, snapshot, period, setPeriod, canFinance, canSubscriptions, canReports, canCharge, onAction, staged }: Props) {
-  const { data, refresh } = snapshot, [currency, setCurrency] = useState<Currency>("BRL"), [product, setProduct] = useState("");
+  const { data, refresh } = snapshot, stageCurrency = useStageCurrency(), [currency, setCurrency] = useState<Currency>(stageCurrency ?? "BRL"), [product, setProduct] = useState("");
+  useEffect(() => setCurrency(stageCurrency ?? "BRL"), [stageCurrency]);
   const sales = ready(data.sales), finance = ready(data.finance), subscriptions = ready(data.subscriptions), tax = ready(data.tax), rates = ready(data.rates), catalog = ready(data.products);
   const products = useMemo(() => {
     const map = new Map((catalog ?? []).map((item) => [item.id, item.name]));
@@ -80,7 +83,7 @@ export function AppDashboard({ name, snapshot, period, setPeriod, canFinance, ca
             : recent.length ? <ul>{recent.map((row) => (
               <li key={row.transactionId}><Link to={"/app/vendas/" + encodeURIComponent(row.transactionId)}>
                 <span className="ax-row-icon"><MethodIcon method={row.paymentMethod} /></span>
-                <span className="ax-row-copy"><b>{row.productName}</b><small>{row.buyerName || "Comprador não informado"} · {new Date(row.occurredAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>
+                <span className="ax-row-copy"><b translate="no">{row.productName}</b><small>{row.buyerName ? <span translate="no">{row.buyerName}</span> : "Comprador não informado"} · {new Date(row.occurredAt).toLocaleString(uiLocale(), { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>
                 <span className="ax-row-value"><b>{moneyText(row.amountCents, row.currency)}</b><small className={"is-" + row.status}>{statuses[row.status]}</small></span>
               </Link></li>))}</ul>
             : <div className="ax-empty"><span className="ax-empty-art"><BrandMark size={44} /></span><b>Nenhuma venda no período</b><p>Assim que cair a primeira, ela aparece aqui na hora.</p></div>}
