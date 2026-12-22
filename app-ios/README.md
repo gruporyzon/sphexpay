@@ -15,7 +15,7 @@ No Codemagic, workflow **SphexPay iPhone → TestFlight**, só com o "pode manda
 
 ## Regras
 - Só chaves públicas no app. Valores em centavos. Tela sem dado mostra "—", nunca um número inventado.
-- Venda fictícia só no modo Apresentação, que existe apenas na versão de teste (TestFlight) e, a pedido da Geovana, aparece sem etiqueta. No app baixado da App Store ele some sozinho (`ambiente` em `SphexNative.swift`); antes de mandar para a loja, desligar também `APRESENTACAO` em `web/config.js`.
+- Venda fictícia só no modo Apresentação, que existe apenas na versão de teste (TestFlight) e a prévia visual sem etiqueta é limitada à conta privada autorizada no TestFlight; os demais testadores continuam identificados. No app baixado da App Store ele some sozinho (`ambiente` em `SphexNative.swift`); antes de mandar para a loja, desligar também `APRESENTACAO` em `web/config.js`.
 - Com a apresentação ligada, os widgets mostram os números dela; ao limpar, voltam os reais.
 - Ilha Dinâmica: com o app aberto quem desenha é a tela (`#il`); fora dele é a do iPhone, que só abre sozinha quando a atualização leva `alerta`. O iPhone dá cerca de 30 s ao app depois que a pessoa sai.
 - Repasse (Stripe) é automático. Saque (checkout SphexPay) só funciona na apresentação: o de verdade depende de uma rota no servidor e de `saque: true` em `financeiro()`.

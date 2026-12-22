@@ -56,7 +56,7 @@ export const avisosEstado=()=>noIphone?tenta(()=>N.avisosEstado(),{estado:'negad
 export const avisosPede=()=>noIphone?tenta(()=>N.avisosPede(),{estado:'negado'}):Promise.resolve({estado:'web'})
 // grupo: 'apresentacao' ou 'dia' (mensagens por horário); um não apaga o outro
 export const agenda=(itens,grupo)=>noIphone?tenta(()=>N.agenda({itens,grupo})):Promise.resolve()
-export const agendaLimpa=grupo=>{if(noIphone)N.agendaLimpa({grupo}).catch(()=>{})}
+export const agendaLimpa=(grupo,limparEntregues=false)=>{if(noIphone)N.agendaLimpa({grupo,limparEntregues}).catch(()=>{})}
 // a hora e a bateria somem enquanto a ilha está aberta, como o iPhone faz
 export const barraSome=some=>{if(noIphone)N.barraSome({some}).catch(()=>{})}
 // teste = instalado pelo TestFlight

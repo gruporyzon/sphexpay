@@ -391,9 +391,22 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func agendaLimpa(_ call: CAPPluginCall) {
         let (grupo, limite) = grupoAgenda(call)
         let ids = (0..<limite).map { "\(grupo)-\($0)" }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
-        // a mensagem do dia que já chegou fica na Central de Notificações
-        if grupo != "dia" { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
+        let central = UNUserNotificationCenter.current()
+        central.removePendingNotificationRequests(withIdentifiers: ids)
+        // A mensagem do dia que já chegou fica na Central de Notificações.
+        if grupo != "dia" {
+            central.removeDeliveredNotifications(withIdentifiers: ids)
+            // Ao sair da conta, remove também os avisos imediatos do palco privado.
+            // Avisos financeiros reais de outros grupos não são afetados.
+            if call.getBool("limparEntregues") == true {
+                central.getDeliveredNotifications { avisos in
+                    let idsDoGrupo = avisos.filter { $0.request.content.threadIdentifier == grupo }.map { $0.request.identifier }
+                    central.removeDeliveredNotifications(withIdentifiers: idsDoGrupo)
+                    call.resolve()
+                }
+                return
+            }
+        }
         call.resolve()
     }
 

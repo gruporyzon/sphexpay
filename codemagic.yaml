@@ -19,6 +19,7 @@ workflows:
       - name: Instalar e montar as telas
         script: |
           npm ci
+          node --test scripts/visual-teste.test.mjs
           npm run build
       - name: Preparar o projeto do iPhone
         script: |
