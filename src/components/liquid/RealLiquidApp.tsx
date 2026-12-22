@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useLayoutEffect,useMemo,useState} from "react";
+import {lazy,Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {Outlet,useLocation,useNavigate} from "react-router-dom";
 import {MotionConfig} from "framer-motion";
 import {ArrowLeftRight,BarChart3,Bell,ChevronRight,CreditCard,LayoutDashboard,Link2,Package,Plug,Repeat2,Settings,ShieldCheck,Ticket,Users,Wallet,Landmark,ReceiptText,Truck,Gift,UserRound,Store,Trophy,CircleHelp} from "lucide-react";
@@ -24,7 +24,7 @@ import {canAccessDemo,normalizeDemoEmail} from "../../lib/demoAccess";
 import {readSidebarState,writeSidebarState,type SideEntry} from "./sidebarModel";
 import {RealLiquidDashboard} from "./RealLiquidDashboard";
 import {useRealLiquidData,ready} from "./useRealLiquidData";
-import {balanceFor} from "../../features/finance/financeSummary";
+import {balanceFor,methodLabel} from "../../features/finance/financeSummary";
 import type {PeriodFilter} from "../../types";
 import "./liquid.css";
 import "./liquid-modules.css";
@@ -34,6 +34,17 @@ import {TabBar} from "./TabBar";
 import {usePresentationData} from "./usePresentationData";
 import {PresentationToast} from "./PresentationToast";
 import {isShowcase} from "../../preview/showcase";
+import {appUiEnabled,applyTint,readTint} from "../app-ui/appUi";
+import {AppDashboard} from "../app-ui/AppDashboard";
+import {PresentationProvider,useStageSnapshot} from "../app-ui/PresentationProvider";
+import {PresentationDock} from "../app-ui/PresentationDock";
+import {PresentationPanel} from "../app-ui/PresentationPanel";
+import {PanelEvents} from "../app-ui/PanelEvents";
+import {StageAwardWatcher} from "../app-ui/AwardStage";
+import {LightOpening,openingPending} from "../app-ui/LightOpening";
+import {useStage} from "../app-ui/presentationStore";
+import {showEvent} from "../app-ui/eventStore";
+import "../app-ui/app-ui.css";
 
 const LiquidPresentation=lazy(()=>import("./LiquidPresentation"));
 
@@ -47,7 +58,7 @@ const items={
  "Verificação":{path:"/app/verificacao",icon:ShieldCheck},"Afiliados":{path:"/app/afiliados",icon:Users},"Premiações":{path:"/app/premiacoes",icon:Gift},"Competição":{path:"/app/competicao",icon:Trophy},"Vitrine":{path:"/app/vitrine",icon:Store},"Social":{path:"/app/social",icon:UserRound},
 } as const;
 type Name=keyof typeof items;
-const lm=liquidUiEnabled();
+const lm=liquidUiEnabled(),ax=appUiEnabled();
 const entry=(name:Name,children?:Name[]):SideEntry=>({name,icon:(lm&&moduleGlyph[name])||items[name].icon,children:children?.map(n=>entry(n))});
 const groups=[{label:"Visão",entries:[entry("Visão geral"),entry("Relatórios")]},{label:"Vendas",entries:[entry("Vendas",["Vendas ao vivo"]),entry("Assinaturas"),entry("Clientes"),entry("Produtos",["Checkouts","Links de pagamento","Cupons","Fretes"])]},{label:"Dinheiro",entries:[entry("Financeiro"),entry("Repasses"),entry("Cobranças"),entry("Taxas"),entry("Reserva de imposto")]},{label:"Sistema",entries:[entry("Integrações"),entry("Configurações"),entry("Verificação"),entry("Afiliados"),entry("Premiações"),entry("Competição"),entry("Vitrine"),entry("Social")]}];
 const aliases:Record<string,Name>={"Cobrar":"Cobranças","Link de pagamento":"Links de pagamento","Abrir links de pagamento":"Links de pagamento","Sacar":"Repasses","Perfil":"Configurações","Dados da empresa":"Configurações","Nova ação":"Cobranças"};
@@ -55,6 +66,8 @@ const brl=(cents:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",curren
 const emptyRows:[]=[];
 
 export default function RealLiquidApp(){
+ const [opening,setOpening]=useState(()=>ax&&openingPending());
+ useLayoutEffect(()=>{if(!ax)return;const root=document.documentElement;root.setAttribute("data-spx-ax","");applyTint(readTint());return()=>root.removeAttribute("data-spx-ax")},[]);
  const {user}=useAuth(),workspace=useWorkspaceStore(s=>s.workspace),setWorkspace=useWorkspaceStore(s=>s.setWorkspace);
  const [checked,setChecked]=useState<{id:string;options:Workspace[]}|null>(null),[error,setError]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{
@@ -68,8 +81,11 @@ export default function RealLiquidApp(){
   }).catch(()=>{if(active)setError(true)});
   return()=>{active=false}
  },[user?.id,setWorkspace,retry]);
+ const waiting=!user?.id||checked?.id!==user.id;
+ if(waiting&&opening&&!error)return <LightOpening ready={false} onDone={()=>setOpening(false)}/>;
  if(!user?.id||checked?.id!==user.id)return <div className="spx-real-gate" role="status">{error?<><p>Não foi possível validar o acesso à conta.</p><button onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button></>: "Validando sua conta…"}</div>;
- return <RealShell key={user.id+":"+(workspace?.ownerId??user.id)} options={checked.options}/>;
+ const shell=<RealShell key={user.id+":"+(workspace?.ownerId??user.id)} options={checked.options}/>;
+ return ax?<><PresentationProvider>{shell}</PresentationProvider>{opening&&<LightOpening ready onDone={()=>setOpening(false)}/>}</>:shell;
 }
 function RealShell({options}:{options:Workspace[]}){
  useNotificationAudio();
@@ -83,10 +99,13 @@ function RealShell({options}:{options:Workspace[]}){
  const canFinance=can("finance.read"),canSubscriptions=can("subscriptions.read"),canProducts=can("catalog.write"),canSales=can("sales.read");
  const presentationAllowed=!workspace&&canAccessDemo(user?.email)&&normalizeDemoEmail(user?.email)==="gruporyzon@gmail.com";
  const presenting=presentationAllowed&&pathname.replace(/\/$/,"")==="/app/apresentacao";
- const realSnapshot=useRealLiquidData(sellerId!,period,visitStart,{finance:canFinance,subscriptions:canSubscriptions,products:canProducts},!presenting);
- const staging=presenting&&lm,simulated=staging||(isShowcase&&lm),show=usePresentationData(simulated,period),snapshot=simulated&&show.snapshot?show.snapshot:realSnapshot;
+ const realSnapshot=useRealLiquidData(sellerId!,period,visitStart,{finance:canFinance,subscriptions:canSubscriptions,products:canProducts},ax||!presenting);
+ const staged=useStage(s=>s.staged)&&ax,stage=useStageSnapshot(period);
+ const staging=presenting&&lm&&!ax,simulated=staging||(isShowcase&&lm&&!ax),show=usePresentationData(simulated,period),snapshot=ax&&stage?stage:simulated&&show.snapshot?show.snapshot:realSnapshot;
+ const realSales=ready(realSnapshot.data.sales);
  const {data}=snapshot,sales=ready(data.sales),finance=ready(data.finance),subs=ready(data.subscriptions);
  const active=(Object.keys(items) as Name[]).sort((a,b)=>items[b].path.length-items[a].path.length).find(n=>n!=="Visão geral"&&(pathname===items[n].path||pathname.startsWith(items[n].path+"/")))??"Visão geral";
+ const here=ax&&presenting?"Apresentação":active;
  const toggle=()=>setCollapsed(v=>{writeSidebarState(scope+"collapsed",!v);return !v});
  useEffect(()=>{const mq=matchMedia("(max-width:1279px)");const sync=()=>{if(readSidebarState<boolean|null>(scope+"collapsed",null)===null)setCollapsed(mq.matches)};const handler=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="b"&&matchMedia("(min-width:768px)").matches){e.preventDefault();setCollapsed(v=>{writeSidebarState(scope+"collapsed",!v);return !v})}};mq.addEventListener("change",sync);window.addEventListener("keydown",handler);return()=>{mq.removeEventListener("change",sync);window.removeEventListener("keydown",handler)}},[scope]);
  useEffect(()=>{if(preference!=="system")return;const mq=matchMedia("(prefers-color-scheme:dark)"),sync=()=>setTheme("system");mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync)},[preference,setTheme]);
@@ -98,6 +117,14 @@ function RealShell({options}:{options:Workspace[]}){
  const name=String(user?.user_metadata?.full_name||user?.email?.split("@")[0]||"Minha conta"),identity={name,email:user?.email??"",account:workspace?.ownerName||"Minha conta"};
  const chooseAccount=(value:string)=>{if(value==="add"){navigate("/app/configuracoes");return}useWorkspaceStore.getState().setWorkspace(options.find(w=>w.ownerId===value)??null);location.assign("/app")};
  useEffect(()=>{if(!staging)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("[role=dialog]"))navigate("/app")};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[staging,navigate]);
+ // A apresentação é só da conta autorizada: trocar de conta ou perder o acesso encerra na hora.
+ useEffect(()=>{if(ax&&!presentationAllowed)useStage.getState().leave()},[presentationAllowed]);
+ useEffect(()=>{if(!ax)return;return()=>useStage.getState().leave()},[]);
+ // Na prévia da Vercel o painel já abre com vendas fictícias, para avaliar todos os módulos.
+ useEffect(()=>{if(ax&&isShowcase&&presentationAllowed&&!useStage.getState().staged){const stage=useStage.getState();if(!stage.config.startCents)stage.configure({startCents:4820000});useStage.getState().start("panel")}},[presentationAllowed]);
+ // Venda real que chega com o painel aberto abre a ilha no topo.
+ const known=useRef<Set<string>|null>(null);
+ useEffect(()=>{if(!ax||staged||!canSales||realSales===undefined)return;const list=realSales.today.filter(r=>r.status==="approved"),before=known.current;known.current=new Set(list.map(r=>r.transactionId));if(!before)return;const fresh=list.find(r=>!before.has(r.transactionId)&&Date.now()-Date.parse(r.occurredAt)<600000);if(fresh)showEvent({kind:"sale",place:"island",title:"Venda aprovada no "+methodLabel(fresh.paymentMethod),detail:fresh.productName,cents:fresh.amountCents,currency:fresh.currency})},[realSales,staged,canSales]);
  const onAction=(name:string)=>{
   if(name==="Apresentação"){if(presentationAllowed)navigate(staging?"/app":"/app/apresentacao");return}
   if(name==="Perfil"){navigate("/app/configuracoes?secao=Perfil");return}
@@ -120,11 +147,11 @@ function RealShell({options}:{options:Workspace[]}){
  const real:RealSidebar={scope,groups:visibleGroups,footer,accounts,account:workspace?.ownerId??"own",onAccount:chooseAccount,identity,events,today:simulated?brl(show.todayCents):sales&&canSales?brl(activity.todayAmount):"—",balance:finance?.mode==="live"&&finance.connected?brl(balanceFor(finance.balance.available)):"—",sparkline:activity.sparkline,signature:activity.signature,presentation:presentationAllowed,actions:[{id:"link",name:"Abrir links de pagamento",group:"Ações",icon:Link2,target:"Links de pagamento"},{id:"withdraw",name:"Sacar",group:"Ações",icon:Wallet,target:"Repasses"},{id:"charge",name:"Cobrar",group:"Ações",icon:ReceiptText,target:"Cobranças"}].filter(r=>allowed(r.target as Name))};
  const visibleEntries=visibleGroups.flatMap(g=>g.entries.flatMap(e=>[e,...(e.children??[])]));
  if(presenting&&!lm)return <Suspense fallback={<div className="spx-real-gate" role="status">Preparando apresentação…</div>}><LiquidPresentation theme={theme} onExit={()=>navigate("/app")} onSettings={()=>navigate("/app/configuracoes?secao=Apresenta%C3%A7%C3%A3o")}/></Suspense>;
- return <MotionConfig reducedMotion="user"><div className={"spx-liquid spx-real-app spx-"+theme+(lm?" spx-lm":"")+(collapsed?" side-collapsed":"")} onScroll={e=>setScrolled(e.currentTarget.scrollTop>60)}>
-  <LocaleDocument/><WorkspaceSelectMenu/>{!simulated&&<KycCompletionPrompt/>}
-  <DesktopSidebar real={real} active={active} collapsed={collapsed} onCollapse={toggle} onNavigate={onAction} theme={preference} setTheme={setTheme} rows={emptyRows} onTransaction={()=>{}}/>
-  <div className="spx-main"><header className={"spx-top "+(scrolled?"is-scrolled":"")}><div className="spx-top-left"><div className="spx-breadcrumb">Operacional <ChevronRight size={13}/><b>{active}</b></div><span className="spx-mobile-greeting">{scrolled||active!=="Visão geral"?active:"Olá, "+name.split(" ")[0]}</span></div><div className="spx-top-right"><LanguagePicker/><NotificationBell/><ProfileMenu identity={identity} theme={preference} setTheme={setTheme} onAction={onAction} accounts={accounts} account={real.account} onAccount={chooseAccount} presentation={presentationAllowed} presenting={staging}/></div></header>
-  <main id="workspace-content" tabIndex={-1}><MemberRouteGuard>{pathname.replace(/\/$/,"")==="/app"||staging?<RealLiquidDashboard snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} onAction={onAction} allowedActions={["Cobrar","Link de pagamento","Sacar","Produtos"].filter(n=>allowed(aliases[n]??n as Name))} canReports={allowed("Relatórios")}/>:<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><Outlet context={{presentationAllowed,liquid:lm}}/></div></div>}</MemberRouteGuard></main></div>
-  {lm?<TabBar active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>:<BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>}<WorkspaceHelp keyboardShortcut={false}/>{simulated&&<PresentationToast event={show.event} onClose={show.closeEvent} quiet/>}
+ return <MotionConfig reducedMotion="user"><div className={"spx-liquid spx-real-app spx-"+theme+(lm?" spx-lm":"")+(ax?" spx-ax":"")+(collapsed?" side-collapsed":"")} onScroll={e=>setScrolled(e.currentTarget.scrollTop>60)}>
+  <LocaleDocument/><WorkspaceSelectMenu/>{!simulated&&!staged&&<KycCompletionPrompt/>}
+  <DesktopSidebar real={real} active={here} collapsed={collapsed} onCollapse={toggle} onNavigate={onAction} theme={preference} setTheme={setTheme} rows={emptyRows} onTransaction={()=>{}}/>
+  <div className="spx-main"><header className={"spx-top "+(scrolled?"is-scrolled":"")}><div className="spx-top-left"><div className="spx-breadcrumb">Operacional <ChevronRight size={13}/><b>{here}</b></div><span className="spx-mobile-greeting">{scrolled||here!=="Visão geral"?here:"Olá, "+name.split(" ")[0]}</span></div><div className="spx-top-right"><LanguagePicker/><NotificationBell/><ProfileMenu identity={identity} theme={preference} setTheme={setTheme} onAction={onAction} accounts={accounts} account={real.account} onAccount={chooseAccount} presentation={presentationAllowed} presenting={ax?presenting:staging}/></div></header>
+  <main id="workspace-content" tabIndex={-1}><MemberRouteGuard>{ax&&presenting?<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><div className="page-enter ax-page"><div className="page-title spx-page-heading"><div><h1>Apresentação</h1><p className="spx-page-caption">Mostre o SphexPay funcionando, sem mexer nas suas vendas reais.</p></div></div><PresentationPanel/></div></div></div>:ax&&pathname.replace(/\/$/,"")==="/app"?<AppDashboard name={name.split(" ")[0]} snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} canReports={allowed("Relatórios")} canCharge={allowed("Cobranças")} onAction={onAction} staged={staged}/>:pathname.replace(/\/$/,"")==="/app"||staging?<RealLiquidDashboard snapshot={snapshot} period={period} setPeriod={setPeriod} canFinance={canFinance} canSubscriptions={canSubscriptions} onAction={onAction} allowedActions={["Cobrar","Link de pagamento","Sacar","Produtos"].filter(n=>allowed(aliases[n]??n as Name))} canReports={allowed("Relatórios")}/>:<div className="internal-app-shell spx-real-module"><div className="internal-page-content reference-page"><Outlet context={{presentationAllowed,liquid:lm}}/></div></div>}</MemberRouteGuard></main></div>
+  {lm?<TabBar active={here} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>:<BottomNav active={active} allowedEntries={visibleEntries} onAction={onAction} onNavigate={onAction}/>}<WorkspaceHelp keyboardShortcut={false}/>{ax&&<PanelEvents/>}{ax&&presentationAllowed&&<><StageAwardWatcher/>{!presenting&&<PresentationDock onSettings={()=>navigate("/app/apresentacao")} onLeave={()=>{}}/>}</>}{simulated&&<PresentationToast event={show.event} onClose={show.closeEvent} quiet/>}
  </div></MotionConfig>;
 }

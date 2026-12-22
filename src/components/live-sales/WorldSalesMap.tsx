@@ -33,7 +33,7 @@ export const WorldSalesMap=memo(function WorldSalesMap({events}:{events:GlobalSa
    </defs>
    <path className="live-world-sphere" d={path({type:'Sphere'})??''}/>
    <path className="live-world-graticule" d={path(geoGraticule10())??''}/>
-   <g className="live-world-countries">{countries.features.map(country=><path key={String(country.id)} className={activeIds.has(String(country.id).padStart(3,'0'))?'reached':''} d={path(country)??''}><title>{country.properties?.name}</title></path>)}</g>
+   <g className="live-world-countries">{countries.features.map((country,index)=><path key={String(country.id)+'-'+index} className={activeIds.has(String(country.id).padStart(3,'0'))?'reached':''} d={path(country)??''}><title>{country.properties?.name}</title></path>)}</g>
    <g className="live-world-routes">{recent.map((event,index)=><path key={event.transaction.transactionId} className={index===0?'active':''} d={routePath(event.country.coordinates)} style={{animationDelay:`-${index*.24}s`}}/>)}</g>
    <g className="live-world-origin"><circle cx={origin[0]} cy={origin[1]} r="4"/><circle className="wave" cx={origin[0]} cy={origin[1]} r="7"/></g>
    <g className="live-world-points">{recent.map((event,index)=>{const point=projection(event.country.coordinates);if(!point)return null;return <g key={event.transaction.transactionId} className={index===0?'active':''} onMouseEnter={()=>setHovered(event)} onMouseLeave={()=>setHovered(null)} onFocus={()=>setHovered(event)} onBlur={()=>setHovered(null)} tabIndex={0} role="button" aria-label={`${event.activity} em ${event.country.name}`}><circle className="wave" cx={point[0]} cy={point[1]} r="9"/><circle cx={point[0]} cy={point[1]} r={index===0?5:3.5}/></g>})}</g>

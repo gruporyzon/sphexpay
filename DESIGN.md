@@ -65,3 +65,14 @@ As regras permanentes em `AGENTS.md` têm prioridade sobre este arquivo.
 
 - Valores editáveis atuais são demonstrativos; não apresentar como dados reais.
 - Nunca afirmar que pagamentos reais funcionam sem integração oficial ativa.
+
+## Visual do app no painel (dezembro de 2026)
+
+O painel logado usa o mesmo desenho do app do iPhone. O código fica em `src/components/app-ui/` e o estilo em `app-ui.css`.
+
+- Volta rápida: `VITE_APP_UI=off` na Vercel devolve o visual anterior para todos; `?visual=anterior` e `?visual=novo` valem só no aparelho.
+- Peças: carteira com luz líquida, painéis pretos com gráfico de duas linhas, conexões entre pagamento e produto, porta-cartões de vidro, vitrine das placas, barras do relatório, ilha no topo e notificação no canto.
+- Cores: `--ax-ac`, `--ax-ac2` e `--ax-deep`, com as opções Azul e Vermelho em Configurações, Aparência.
+- Movimento: só `transform` e `opacity` nos efeitos contínuos sempre que possível; tudo respeita `prefers-reduced-motion`.
+- Apresentação: só na conta autorizada. Vive na memória da aba, começa exatamente no valor escolhido e não grava nada no banco nem na Stripe. O controle "Apresentação" fica visível enquanto ela existe.
+- Conferência: `node scripts/app-ui-shots.mjs` fotografa os módulos e `node scripts/app-ui-check.mjs` percorre o roteiro completo.

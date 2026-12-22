@@ -13,6 +13,10 @@ import {useFinanceData} from '../features/finance/useFinanceData'
 import {useActiveSeller} from '../hooks/useActiveSeller'
 import {useOptionalDashboardData} from '../providers/DashboardDataProvider'
 import {downloadCsv,shortDate} from '../lib/utils'
+import {FinanceHero} from '../components/app-ui/FinanceHero'
+import {appUiEnabled} from '../components/app-ui/appUi'
+
+const appUi=appUiEnabled()
 
 export default function FinancialHub(){useAppLocale(state=>state.locale);
  const {pathname}=useLocation(),withdrawalsActive=pathname.endsWith('/saques'),chargesActive=pathname.endsWith('/cobrancas'),feesActive=pathname.endsWith('/taxas'),taxesActive=pathname.endsWith('/impostos')
@@ -37,7 +41,7 @@ export function FinancialOverview(){useAppLocale(state=>state.locale);
   {!member&&!demoActive&&<><KycStatusNotice/><StripeConnectCard/></>}
   {(transactionsError||financeError)&&<div className="mb-4"><StateMessage title={uiText('Alguns dados não carregaram')}><span>{transactionsError||financeError}</span> <button className="btn" onClick={reload}><RotateCcw size={14}/><T> Tentar novamente</T></button></StateMessage></div>}
   {finance?.mode==='test'&&connected&&<p className="muted text-xs mb-3"><T>Ambiente de teste da Stripe: saldo e repasses abaixo não são dinheiro real.</T></p>}
-  <div className="financial-balance-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">{cards.map(([label,value,Icon,hint])=><Card className="financial-balance-card p-5" key={label}><Icon size={19} className="orange mb-4"/><span className="label"><T>{label}</T></span><b className="text-xl financial-money">{value}</b><small className="muted text-xs block mt-1"><T>{hint}</T></small></Card>)}</div>
+  {appUi?<FinanceHero availableCents={connected&&!financeLoading?balanceFor(finance?.balance.available):null} pendingCents={connected&&!financeLoading?balanceFor(finance?.balance.pending):null} soldCents={transactions?summary.grossCents:null} netCents={transactions?summary.netCents:null} feesCents={transactions?summary.feesCents:null} count={summary.approvedCount} loading={financeLoading}/>:<div className="financial-balance-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">{cards.map(([label,value,Icon,hint])=><Card className="financial-balance-card p-5" key={label}><Icon size={19} className="orange mb-4"/><span className="label"><T>{label}</T></span><b className="text-xl financial-money">{value}</b><small className="muted text-xs block mt-1"><T>{hint}</T></small></Card>)}</div>}
   {(summary.refundedCount>0||summary.chargebackCount>0)&&<p className="muted text-xs mb-4"><T>No período: </T>{summary.refundedCount}<T> reembolso(s) somando </T>{centsMoney(summary.refundedCents)}<T> e </T>{summary.chargebackCount}<T> contestação(ões) somando </T>{centsMoney(summary.chargebackCents)}.</p>}
   <Card className="financial-ledger-card"><div className="p-5 border-b border-[var(--line)]"><b><T>Histórico financeiro</T></b></div>
    {transactions===null?<Loading label="Carregando extrato"/>:ledger.length===0?<Empty title={uiText('Nenhuma movimentação no período')} text={uiText('Vendas aprovadas, reembolsos e repasses aparecem aqui assim que acontecerem.')}/>:
