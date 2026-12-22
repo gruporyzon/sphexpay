@@ -13,10 +13,29 @@ func cores(_ vermelho: Bool) -> [Color] {
 let cinza = Color(white: 0.58)
 let verde = Color(red: 0.19, green: 0.82, blue: 0.35)
 
-func reais(_ centavos: Double, _ moeda: String = "BRL") -> String {
+// Textos em inglês e espanhol; o que não estiver aqui aparece em português.
+let traducoes: [String: (en: String, es: String)] = [
+    "Transferência": ("Bank transfer", "Transferencia"), "Cartão": ("Card", "Tarjeta"),
+    "Abra o app": ("Open the app", "Abre la app"), "Hoje": ("Today", "Hoy"), "SphexPay hoje": ("SphexPay today", "SphexPay hoy"),
+    "As próximas vendas aparecem aqui": ("Your next sales show up here", "Las próximas ventas aparecen aquí"),
+    "Últimos 7 dias": ("Last 7 days", "Últimos 7 días"), "Você chegou ao topo": ("You reached the top", "Llegaste a la cima"),
+    "Saldo": ("Balance", "Saldo"), "A receber": ("Incoming", "Por recibir"), "Vendas": ("Sales", "Ventas"),
+    "Última venda": ("Last sale", "Última venta"), "Últimas vendas": ("Latest sales", "Últimas ventas"), "Vendido hoje": ("Sold today", "Vendido hoy"),
+    "Pago": ("Paid", "Pagado"), "Aguardando": ("Waiting", "Esperando"), "Enviado": ("Sent", "Enviado"), "Quase lá": ("Almost there", "Casi"),
+    "Recusado": ("Declined", "Rechazado"), "Estornado": ("Refunded", "Reembolsado"), "Pagando": ("Paying", "Pagando")
+]
+
+func traduz(_ texto: String, _ idioma: String?) -> String {
+    guard let t = traducoes[texto] else { return texto }
+    if idioma == "en-US" { return t.en }
+    if idioma == "es-ES" { return t.es }
+    return texto
+}
+
+func reais(_ centavos: Double, _ moeda: String = "BRL", _ idioma: String? = nil) -> String {
     let f = NumberFormatter()
     f.numberStyle = .currency
-    f.locale = Locale(identifier: "pt_BR")
+    f.locale = Locale(identifier: (idioma ?? "pt-BR").replacingOccurrences(of: "-", with: "_"))
     f.currencyCode = moeda
     return f.string(from: NSNumber(value: centavos / 100)) ?? "R$ 0,00"
 }
@@ -52,13 +71,25 @@ struct Entrada: TimelineEntry {
     }
     func dinheiro(_ v: Double) -> String {
         guard let r = resumo else { return "—" }
-        return r.oculto ? "••••" : reais(v, r.moeda ?? "BRL")
+        return r.oculto ? "••••" : reais(v, r.moeda ?? "BRL", r.idioma)
     }
     var hoje: Double { return deHoje ? (resumo?.vendido ?? 0) : 0 }
     var ontem: Double { return deHoje ? (resumo?.ontem ?? 0) : (resumo?.vendido ?? 0) }
-    var valor: String { return resumo == nil ? "Abra o app" : dinheiro(hoje) }
+    func tr(_ texto: String) -> String { return traduz(texto, resumo?.idioma) }
+    // no alto do widget: o nome dele ou, com números simulados, "Apresentação"
+    func rot(_ texto: String) -> String {
+        guard let m = resumo?.marca, !m.isEmpty else { return tr(texto) }
+        return m
+    }
+    var valor: String { return resumo == nil ? tr("Abra o app") : dinheiro(hoje) }
     var vendas: Int { return deHoje ? (resumo?.vendas ?? 0) : 0 }
-    var textoVendas: String { return vendas == 1 ? "1 venda" : "\(vendas) vendas" }
+    var textoVendas: String {
+        switch resumo?.idioma {
+        case "en-US": return vendas == 1 ? "1 sale" : "\(vendas) sales"
+        case "es-ES": return vendas == 1 ? "1 venta" : "\(vendas) ventas"
+        default: return vendas == 1 ? "1 venda" : "\(vendas) vendas"
+        }
+    }
     var parte: Double {
         guard let r = resumo else { return 0 }
         guard r.meta > 0 else { return 1 }
@@ -183,7 +214,7 @@ struct Linha: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: simbolo(venda.m)).font(.system(size: 13)).foregroundStyle(e.tom[2]).frame(width: 20)
-            Text(nomeMetodo(venda.m)).font(.system(size: 14)).lineLimit(1)
+            Text(e.tr(nomeMetodo(venda.m))).font(.system(size: 14)).lineLimit(1)
             Text(Date(timeIntervalSince1970: venda.t / 1000), style: .time).font(.system(size: 12)).foregroundStyle(cinza)
             Spacer(minLength: 4)
             Text("+" + e.dinheiro(venda.c)).font(.system(size: 14)).monospacedDigit().foregroundStyle(verde).lineLimit(1).minimumScaleFactor(0.7)
@@ -192,8 +223,9 @@ struct Linha: View {
 }
 
 struct Vazio: View {
+    var e: Entrada
     var body: some View {
-        Text("As próximas vendas aparecem aqui").font(.system(size: 13)).foregroundStyle(cinza).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        Text(e.tr("As próximas vendas aparecem aqui")).font(.system(size: 13)).foregroundStyle(cinza).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
@@ -206,7 +238,7 @@ struct VistaHoje: View {
     var casa: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
-                Rotulo(texto: "Hoje")
+                Rotulo(texto: e.rot("Hoje"))
                 Delta(valor: e.variacao)
                 Spacer(minLength: 0)
                 Marca(altura: 17)
@@ -223,10 +255,10 @@ struct VistaHoje: View {
             Gauge(value: e.parte) { Marca(altura: 16) } currentValueLabel: { Text("\(Int(e.parte * 100))%") }
                 .gaugeStyle(.accessoryCircularCapacity)
         case .accessoryInline:
-            Text("Hoje \(e.valor)")
+            Text(e.rot("Hoje") + " " + e.valor)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
-                Text("SphexPay hoje").font(.system(size: 12, weight: .medium)).opacity(0.7)
+                Text(e.rot("SphexPay hoje")).font(.system(size: 12, weight: .medium)).opacity(0.7)
                 Text(e.valor).font(.system(size: 19, weight: .semibold)).minimumScaleFactor(0.6).lineLimit(1)
                 Text(e.textoVendas).font(.system(size: 12))
             }
@@ -265,7 +297,13 @@ struct Semana: View {
 
     func letra(_ k: Int) -> String {
         let d = Calendar.current.date(byAdding: .day, value: k - 6, to: e.date) ?? e.date
-        return ["D", "S", "T", "Q", "Q", "S", "S"][Calendar.current.component(.weekday, from: d) - 1]
+        let letras: [String]
+        switch e.resumo?.idioma {
+        case "en-US": letras = ["S", "M", "T", "W", "T", "F", "S"]
+        case "es-ES": letras = ["D", "L", "M", "X", "J", "V", "S"]
+        default: letras = ["D", "S", "T", "Q", "Q", "S", "S"]
+        }
+        return letras[Calendar.current.component(.weekday, from: d) - 1]
     }
 }
 
@@ -275,7 +313,7 @@ struct SphexSemana: Widget {
             Preto {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Rotulo(texto: "Últimos 7 dias")
+                        Rotulo(texto: e.rot("Últimos 7 dias"))
                         Spacer(minLength: 0)
                         Marca(altura: 17)
                     }
@@ -320,8 +358,14 @@ struct SphexPlaca: Widget {
     // o total e a placa são sempre em reais
     func falta(_ e: Entrada) -> String {
         guard let r = e.resumo else { return "Abra o app" }
-        if r.meta <= 0 { return "Você chegou ao topo" }
-        return r.oculto ? "faltam ••••" : "faltam " + reais(max(0, r.meta - r.total))
+        if let m = r.marca, !m.isEmpty { return m }
+        if r.meta <= 0 { return e.tr("Você chegou ao topo") }
+        let resta = r.oculto ? "••••" : reais(max(0, r.meta - r.total), "BRL", r.idioma)
+        switch r.idioma {
+        case "en-US": return resta + " to go"
+        case "es-ES": return "faltan " + resta
+        default: return "faltam " + resta
+        }
     }
 }
 
@@ -371,13 +415,13 @@ struct VistaCarteira: View {
                         Spacer(minLength: 0)
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Saldo").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.8))
+                                Text(e.rot("Saldo")).font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.8))
                                 Numero(texto: e.dinheiro(e.resumo?.saldo ?? 0), tamanho: familia == .systemSmall ? 25 : 32)
                             }
                             Spacer(minLength: 8)
                             if familia != .systemSmall {
                                 VStack(alignment: .trailing, spacing: 1) {
-                                    Text("A receber").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.8))
+                                    Text(e.tr("A receber")).font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.8))
                                     Text(e.dinheiro(e.resumo?.receber ?? 0)).font(.system(size: 17)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                                 }
                             }
@@ -416,7 +460,7 @@ struct VistaUltimas: View {
         Preto {
             if familia == .systemSmall {
                 VStack(alignment: .leading, spacing: 0) {
-                    Rotulo(texto: "Última venda")
+                    Rotulo(texto: e.rot("Última venda"))
                     if let v = e.ultimas.first {
                         Image(systemName: simbolo(v.m)).font(.system(size: 16, weight: .medium)).frame(width: 38, height: 38)
                             .background(Circle().fill(LinearGradient(colors: [e.tom[2], e.tom[1]], startPoint: .topLeading, endPoint: .bottomTrailing)))
@@ -424,23 +468,23 @@ struct VistaUltimas: View {
                         Spacer(minLength: 4)
                         Numero(texto: "+" + e.dinheiro(v.c), tamanho: 25)
                         HStack(spacing: 4) {
-                            Text(nomeMetodo(v.m))
+                            Text(e.tr(nomeMetodo(v.m)))
                             Text(Date(timeIntervalSince1970: v.t / 1000), style: .time)
                         }
                         .font(.system(size: 12)).foregroundStyle(cinza).lineLimit(1)
                     } else {
-                        Vazio()
+                        Vazio(e: e)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
-                        Rotulo(texto: "Últimas vendas")
+                        Rotulo(texto: e.rot("Últimas vendas"))
                         Spacer(minLength: 0)
                         Marca(altura: 17)
                     }
-                    if e.ultimas.isEmpty { Vazio() }
+                    if e.ultimas.isEmpty { Vazio(e: e) }
                     ForEach(Array(e.ultimas.prefix(3).enumerated()), id: \.offset) { _, v in
                         Linha(venda: v, e: e).frame(maxHeight: .infinity)
                     }
@@ -467,7 +511,7 @@ struct SphexPainel: Widget {
             Preto {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 6) {
-                        Rotulo(texto: "Vendido hoje")
+                        Rotulo(texto: e.rot("Vendido hoje"))
                         Delta(valor: e.variacao)
                         Spacer(minLength: 0)
                         Marca(altura: 20)
@@ -475,13 +519,13 @@ struct SphexPainel: Widget {
                     Numero(texto: e.valor, tamanho: 40)
                     Semana(e: e).padding(.vertical, 10)
                     HStack(alignment: .top) {
-                        coluna("Saldo", e.dinheiro(e.resumo?.saldo ?? 0))
-                        coluna("A receber", e.dinheiro(e.resumo?.receber ?? 0))
-                        coluna("Vendas", "\(e.vendas)")
+                        coluna(e.tr("Saldo"), e.dinheiro(e.resumo?.saldo ?? 0))
+                        coluna(e.tr("A receber"), e.dinheiro(e.resumo?.receber ?? 0))
+                        coluna(e.tr("Vendas"), "\(e.vendas)")
                     }
                     .padding(.bottom, 8)
                     Rectangle().fill(Color.white.opacity(0.12)).frame(height: 0.5)
-                    if e.ultimas.isEmpty { Vazio().frame(height: 60) }
+                    if e.ultimas.isEmpty { Vazio(e: e).frame(height: 60) }
                     ForEach(Array(e.ultimas.prefix(3).enumerated()), id: \.offset) { _, v in
                         Linha(venda: v, e: e).frame(height: 32)
                     }
@@ -569,7 +613,7 @@ struct Trilha: View {
                     .font(.system(size: 12, weight: .semibold)).lineLimit(1).padding(.leading, 12)
                 HStack(spacing: 4) {
                     if cheia { Image(systemName: j.simbolo).font(.system(size: 9, weight: .bold)) }
-                    Text(cheia ? j.fim : "Pagando").font(.system(size: 12, weight: .semibold))
+                    Text(traduz(cheia ? j.fim : "Pagando", estado.idioma)).font(.system(size: 12, weight: .semibold))
                 }
                 .foregroundStyle(cheia ? Color.black : Color(white: 0.7))
                 .padding(.horizontal, 11).frame(height: 20)

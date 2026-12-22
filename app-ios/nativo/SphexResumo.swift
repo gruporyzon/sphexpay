@@ -21,6 +21,10 @@ struct SphexResumo: Codable {
     var saldo: Double?
     var receber: Double?
     var ultimas: [Venda]?
+    // a partir da 1.0.5
+    var idioma: String?
+    // "Apresentação" enquanto os números são simulados; vazio nos números reais
+    var marca: String?
 
     // só forma de pagamento, valor e hora
     struct Venda: Codable, Hashable {

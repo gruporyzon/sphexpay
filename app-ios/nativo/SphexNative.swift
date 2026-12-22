@@ -240,7 +240,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     private func estadoIlha(_ d: [String: Any]) -> SphexAtividade.ContentState {
         func t(_ k: String) -> String { return d[k] as? String ?? "" }
         return SphexAtividade.ContentState(tipo: t("tipo"), titulo: t("titulo"), valor: t("valor"), curto: t("curto"),
-                                           pessoa: t("pessoa"), metodo: t("metodo"), hora: t("hora"), etapa: 1)
+                                           pessoa: t("pessoa"), metodo: t("metodo"), hora: t("hora"), etapa: 1, idioma: d["idioma"] as? String)
     }
 
     private func mostraIlha(_ d: [String: Any]) async {
@@ -378,6 +378,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             guard let d = item as? [String: Any], let em = (d["em"] as? NSNumber)?.doubleValue else { continue }
             let c = UNMutableNotificationContent()
             c.title = d["titulo"] as? String ?? "Venda aprovada"
+            c.subtitle = d["selo"] as? String ?? ""
             c.body = d["texto"] as? String ?? ""
             c.sound = .default
             c.threadIdentifier = grupo

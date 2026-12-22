@@ -14,6 +14,8 @@ struct SphexAtividade: ActivityAttributes {
         var hora: String
         // 0 = pagamento entrando (barra curta), 1 = concluído (barra cheia)
         var etapa: Int
+        // pt-BR, en-US ou es-ES; opcional para ler uma ilha criada por versão anterior
+        var idioma: String?
     }
     var vermelho: Bool
     var inicio: Date

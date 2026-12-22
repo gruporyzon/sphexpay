@@ -113,3 +113,5 @@ export async function cartoesGrava(uid,cards){const{error}=await sb.from('app_wa
 export async function cambio(){try{const{status,dados}=await pede('https://open.er-api.com/v6/latest/BRL'),e=1/Number(dados?.rates?.EUR),u=1/Number(dados?.rates?.USD);return status===200&&e>1&&e<50&&u>1&&u<50?{EUR:e,USD:u,em:Date.now()}:null}catch{return null}}
 // O servidor já manda as mensagens do dia para o iPhone? Se sim, o app não programa as dele, para não chegar em dobro.
 export async function servidorAvisa(){try{const{status,dados}=await pede(SITE+'/api/push/health');return status===200&&dados?.iosConfigured===true}catch{return false}}
+// Produtos cadastrados no site: são eles que vendem na apresentação.
+export async function produtos(uid){const{data,error}=await sb.from('products').select('id,name,price_cents,currency,active,archived_at,deleted_at').eq('seller_id',uid).order('updated_at',{ascending:false}).limit(30);if(error)throw error;return(data||[]).filter(p=>p.active!==false&&!p.archived_at&&!p.deleted_at&&Number(p.price_cents)>0).map(p=>({id:String(p.id),name:limpa(p.name),cents:Number(p.price_cents),currency:p.currency||'BRL'}))}
