@@ -9,8 +9,10 @@ import { convertDemoCents } from '../demo/demoSimulationEngine'
 export function useLiveSales(userId:string|undefined,period:PeriodFilter){
  const context=useOptionalDashboardData(),demo=context??{active:false,ledger:[]}
  const [sales,setSales]=useState<FinancialTransaction[]>([]),[previous,setPrevious]=useState<FinancialTransaction[]>([]),[eligibleRevenueCents,setEligibleRevenueCents]=useState(0),[loading,setLoading]=useState(Boolean(supabase&&userId)),[error,setError]=useState(''),[realtime,setRealtime]=useState<'live'|'reconnecting'|'unavailable'>(supabase?'reconnecting':'unavailable'),[updatedAt,setUpdatedAt]=useState('')
- const mounted=useRef(true)
+ const mounted=useRef(true),turn=useRef(0)
  const refresh=useCallback(async()=>{
+  // Uma consulta antiga que chega atrasada não pode apagar os números mais novos.
+  const mine=++turn.current
   if(demo.active){
    const current=periodBounds(period),before=previousPeriodBounds(period),inRange=(start:Date,end:Date)=>demo.ledger.filter(item=>{const date=new Date(item.occurredAt);return date>=start&&date<=end})
    setSales(normalizeTransactions(inRange(current.start,current.end)));setPrevious(normalizeTransactions(inRange(before.start,before.end)))
@@ -21,9 +23,9 @@ export function useLiveSales(userId:string|undefined,period:PeriodFilter){
   try{
    const current=periodBounds(period),before=previousPeriodBounds(period)
    const [currentRows,previousRows,eligibleRevenue]=await Promise.all([dashboardService.loadTransactions(userId,current.start,current.end),dashboardService.loadTransactions(userId,before.start,before.end),dashboardService.loadEligibleRevenue()])
-   if(mounted.current){setSales(normalizeTransactions(currentRows));setPrevious(normalizeTransactions(previousRows));setEligibleRevenueCents(eligibleRevenue);setUpdatedAt(new Date().toISOString())}
-  }catch{if(mounted.current)setError('Não foi possível carregar as transações reais.')}
-  finally{if(mounted.current)setLoading(false)}
+   if(mounted.current&&mine===turn.current){setSales(normalizeTransactions(currentRows));setPrevious(normalizeTransactions(previousRows));setEligibleRevenueCents(eligibleRevenue);setUpdatedAt(new Date().toISOString())}
+  }catch{if(mounted.current&&mine===turn.current)setError('Não foi possível carregar as transações reais.')}
+  finally{if(mounted.current&&mine===turn.current)setLoading(false)}
  },[userId,period,demo.active,demo.ledger])
  useEffect(()=>{mounted.current=true;setLoading(Boolean(supabase&&userId));void refresh();return()=>{mounted.current=false}},[refresh,userId])
  useEffect(()=>{

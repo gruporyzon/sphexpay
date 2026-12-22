@@ -5,10 +5,15 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {CalendarDays,ChevronDown,ChevronLeft,ChevronRight,Download,Info,Search,SlidersHorizontal} from 'lucide-react'
 import {Line,LineChart,ResponsiveContainer,Tooltip as ChartTooltip,XAxis,YAxis} from 'recharts'
 import {Button,Skeleton} from '../../components/ui'
+import {useOptionalDashboardData} from '../../providers/DashboardDataProvider'
 import {useActiveSeller} from '../../hooks/useActiveSeller'
 import {monthlyRecurringCents,subscriptionService} from './subscriptionService'
 import type {SubscriptionDataset,SubscriptionProduct,SubscriptionRecord,SubscriptionStatus} from './types'
 import './subscriptions.css'
+import {LineChart as AppLineChart} from '../../components/app-ui/LineChart'
+import {appUiEnabled} from '../../components/app-ui/appUi'
+
+const appUi=appUiEnabled()
 
 type Tab='overview'|'list'
 type PeriodKey='month'|'last-month'|'30-days'|'90-days'|'all'
@@ -29,12 +34,12 @@ const percent=(current:number,previous:number)=>previous===0?(current===0?0:100)
 const csvCell=(value:string)=>`"${value.replace(/"/g,'""')}"`
 
 export default function SubscriptionsPage(){useAppLocale(state=>state.locale);
- const user={id:useActiveSeller().sellerId},[tab,setTab]=useState<Tab>('overview'),[data,setData]=useState(emptyData),[loading,setLoading]=useState(true),[error,setError]=useState(false)
+ const user={id:useActiveSeller().sellerId},[tab,setTab]=useState<Tab>('overview'),[loaded,setData]=useState(emptyData),[loadingData,setLoading]=useState(true),[error,setError]=useState(false),stage=useOptionalDashboardData()?.subscriptions,data=stage??loaded,loading=loadingData&&!stage
  useEffect(()=>{let active=true;setLoading(true);setError(false);if(!user?.id){setLoading(false);return}subscriptionService.load(user.id).then(value=>{if(active)setData(value)}).catch(()=>{if(active)setError(true)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[user?.id])
  return <section className="subscriptions-page page-enter" aria-labelledby="subscriptions-title">
   <header className="subscriptions-heading"><h1 id="subscriptions-title"><T>Assinaturas</T></h1></header>
   <nav className="subscriptions-tabs" aria-label={uiText("Seções de assinaturas")}><button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')} aria-current={tab==='overview'?'page':undefined}><T>Visão geral</T></button><button className={tab==='list'?'active':''} onClick={()=>setTab('list')} aria-current={tab==='list'?'page':undefined}><T>Assinaturas</T></button></nav>
-  {error?<ErrorState onRetry={()=>{if(!user?.id)return;setLoading(true);setError(false);subscriptionService.load(user.id).then(setData).catch(()=>setError(true)).finally(()=>setLoading(false))}}/>:tab==='overview'?<Overview data={data} loading={loading}/>:<SubscriptionList data={data} loading={loading}/>} 
+  {error&&!stage?<ErrorState onRetry={()=>{if(!user?.id)return;setLoading(true);setError(false);subscriptionService.load(user.id).then(setData).catch(()=>setError(true)).finally(()=>setLoading(false))}}/>:tab==='overview'?<Overview data={data} loading={loading}/>:<SubscriptionList data={data} loading={loading}/>} 
  </section>
 }
 
@@ -45,7 +50,7 @@ function Overview({data,loading}:{data:SubscriptionDataset;loading:boolean}){use
   <div className="subscriptions-filter-row"><MultiSelect label="Produto(s)" icon={<SlidersHorizontal/>} options={data.products} selected={products} onChange={setProducts}/><div className="subscriptions-date-group"><span><CalendarDays/><T>Data</T></span><label className="subscriptions-select"><select aria-label={uiText("Período da visão geral")} value={period} onChange={event=>setPeriod(event.target.value as PeriodKey)}><option value="month"><T>Esse mês</T></option><option value="last-month"><T>Mês passado</T></option><option value="30-days"><T>Últimos 30 dias</T></option><option value="90-days"><T>Últimos 90 dias</T></option><option value="all"><T>Todo o período</T></option></select><ChevronDown/></label></div></div>
   <p className="subscriptions-comparison"><T>em comparação com o período anterior (</T>{rangeDate(range.previousStart)} - {rangeDate(range.previousEnd)})</p>
   {data.truncated&&<p className="subscriptions-notice"><T>A análise considera as 500 transações recorrentes mais recentes.</T></p>}
-  {loading?<OverviewSkeleton/>:<div className="subscriptions-metric-grid"><article className="subscriptions-primary-card"><MetricHeader label="Assinaturas ativas"/><strong className="subscriptions-value">{metrics.active.current}</strong><Variation value={metrics.active.change}/><div className="subscriptions-chart" aria-label={uiText("Evolução de assinaturas ativas")}><ResponsiveContainer width="100%" height="100%"><LineChart data={series} margin={{top:20,right:10,left:-28,bottom:0}}><XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={28} tick={{fill:'var(--muted)',fontSize:10}}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:'var(--muted)',fontSize:10}}/><ChartTooltip content={<ChartTip/>}/><Line type="monotone" dataKey="value" stroke="var(--text)" strokeWidth={1.75} dot={false} activeDot={{r:4,fill:'var(--text)',stroke:'var(--panel)',strokeWidth:2}}/></LineChart></ResponsiveContainer></div></article><div className="subscriptions-side-metrics"><MetricCard label="Novos assinantes" metric={metrics.new}/><MetricCard label="Assinaturas canceladas" metric={metrics.cancelled}/><MetricCard label="Assinaturas inativadas" metric={metrics.inactive}/></div></div>}
+  {loading?<OverviewSkeleton/>:<div className="subscriptions-metric-grid"><article className="subscriptions-primary-card"><MetricHeader label="Assinaturas ativas"/><strong className="subscriptions-value">{metrics.active.current}</strong><Variation value={metrics.active.change}/><div className="subscriptions-chart" aria-label={uiText("Evolução de assinaturas ativas")}>{appUi?<AppLineChart label="Assinaturas ativas" data={{values:series.map(point=>point.value),previous:[],labels:series.map(point=>point.label),end:series.length-1,open:false,minStep:1,axis:value=>String(Math.round(value)),read:value=>`${Math.round(value)} ${uiText('ativas')}`}}/>:<ResponsiveContainer width="100%" height="100%"><LineChart data={series} margin={{top:20,right:10,left:-28,bottom:0}}><XAxis dataKey="label" axisLine={false} tickLine={false} minTickGap={28} tick={{fill:'var(--muted)',fontSize:10}}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:'var(--muted)',fontSize:10}}/><ChartTooltip content={<ChartTip/>}/><Line type="monotone" dataKey="value" stroke="var(--text)" strokeWidth={1.75} dot={false} activeDot={{r:4,fill:'var(--text)',stroke:'var(--panel)',strokeWidth:2}}/></LineChart></ResponsiveContainer>}</div></article><div className="subscriptions-side-metrics"><MetricCard label="Novos assinantes" metric={metrics.new}/><MetricCard label="Assinaturas canceladas" metric={metrics.cancelled}/><MetricCard label="Assinaturas inativadas" metric={metrics.inactive}/></div></div>}
   {!loading&&<div className="subscriptions-side-metrics subscriptions-extra-metrics"><article className="subscriptions-side-card"><MetricHeader label="Receita recorrente mensal"/><strong className="subscriptions-value">{brl(monthlyRecurringCents(items))}</strong></article><article className="subscriptions-side-card"><MetricHeader label="Em atraso"/><strong className="subscriptions-value">{items.filter(item=>item.status==='past_due').length}</strong></article><article className="subscriptions-side-card"><MetricHeader label="Ciclos pagos"/><strong className="subscriptions-value">{items.reduce((sum,item)=>sum+(item.cycles||0),0)}</strong></article></div>}
  </div>
 }

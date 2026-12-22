@@ -7,6 +7,8 @@ import {pushSubscriptionService} from '../services/pushSubscriptionService'
 import type {AppNotification,Product} from '../types'
 import {calculateDynamicInterval,convertDemoCents,createHistory,defaultDemoConfig,defaultModePushConfig,fallbackDemoProducts,generateNextEvent,reconcileDemoLedger,seedFromSession} from '../demo/demoSimulationEngine'
 import {productToDemo,type DemoConfig,type DemoCustomer,type DemoNotification,type DemoSession,type DemoTransaction,type ModePushStats} from '../demo/types'
+import type {StripeConnectFinance} from '../services/stripeConnectService'
+import type {SubscriptionDataset} from '../features/subscriptions/types'
 import {ModePushQueue} from '../lib/modePushQueue'
 
 const STORAGE_KEY='sphexpay_demo_v2',LEGACY_KEY='sphexpay_demo_v1',TTL=24*60*60*1000
@@ -15,9 +17,11 @@ type ContextValue={
  config:DemoConfig;sessionId:string;startedAt:string;eventCount:number;approvedCount:number;sessionVolumeCents:number;nextEventAt:number|null;intensity:number
  pushStats:ModePushStats
  toggle:()=>Promise<void>;applyConfig:(config:DemoConfig)=>void;pause:()=>void;resume:()=>void;restart:()=>void;adjustIntensity:(direction:-1|1)=>void
+ /** Só na apresentação do visual do app: saldo, assinaturas e total já calculados. */
+ finance?:StripeConnectFinance;subscriptions?:SubscriptionDataset;revenueCents?:number
  markNotificationRead:(id:string)=>void;markAllNotificationsRead:()=>void;clearDemoNotifications:()=>void
 }
-const DashboardDataContext=createContext<ContextValue|null>(null)
+export const DashboardDataContext=createContext<ContextValue|null>(null)
 
 const migrate=(raw:unknown,ownerId:string):DemoSession|null=>{
  if(!raw||typeof raw!=='object')return null

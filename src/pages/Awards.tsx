@@ -16,15 +16,21 @@ import { awardState,revenueAwards } from '../config/revenueAwards'
 import { AwardAdminPanel } from '../features/awards/AwardAdminPanel'
 import { useDashboardAdmin } from '../hooks/useDashboardAdmin'
 import { useAuth } from '../hooks/useAuth'
+import { useOptionalDashboardData } from '../providers/DashboardDataProvider'
+import { AwardStage } from '../components/app-ui/AwardStage'
+import { appUiEnabled } from '../components/app-ui/appUi'
+
+const appUi=appUiEnabled()
 
 const schema=z.object({recipient:z.string().min(3,'Informe o nome completo'),phone:z.string().min(8,'Informe o telefone'),postalCode:z.string().min(8,'Informe o CEP'),street:z.string().min(3,'Informe a rua'),number:z.string().min(1,'Informe o número'),complement:z.string(),district:z.string().min(2,'Informe o bairro'),city:z.string().min(2,'Informe a cidade'),state:z.string().min(2,'Informe o estado'),country:z.string().min(2,'Informe o país'),reference:z.string()})
 export default function AwardsPage(){useAppLocale(state=>state.locale)
- const admin=useDashboardAdmin(useAuth().user?.id)
+ const userId=useAuth().user?.id,admin=useDashboardAdmin(userId),stageCents=useOptionalDashboardData()?.revenueCents
  const [journeyData,setJourneyData]=useState<AwardJourney|null>(null),[loadError,setLoadError]=useState(''),[selected,setSelected]=useState<Achievement|null>(null),[confirmed,setConfirmed]=useState(''),[saving,setSaving]=useState(false),[submitError,setSubmitError]=useState('')
  const load=useCallback(()=>{setLoadError('');awardService.journey().then(setJourneyData).catch(error=>{setJourneyData({revenueCents:0,requests:[]});setLoadError(error instanceof Error?error.message:'Não foi possível carregar sua jornada de premiações.')})},[])
  useEffect(()=>{load()},[load])
  const revenue=(journeyData?.revenueCents||0)/100
  const achievements=useMemo<Achievement[]>(()=>revenueAwards.map(award=>{const stored=journeyData?.requests.find(item=>item.awardId===award.id);return{id:award.id,title:award.name,target:award.target,image:award.image,order:award.order,description:award.description,glow:award.glow,redeemed:Boolean(stored),address:stored?.address,editable:!stored||stored.status==='requested',request:stored?{id:stored.id,requestedAt:stored.requestedAt,updatedAt:stored.updatedAt,status:AWARD_STATUS_LABEL[stored.status] as AwardRequestStatus,address:stored.address}:undefined}}),[journeyData])
+ if(appUi&&(journeyData||stageCents!==undefined)){const presenting=stageCents!==undefined;return <div className="page-enter awards-page ax-page"><PageTitle title={uiText("Premiações")} subtitle={uiText("Cada marca de vendas vira uma placa sua.")}/>{loadError&&!presenting&&<div className="mb-4"><StateMessage title={uiText("Jornada indisponível")}><span>{loadError}</span> <button className="btn" onClick={load}><RotateCcw size={14}/><T> Tentar novamente</T></button></StateMessage></div>}<AwardStage soldCents={stageCents??journeyData!.revenueCents} userId={userId||''} celebrate={!presenting&&!loadError} requested={id=>{const item=presenting?undefined:achievements.find(value=>value.id===id);return item?.request?{label:item.request.status,editable:Boolean(item.editable)}:null}} onRequest={presenting?null:id=>{const item=achievements.find(value=>value.id===id);if(item){setSubmitError('');setSelected(item)}}}/>{selected&&<AddressModal achievement={selected} close={()=>setSelected(null)} saving={saving} error={submitError} submit={address=>void submit(selected,address)}/>}{confirmed&&<Modal title={uiText("Solicitação recebida")} onClose={()=>setConfirmed('')}><div className="award-confirm"><div><PackageCheck/></div><span><T>SOLICITAÇÃO REGISTRADA</T></span><h3>{confirmed}</h3><p><T>O endereço foi salvo. Você receberá atualizações pela central de notificações quando o status mudar.</T></p><button className="btn btn-primary" onClick={()=>setConfirmed('')}><T>Concluir</T></button></div></Modal>}{admin.allowed&&!presenting&&<AwardAdminPanel/>}</div>}
  const next=achievements.find(item=>revenue<item.target),journey=awardJourneyProgress(revenue,achievements),remaining=next?Math.max(0,next.target-revenue):0
  const submit=async(achievement:Achievement,address:ShippingAddress)=>{
   setSaving(true);setSubmitError('')

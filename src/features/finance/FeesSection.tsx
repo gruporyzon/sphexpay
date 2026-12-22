@@ -20,7 +20,7 @@ const METHODS=[
 export function FeesSection(){useAppLocale(state=>state.locale)
  const [finance,setFinance]=useState<StripeConnectFinance|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true)
  const demo=useOptionalDashboardData(),demoActive=Boolean(demo?.active),demoLedger=useRef(demo?.ledger);demoLedger.current=demo?.ledger
- const load=useCallback(()=>{setLoading(true);setError('');(demoActive&&demoLedger.current?Promise.resolve(demoFinance(demoLedger.current)):stripeConnectService.finance()).then(setFinance).catch(reason=>{setFinance(null);setError(reason instanceof Error?reason.message:'Não foi possível consultar suas taxas agora.')}).finally(()=>setLoading(false))},[demoActive])
+ const load=useCallback(()=>{setLoading(true);setError('');(demoActive&&demoLedger.current?Promise.resolve(demo?.finance??demoFinance(demoLedger.current)):stripeConnectService.finance()).then(setFinance).catch(reason=>{setFinance(null);setError(reason instanceof Error?reason.message:'Não foi possível consultar suas taxas agora.')}).finally(()=>setLoading(false))},[demoActive])
  useEffect(()=>{load()},[load])
  const bps=finance?.platformFeeBps??null,percent=bps==null?null:(bps/100).toLocaleString('pt-BR',{maximumFractionDigits:2})
  const delay=finance?.schedule?.delayDays
