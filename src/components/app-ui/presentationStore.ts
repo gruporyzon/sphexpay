@@ -52,7 +52,7 @@ export const useStage = create<State & Actions>()((set, get) => {
   const share = (delay = 0) => { const { config, session } = get(); seen = shareChange("stage", { v: 1, config, session }, delay); };
   const announce = (sale: Venda, session: Sessao) => {
     const { config } = get(), place = config.ilha && config.aviso ? (turn++ % 2 ? "toast" : "island") : config.ilha ? "island" : config.aviso ? "toast" : null;
-    if (place && !document.hidden) showEvent({ kind: "sale", place, title: sale.m === "transf" ? "Venda aprovada por transferência" : "Venda aprovada no " + methodName(sale.m), detail: session.prod[sale.p].n, person: sale.n, cents: sale.c, currency: session.moeda, staged: true });
+    if (place && !document.hidden) showEvent({ kind: sale.status === "declined" ? "declined" : sale.status === "refunded" ? "refund" : "sale", place, title: sale.status === "declined" ? "Cartão recusado" : sale.status === "refunded" ? "Venda reembolsada" : sale.m === "transf" ? "Venda aprovada por transferência" : "Venda aprovada no " + methodName(sale.m), detail: session.prod[sale.p].n, person: sale.n, cents: sale.c, currency: session.moeda, staged: true });
   };
   // Anda até agora. Vendas de quando esta aba estava parada entram na hora certa, sem uma chuva de avisos.
   const tick = () => {
@@ -88,7 +88,7 @@ export const useStage = create<State & Actions>()((set, get) => {
     if (!kinds.length || document.hidden) return;
     const kind = kinds[turn % kinds.length], place = config.forma === "as" ? (turn % 2 ? "toast" : "island") : config.forma === "av" ? "toast" : "island";
     turn++;
-    const sample = new Linha(segue(novaSessao(config, products, { cotacao: rates }), config, { ja: true })), sale = sample.anda(Date.now() + 5)[0] ?? sample.proxima, session = sample.s;
+    const sample = new Linha(segue(novaSessao(config, products, { cotacao: rates }), { ...config, aprovacao: 100, reembolso: 0 }, { ja: true })), sale = sample.anda(Date.now() + 5)[0] ?? sample.proxima, session = sample.s;
     if (!sale) return;
     const product = session.prod[sale.p].n, pix = session.moeda === "BRL";
     const text: Record<TipoAviso, [AlertKind, string, string]> = {
@@ -115,7 +115,7 @@ export const useStage = create<State & Actions>()((set, get) => {
       const config = { ...get().config, ...changes };
       saveConfig(config);
       set({ config });
-      const rhythm = "passo" in changes || "exato" in changes || "ticket" in changes || "alvo" in changes, { session, mode } = get();
+      const rhythm = "passo" in changes || "exato" in changes || "ticket" in changes || "alvo" in changes || "aprovacao" in changes || "reembolso" in changes, { session, mode } = get();
       if (mode === "panel" && session && rhythm) {
         // Espera a pessoa soltar o controle para não abrir um trecho novo a cada movimento.
         clearTimeout(cutting);

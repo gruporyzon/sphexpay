@@ -58,3 +58,13 @@ describe('envio automático pedido pelo banco',()=>{
   expect(client.rpc).toHaveBeenCalledWith('revenue_reminder_targets',{p_hour:0,p_day:'2026-10-22'})
  })
 })
+
+it('não envia Pix internacional nem vendas sandbox',async()=>{
+ for(const [currency,payment_method,title] of [['BRL','pix','Venda aprovada no Pix'],['BRL','apple_pay','Venda aprovada no Apple Pay'],['EUR','card','Venda aprovada no Cartão'],['USD','pix','Venda aprovada!']]){
+  await handleAutomatic(fakeClient({row:{...sale,currency,payment_method} as typeof sale}),{kind:'sale',transactionId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'})
+  expect(sendPushToUser).toHaveBeenLastCalledWith(expect.objectContaining({title}))
+ }
+ sendPushToUser.mockClear()
+ await handleAutomatic(fakeClient({row:{...sale,metadata:{stripe_mode:'test'}} as typeof sale}),{kind:'sale',transactionId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'})
+ expect(sendPushToUser).not.toHaveBeenCalled()
+})

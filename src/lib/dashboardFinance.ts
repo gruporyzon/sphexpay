@@ -70,8 +70,8 @@ export function metricsFromTransactions(rows:FinancialTransaction[]):FinancialMe
  const reversedIds=new Set(transactions.filter(row=>row.status==='refunded'||row.status==='chargeback').map(row=>row.transactionId))
  const eligible=approved.filter(row=>!reversedIds.has(row.transactionId))
  const approvedRevenueCents=eligible.reduce((sum,row)=>sum+row.amountCents,0)
- const approvedSales=eligible.length,attemptedSales=transactions.filter(row=>row.status!=='refunded'&&row.status!=='chargeback').length
- return{approvedRevenueCents,approvedSales,attemptedSales,averageTicketCents:approvedSales?Math.round(approvedRevenueCents/approvedSales):0,approvalRate:attemptedSales?approved.length/attemptedSales:0,refunds:transactions.filter(row=>row.status==='refunded').length,chargebacks:transactions.filter(row=>row.status==='chargeback').length,feesCents:eligible.reduce((sum,row)=>sum+row.feeCents,0),growthRate:0}
+ const approvedSales=eligible.length,attemptedSales=transactions.filter(row=>row.status!=='pending').length,everApproved=transactions.filter(row=>['approved','refunded','chargeback'].includes(row.status)).length
+ return{approvedRevenueCents,approvedSales,attemptedSales,averageTicketCents:approvedSales?Math.round(approvedRevenueCents/approvedSales):0,approvalRate:attemptedSales?everApproved/attemptedSales:0,refunds:transactions.filter(row=>row.status==='refunded').length,chargebacks:transactions.filter(row=>row.status==='chargeback').length,feesCents:eligible.reduce((sum,row)=>sum+row.feeCents,0),growthRate:0}
 }
 
 export function seriesFromTransactions(rows:FinancialTransaction[],period:PeriodFilter,now=new Date()):FinancialPoint[]{

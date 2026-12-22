@@ -62,7 +62,7 @@ export function PresentationPanel() {
             <LiquidLight />
             <header><b>{on ? (tab === "panel" ? "Vendas ao vivo" : "Avisos ligados") : tab === "panel" ? "O painel inteiro ao vivo" : "Só notificações"}</b>{on && <span>Ao vivo</span>}</header>
             {tab === "panel"
-              ? <dl><div><dt>Vendido</dt><dd><Money cents={totalCents(stage.rows)} /></dd></div><div><dt>Vendas</dt><dd><Count value={stage.rows.length} /></dd></div></dl>
+              ? <dl><div><dt>Vendido</dt><dd><Money cents={totalCents(stage.rows)} /></dd></div><div><dt>Vendas</dt><dd><Count value={stage.rows.filter(row => row.status === "approved").length} /></dd></div></dl>
               : <dl><div><dt>Avisos enviados</dt><dd><Count value={stage.alerts} /></dd></div></dl>}
             <button type="button" className="ax-hero-button" onClick={toggle}>{on ? <Pause size={17} /> : <Play size={17} />}{on ? "Pausar" : tab === "panel" && staged ? "Continuar" : "Começar"}</button>
           </div>
@@ -105,11 +105,14 @@ export function PresentationPanel() {
             </section>
             <Range id="ax-step" label="Uma venda a cada" text={stepText(config.passo)} min={0} max={PASSOS.length - 1} value={config.passo} onChange={(passo) => configure({ passo })} />
             <Range id="ax-ticket" label="Valor das vendas" text={config.ticket + "% do preço"} min={30} max={300} value={config.ticket} onChange={(ticket) => configure({ ticket })} />
+            <Range id="ax-approval" label="Aprovação" text={config.aprovacao + "%"} min={0} max={100} value={config.aprovacao} onChange={(aprovacao) => configure({ aprovacao })} />
+            <Range id="ax-refund" label="Reembolsos" text={config.reembolso + "%"} min={0} max={100} value={config.reembolso} onChange={(reembolso) => configure({ reembolso })} />
+            <p className="ax-hint">Recusas no cartão reduzem a aprovação; reembolsos reduzem o faturamento e o saldo.</p>
             <Range id="ax-target" label="Próxima placa em" text={config.alvo ? ALVOS[config.alvo] + " vendas" : "Desligado"} min={0} max={ALVOS.length - 1} value={config.alvo} onChange={(alvo) => configure({ alvo })} />
             <section className="ax-block">
               <h3>Liberar para sacar</h3>
               <Segments label="Liberar para sacar" value={config.libera} options={releases} onChange={(libera) => configure({ libera })} />
-              <p className="ax-hint">{config.moeda === "BRL" ? "O Pix cai na hora. Cartão e boleto entram na agenda do Financeiro." : "O Apple Pay cai na hora. Cartão e transferência entram na agenda do Financeiro."}</p>
+              <p className="ax-hint">{config.moeda === "BRL" ? "Pix e Apple Pay caem na hora neste painel. Cartão e boleto entram na agenda do Financeiro." : "O Apple Pay cai na hora. Cartão e transferência entram na agenda do Financeiro."}</p>
             </section>
             <div className="ax-list">
               <div><Clock3 size={19} /><span><b>Tempo exato</b><small>Desligado, varia um pouco</small></span><Switch label="Tempo exato" checked={config.exato} onChange={(exato) => configure({ exato })} /></div>

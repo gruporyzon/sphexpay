@@ -17,7 +17,7 @@ export function PresentationProvider({ children }: PropsWithChildren) {
   useEffect(() => { setPanelCurrency(currency); return () => setPanelCurrency("BRL"); }, [currency]);
   const value = useMemo(() => (!staged || !session ? real : {
     ...real, active: true, ledger: rows, customers: stageCustomers(rows), finance: stageFinance(sales, session.saques, session.moeda), subscriptions: stageSubscriptions(rows), revenueCents: soldBrl,
-    approvedCount: rows.length, eventCount: rows.length, sessionVolumeCents: soldBrl,
+    approvedCount: rows.filter(row => row.status === "approved").length, eventCount: rows.length, sessionVolumeCents: soldBrl,
   }), [real, staged, session, sales, rows, soldBrl]);
   return <DashboardDataContext.Provider value={value}>{children}</DashboardDataContext.Provider>;
 }

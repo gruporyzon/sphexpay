@@ -115,3 +115,31 @@ describe('contas dos gráficos',()=>{
  })
  it('curva não inventa valor negativo nem passa do pico',()=>{const line=smooth([0,0,500,0,0,900,0]);expect(Math.min(...line)).toBeGreaterThanOrEqual(-1e-9);expect(Math.max(...line)).toBeLessThanOrEqual(900+1e-9);expect(niceTop(900)).toBeGreaterThanOrEqual(900);expect(niceTop(0)).toBe(3)})
 })
+
+describe('aprovação e reembolso separados',()=>{
+ it('92 de 100 autorizadas; 3 reembolsadas, 89 entram no faturamento e no saldo',()=>{
+  const config={...PADRAO,passo:0,aprovacao:92,reembolso:3,libera:'agora' as const}
+  for(const moeda of MOEDAS){
+   const live=segue(session({moeda,libera:"agora"}),{...config,moeda},{agora:at}),line=new Linha(live)
+   line.anda(at+200000)
+   expect(line.rows).toHaveLength(100)
+   const declined=line.rows.filter(v=>v.status==='declined'),refunds=line.rows.filter(v=>v.status==='refunded'),paid=line.rows.filter(v=>!v.status)
+   expect(declined).toHaveLength(8);expect(refunds).toHaveLength(3);expect(paid).toHaveLength(89)
+   expect(declined.every(v=>v.m==='cartao')).toBe(true)
+   expect(vendido(line.rows)).toBe(paid.reduce((s,v)=>s+v.c,0))
+   expect(saldo(line.rows,[],at+200000).livre).toBe(paid.reduce((s,v)=>s+v.liq,0))
+   expect(agenda(line.rows,at+200000,at).dias.reduce((n,d)=>n+d.n,0)).toBe(89)
+   expect(line.rows.map(v=>toRow(v,live)).filter(v=>v.status==='refunded')).toHaveLength(3)
+   if(moeda==='BRL')expect(paid.some(v=>v.m==='apple')).toBe(true)
+   else expect(line.rows.every(v=>v.m!=='pix'&&v.m!=='boleto')).toBe(true)
+   const other=new Linha(limpaSessao(JSON.parse(JSON.stringify(live)))!);other.anda(at+200000);expect(other.rows).toEqual(line.rows)
+  }
+ })
+ it('0% aprovação e 100% reembolso não liberam dinheiro',()=>{
+  for(const [aprovacao,reembolso,status] of [[0,0,'declined'],[100,100,'refunded']] as const){
+   const line=new Linha(segue(session(),{...PADRAO,passo:0,aprovacao,reembolso},{agora:at}))
+   line.anda(at+20000);expect(line.rows.every(v=>v.status===status)).toBe(true)
+   expect(vendido(line.rows)).toBe(0);expect(saldo(line.rows,[],at+20000)).toEqual({livre:0,preso:0})
+  }
+ })
+})

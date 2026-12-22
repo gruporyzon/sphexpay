@@ -1,12 +1,12 @@
 export type Moeda='BRL'|'EUR'|'USD'
 export type Metodo='pix'|'cartao'|'boleto'|'apple'|'transf'
 export type TipoAviso='venda'|'pixg'|'meta'|'saque'|'rec'|'est'|'dia'
-export type Ajustes={moeda:Moeda;ini:number;ontem:boolean;de:number;ate:number;cresce:boolean;dias:number;libera:'agora'|'d2'|'semana';passo:number;exato:boolean;alvo:number;ticket:number;aviso:boolean;ilha:boolean;q:number;un:'seg'|'min'|'hora';forma:'av'|'il'|'as';tipos:Record<TipoAviso,boolean>}
+export type Ajustes={moeda:Moeda;ini:number;ontem:boolean;de:number;ate:number;cresce:boolean;dias:number;libera:'agora'|'d2'|'semana';passo:number;exato:boolean;alvo:number;ticket:number;aprovacao:number;reembolso:number;aviso:boolean;ilha:boolean;q:number;un:'seg'|'min'|'hora';forma:'av'|'il'|'as';tipos:Record<TipoAviso,boolean>}
 export type Saque={id:string;c:number;t:number}
-export type Trecho={from:number;to:number|null;passo:number;exato:boolean;ticket:number;alvo:number;ja?:1;falta?:number}
+export type Trecho={from:number;to:number|null;passo:number;exato:boolean;ticket:number;alvo:number;aprovacao?:number;reembolso?:number;metodos?:2;ja?:1;falta?:number}
 export type Produto={id:string;n:string;c:number}
-export type Sessao={id:string;zero:number;em:number;moeda:Moeda;taxa:number;prod:Produto[];ini:number;hist:{de:number;ate:number;cresce:boolean;dias:number}|null;libera:'agora'|'d2'|'semana';trechos:Trecho[];saques:Saque[];mexeu:number}
-export type Venda={id:string;t:number;p:number;c:number;tx:number;liq:number;brl:number;n:string;m:Metodo;cid:[string,string,string];tipo:'ini'|'hist'|'viva';sai:number;pend?:number}
+export type Sessao={id:string;zero:number;em:number;moeda:Moeda;taxa:number;metodos?:2;prod:Produto[];ini:number;hist:{de:number;ate:number;cresce:boolean;dias:number}|null;libera:'agora'|'d2'|'semana';trechos:Trecho[];saques:Saque[];mexeu:number}
+export type Venda={id:string;t:number;p:number;c:number;tx:number;liq:number;brl:number;n:string;m:Metodo;cid:[string,string,string];tipo:'ini'|'hist'|'viva';sai:number;status?:'declined'|'refunded';pend?:number}
 export type Cadastrado={id:string;name:string;cents:number;currency?:string}
 export const PASSOS:number[],ALVOS:number[],PLACAS:number[],MOEDAS:Moeda[],ALCANCES:number[],METODOS:Record<Moeda,Metodo[]>,TAXA:number,MAX:number,MAX_DIA:number,MAX_VIVAS:number,VALIDADE:number,COTACAO:Record<Moeda,number>,PADRAO:Ajustes
 export function limpaAjustes(value:unknown):Ajustes

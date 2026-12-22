@@ -1,3 +1,6 @@
+import {sendIosToUser,apnsConfiguration} from './apns.js'
+import {notifyIosSummary} from './ios-summary.js'
+import {saleMethod,paymentTitle} from './sale-method.js'
 import { sendPushToUser } from './send-service.js'
 import { REMINDER_HOURS,buildRevenueReminder,buildSaleNotification } from '../notifications/revenueMessages.js'
 
@@ -26,18 +29,25 @@ export async function isAutomaticRequest(client,token){
 
 export async function notifySale(client,transactionId,options={}){
  if(typeof transactionId!=='string'||!UUID.test(transactionId))return{status:400,body:{success:false,code:'INVALID_TRANSACTION'}}
- const {data:sale,error}=await client.from('payment_transactions').select('user_id,transaction_id,provider,status,amount_cents,currency').eq('id',transactionId).maybeSingle()
+ const {data:sale,error}=await client.from('payment_transactions').select('user_id,transaction_id,provider,status,amount_cents,currency,payment_method,metadata').eq('id',transactionId).maybeSingle()
  if(error)return{status:500,body:{success:false,code:'TRANSACTION_QUERY_FAILED'}}
- if(!sale||sale.provider!=='stripe'||!['approved','pending'].includes(sale.status))return{status:200,body:{success:true,skipped:true}}
+ if(!sale||sale.provider!=='stripe'||sale.metadata?.stripe_mode==='test'||!['approved','pending'].includes(sale.status))return{status:200,body:{success:true,skipped:true}}
  const message=buildSaleNotification(sale.status,Number(sale.amount_cents)||0,sale.currency||'BRL')
- const result=await sendPushToUser({client,userId:sale.user_id,eventId:`sale:${sale.transaction_id}:${sale.status}`,type:sale.status==='approved'?'sale_approved':'sale_pending',
+ const eventId=`sale:${sale.transaction_id}:${sale.status}`
+ const method=await saleMethod(sale,options)
+ if(method)message.title=paymentTitle(sale.status,method)
+ const native=apnsConfiguration()?sendIosToUser({client,userId:sale.user_id,eventId,...message}):Promise.resolve({sent:0})
+ const web=sendPushToUser({client,userId:sale.user_id,eventId,type:sale.status==='approved'?'sale_approved':'sale_pending',
   title:message.title,body:message.body,route:`/app/vendas/${sale.transaction_id}`,pushClient:options.pushClient})
- return{status:200,body:{success:true,sent:result.sent||0}}
+ const [w,n]=await Promise.allSettled([web,native])
+ if(w.status==='rejected'&&n.status==='rejected')return{status:502,body:{success:false,code:'PUSH_FAILED'}}
+ return{status:200,body:{success:true,sent:w.value?.sent||0,iosSent:n.value?.sent||0}}
 }
 
 export async function notifyReminders(client,options={}){
  const now=brasilia(options.now||new Date())
  if(!REMINDER_HOURS.includes(now.hour))return{status:200,body:{success:true,skipped:true,hour:now.hour}}
+ const ios=now.hour===20?await notifyIosSummary(client,now.date,options).catch(()=>({sent:0})): {sent:0}
  const day=now.hour===0?previousDay(now.date):now.date
  const {data:targets,error}=await client.rpc('revenue_reminder_targets',{p_hour:now.hour,p_day:day})
  if(error)return{status:500,body:{success:false,code:'TARGETS_QUERY_FAILED'}}
@@ -53,7 +63,7 @@ export async function notifyReminders(client,options={}){
    sent+=result.sent||0;users++
   }catch{/* segue para o próximo vendedor */}
  }
- return{status:200,body:{success:true,hour:now.hour,users,sent}}
+ return{status:200,body:{success:true,hour:now.hour,users,sent,iosSent:ios.sent}}
 }
 
 export async function handleAutomatic(client,input,options={}){
