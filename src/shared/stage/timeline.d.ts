@@ -20,6 +20,7 @@ export function segue(sessao:Sessao,ajustes:Ajustes,options?:{agora?:number;falt
 export function saca(sessao:Sessao,cents:number,agora?:number):Sessao
 export function vendido(rows:Venda[]):number
 export function liquido(rows:Venda[]):number
+export function entra(venda:Venda):number
 export function saldo(rows:Venda[],saques:Saque[],agora?:number):{livre:number;preso:number}
 export type DiaAgenda={t:number;c:number;n:number}
 export function agenda(rows:Venda[],agora?:number,zero?:number):{dias:DiaAgenda[];entrou:number;semana:number;depois:number}

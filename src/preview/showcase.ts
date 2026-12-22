@@ -86,7 +86,7 @@ function installShowcase() {
   };
   const finance = {
     mode: "live", configured: true, connected: true, payoutsEnabled: true, chargesEnabled: true, detailsSubmitted: true,
-    onboardingStatus: "complete", onboardingComplete: true, requirements: { currentlyDue: [], eventuallyDue: [], pastDue: [] },
+    onboardingStatus: "enabled", onboardingComplete: true, requirements: { currentlyDue: [], eventuallyDue: [], pastDue: [] },
     balance: { available: [{ amountCents: 1575297, currency: "BRL" }], pending: [{ amountCents: 846211, currency: "BRL" }] },
     schedule: { interval: "weekly", delayDays: 2, weeklyAnchor: "monday", monthlyAnchor: null },
     payouts: [], disputes: [], items: [], methods: { card: true, pix: true, boleto: true }, platformFeeBps: 350,

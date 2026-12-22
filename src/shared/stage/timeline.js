@@ -125,10 +125,12 @@ export const saca=(s,c,agora=Date.now())=>muda(s,{saques:[{id:'saque-'+agora.toS
 
 /* contas */
 export const vendido=l=>l.reduce((a,v)=>a+v.c,0),liquido=l=>l.reduce((a,v)=>a+v.liq,0)
-export function saldo(rows,saques,agora=Date.now()){let livre=0,preso=0;for(const v of rows)if(v.sai<=agora)livre+=v.liq;else preso+=v.liq;return{livre:Math.max(0,livre-saques.reduce((a,q)=>a+q.c,0)),preso}}
+/** Quanto a venda põe na carteira: o valor inicial entra inteiro, para a carteira abrir no número escolhido. */
+export const entra=v=>v.tipo==='ini'?v.c:v.liq
+export function saldo(rows,saques,agora=Date.now()){let livre=0,preso=0;for(const v of rows)if(v.sai<=agora)livre+=entra(v);else preso+=entra(v);return{livre:Math.max(0,livre-saques.reduce((a,q)=>a+q.c,0)),preso}}
 /** Agenda: o que entrou nos últimos 7 dias e o que fica livre para sacar hoje e nos próximos 6. */
 export function agenda(rows,agora=Date.now(),zero=new Date(agora).setHours(0,0,0,0)){
  const dias=Array.from({length:7},(_,i)=>({t:zero+i*D,c:0,n:0}));let entrou=0,depois=0
- for(const v of rows){if(v.t>=zero-6*D&&v.t<=agora)entrou+=v.liq;if(v.sai<=agora&&v.sai<zero)continue;const i=Math.floor((v.sai-zero)/D);if(i>6)depois+=v.liq;else if(i>=0){dias[i].c+=v.liq;dias[i].n++}}
+ for(const v of rows){if(v.t>=zero-6*D&&v.t<=agora)entrou+=entra(v);if(v.sai<=agora&&v.sai<zero)continue;const i=Math.floor((v.sai-zero)/D);if(i>6)depois+=entra(v);else if(i>=0){dias[i].c+=entra(v);dias[i].n++}}
  return{dias,entrou,semana:dias.reduce((a,d)=>a+d.c,0),depois}
 }

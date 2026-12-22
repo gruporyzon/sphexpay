@@ -6,7 +6,7 @@ import {stageRates} from '../components/app-ui/PresentationProvider'
 import {connectionData,inCurrency,lineData,slices} from '../components/app-ui/salesData'
 import {niceTop,smooth} from '../components/app-ui/lineChart'
 import {periodBounds,type FinancialTransaction} from '../lib/dashboardFinance'
-import {ALCANCES,Linha,MAX,METODOS,MOEDAS,PADRAO,PLACAS,agenda,limpaAjustes,limpaSessao,novaSessao,pausa,produtos,saca,saldo,segue,sessaoViva,vendido,type Ajustes} from '../shared/stage/timeline'
+import {ALCANCES,Linha,MAX,METODOS,MOEDAS,PADRAO,PLACAS,agenda,entra,limpaAjustes,limpaSessao,novaSessao,pausa,produtos,saca,saldo,segue,sessaoViva,vendido,type Ajustes} from '../shared/stage/timeline'
 import {NOMES_BR,NOMES_EN} from '../shared/stage/names'
 
 const now=new Date('2026-12-21T18:00:00-03:00'),at=now.getTime(),DAY=86_400_000
@@ -56,8 +56,8 @@ describe('linha do tempo da apresentação (site e app)',()=>{
  })
  it('agenda e saldo repartem o líquido inteiro',()=>{
   const line=new Linha(session({ini:300000,ontem:true,de:40000,ate:60000,libera:'semana'})),{livre,preso}=saldo(line.rows,[],at),plan=agenda(line.rows,at)
-  expect(livre+preso).toBe(line.rows.reduce((sum,row)=>sum+row.liq,0));expect(preso).toBeGreaterThan(0)
-  const today=line.rows.filter(row=>row.sai<=at&&row.sai>=new Date(at).setHours(0,0,0,0)).reduce((sum,row)=>sum+row.liq,0)
+  expect(livre+preso).toBe(line.rows.reduce((sum,row)=>sum+entra(row),0));expect(preso).toBeGreaterThan(0)
+  const today=line.rows.filter(row=>row.sai<=at&&row.sai>=new Date(at).setHours(0,0,0,0)).reduce((sum,row)=>sum+entra(row),0)
   expect(plan.semana+plan.depois).toBe(preso+today)
  })
  it('descarta o que não serve, da conta ou do navegador',()=>{
