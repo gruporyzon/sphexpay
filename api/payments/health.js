@@ -1,9 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 import { serviceRoleKey,supabaseUrl } from '../../server/push/config.js'
+import { walletHandler } from '../../server/wallet/handler.js'
 
 const tokenFrom=request=>String(request.headers.authorization||'').replace(/^Bearer\s+/i,'').trim()
 
 export default async function handler(request,response){
+ // /api/wallet/pass chega aqui por rewrite: o plano da Vercel aceita 12 funções e todas já estão em uso.
+ if(request.query?.walletAction==='pass')return walletHandler(request,response)
  if(request.method!=='GET')return response.status(405).json({success:false,code:'METHOD_NOT_ALLOWED'})
  const url=supabaseUrl(),key=serviceRoleKey(),token=tokenFrom(request)
  if(!url||!key)return response.status(503).json({success:false,code:'SERVER_NOT_CONFIGURED'})
