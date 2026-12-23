@@ -64,6 +64,8 @@ export const ambiente=()=>noIphone?tenta(()=>N.ambiente(),{teste:false}):Promise
 export const ajustes=()=>{if(noIphone)N.ajustes().catch(()=>{})}
 // Galeria do iPhone direto, sem o menu "câmera, arquivos". Devolve imagens prontas para a tela.
 export const fotos=max=>noIphone?tenta(async()=>(await N.fotos({max})).fotos||[],[]):new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='galeria';i.style.display='none';document.body.append(i);const fim=l=>{i.remove();ok(l)};i.oncancel=()=>fim([]);i.onchange=()=>Promise.all([...i.files].slice(0,max).map(f=>new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.onerror=()=>r('');l.readAsDataURL(f)}))).then(fim);i.click()})
+// Carteira da Apple: recebe o passe assinado (base64) e abre a tela "Adicionar" do iPhone.
+export const carteira=passe=>noIphone?tenta(()=>N.carteira({passe}),{erro:'indisponivel'}):Promise.resolve({tem:true})
 // Arquivos do app, só neste aparelho e protegidos pela senha do iPhone.
 export const arquivoLe=nome=>noIphone?tenta(async()=>(await N.arquivoLe({nome})).texto||'',''):Promise.resolve(localStorage.getItem(nome)||'')
 export const arquivoGrava=(nome,texto)=>noIphone?tenta(async()=>{await N.arquivoGrava({nome,texto});return true},false):tenta(async()=>{localStorage.setItem(nome,texto);return true},false)

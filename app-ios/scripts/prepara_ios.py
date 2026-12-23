@@ -61,7 +61,7 @@ def galeria():
 
 
 # 1. código nativo do app
-fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift')]
+fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift', 'SphexCarteira.swift')]
 # a galeria fica em arquivo próprio: junto com o resto, o Xcode 26.5 não enxerga o PhotosUI
 grava(os.path.join(APP, 'Galeria.swift'), galeria())
 marca = '// ===== SphexPay ====='

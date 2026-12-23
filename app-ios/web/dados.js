@@ -118,3 +118,6 @@ export async function produtos(uid){const{data,error}=await sb.from('products').
 
 export const prefResumo=async uid=>{const {data,error}=await sb.from('revenue_reminder_settings').select('enabled').eq('user_id',uid).maybeSingle();return error?null:data?.enabled??null}
 export const salvaResumo=async(uid,enabled)=>{const {error}=await sb.from('revenue_reminder_settings').upsert({user_id:uid,enabled,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
+// Cartões Sphex na Carteira da Apple: o servidor assina o passe com o nome e a categoria escolhidos.
+export const carteiraPronta=async()=>(await autorizado('/api/wallet/pass')).ready===true
+export const carteiraPasse=async o=>{const p=(await autorizado('/api/wallet/pass',{method:'POST',body:o})).pass;if(typeof p!=='string'||p.length<100)throw new Error('Não foi possível criar o cartão agora. Tente de novo.');return p}

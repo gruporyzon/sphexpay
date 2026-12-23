@@ -1,5 +1,19 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Outros cartões ¦ Other cards ¦ Otras tarjetas
+Adicione a arte dos cartões que você usa. ¦ Add the artwork of the cards you use. ¦ Añada el diseño de las tarjetas que usa.
+Nome no cartão ¦ Name on card ¦ Nombre en la tarjeta
+Como quer que apareça ¦ How it should appear ¦ Cómo quiere que aparezca
+Adicionar à Carteira ¦ Add to Wallet ¦ Añadir a Wallet
+Cartão na Carteira ¦ Card in Wallet ¦ Tarjeta en Wallet
+Preparando… ¦ Preparing… ¦ Preparando…
+Escolher o cartão ¦ Choose the card ¦ Elegir la tarjeta
+Cartão visual da sua conta. Ainda não faz pagamentos. ¦ Visual card for your account. It does not make payments yet. ¦ Tarjeta visual de su cuenta. Aún no hace pagos.
+A Carteira ainda não está ligada. Falta pouco. ¦ Wallet is not enabled yet. Almost there. ¦ Wallet aún no está activado. Falta poco.
+A Carteira não está disponível neste aparelho. ¦ Wallet is not available on this device. ¦ Wallet no está disponible en este dispositivo.
+O iPhone não aceitou o cartão agora. Tente de novo. ¦ iPhone did not accept the card right now. Try again. ¦ El iPhone no aceptó la tarjeta ahora. Inténtelo de nuevo.
+Não foi possível criar o cartão agora. Tente de novo. ¦ The card could not be created right now. Try again. ¦ No se pudo crear la tarjeta ahora. Inténtelo de nuevo.
+Use de 2 a 32 letras, sem números. ¦ Use 2 to 32 letters, no numbers. ¦ Use de 2 a 32 letras, sin números.
 Abrir perfil ¦ Open profile ¦ Abrir perfil
 Notificações ¦ Notifications ¦ Notificaciones
 Esconder valores ¦ Hide amounts ¦ Ocultar valores
