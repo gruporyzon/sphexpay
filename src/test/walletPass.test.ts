@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach,beforeAll,beforeEach,describe,expect,it,vi} from 'vitest'
 // @ts-expect-error Server-only module.
-const {buildPass,cleanName,passJson,passReady,PASS_TYPE_ID}=await import('../../server/wallet/pass.js')
+const {buildPass,cleanName,engravedName,passJson,passReady,PASS_TYPE_ID}=await import('../../server/wallet/pass.js')
 // @ts-expect-error Server-only module.
 const {walletHandler}=await import('../../server/wallet/handler.js')
 // @ts-expect-error Server-only module.
@@ -42,6 +42,11 @@ describe('cartão Sphex para a Carteira da Apple',()=>{
   const serial=(userId:string,tier:string,name='Ana')=>passJson({userId,tier,name}).serialNumber
   expect(serial('u1','gold')).toBe(serial('u1','gold','Outro nome'));expect(serial('u1','gold')).not.toBe(serial('u2','gold'));expect(serial('u1','gold')).not.toBe(serial('u1','red'))
   expect(serial('u1','gold')).not.toContain('u1')
+ })
+ it('mostra um cartão limpo: sem código por cima e com o nome gravado sem invadir a arte',()=>{
+  const pass=passJson({userId:'u1',tier:'gold',name:'Ana'});expect(pass.barcodes).toBeUndefined();expect(pass.posterGeneric.primaryFields[0].value).toBe('Ana')
+  const font=JSON.parse(readFileSync('server/wallet/assets/letras.json','utf8'))['3']
+  expect(engravedName('José da Conceição',3,font)).toBe('JOSÉ DA CONCEIÇÃO');expect(engravedName('Maria da Conceição Albuquerque Sá',3,font)).toBe('MARIA SÁ');expect(engravedName('Иван Петров',3,font)).toBe('')
  })
  it('recusa número no nome e aceita acentos',()=>{
   expect(cleanName('  José   da Conceição ')).toBe('José da Conceição');expect(cleanName('4111 1111 1111 1111')).toBe('');expect(cleanName('A')).toBe('');expect(cleanName('x'.repeat(33))).toBe('');expect(cleanName(null)).toBe('')
