@@ -5,16 +5,17 @@ import {readFile} from 'node:fs/promises'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import forge from 'node-forge'
+import {PNG} from 'pngjs'
 
 export const PASS_TYPE_ID='pass.br.com.sphexpay.cartao'
 export const TEAM_ID='22V5BQSQMQ'
 const SITE='https://www.sphexpay.com.br'
 export const TIERS={
- platinum:{name:'Platinum',background:'rgb(118,120,124)'},
- black:{name:'Black',background:'rgb(16,16,19)'},
- gold:{name:'Gold',background:'rgb(142,108,52)'},
- red:{name:'Red',background:'rgb(140,12,20)'},
- blue:{name:'Blue',background:'rgb(10,54,150)'}
+ platinum:{name:'Platinum',ink:[28,30,33],background:'rgb(118,120,124)'},
+ black:{name:'Black',ink:[225,212,193],background:'rgb(16,16,19)'},
+ gold:{name:'Gold',ink:[46,28,9],background:'rgb(142,108,52)'},
+ red:{name:'Red',ink:[248,243,240],background:'rgb(140,12,20)'},
+ blue:{name:'Blue',ink:[245,248,252],background:'rgb(10,54,150)'}
 }
 const TEXTS={
  'pt-BR':{holder:'Titular',category:'Categoria',about:'Sobre este cartão',aboutText:'Cartão de identificação da sua conta SphexPay. Não é meio de pagamento, não tem saldo e não substitui um cartão de banco.',contact:'Contato',description:'Cartão'},
@@ -60,11 +61,37 @@ export function passJson({tier,name,userId,language='pt-BR'}){
   formatVersion:1,passTypeIdentifier:PASS_TYPE_ID,teamIdentifier:TEAM_ID,serialNumber,organizationName:'SphexPay',
   description:`${text.description} Sphex ${info.name}`,groupingIdentifier:'sphex-cartoes',
   foregroundColor:'rgb(255,255,255)',labelColor:'rgb(222,222,226)',backgroundColor:info.background,
-  barcodes:[{format:'PKBarcodeFormatQR',message:SITE,messageEncoding:'iso-8859-1'}],
-  // iOS 27: arte no cartão inteiro. Antes disso o iPhone usa "generic", com a cor da categoria.
-  posterGeneric:{headerFields:[{key:'tier',label:'',value:info.name.toUpperCase()}],primaryFields:[holder,category],backFields},
+  // iOS 27: o cartão deitado ocupa o topo e o resto é preto, como um cartão de verdade na Carteira. Sem código de barras,
+  // que cobriria a arte. Antes do iOS 27 o iPhone usa "generic", com a cor da categoria.
+  posterGeneric:{primaryFields:[holder],backFields:[category,...backFields]},
   generic:{headerFields:[{key:'tier',label:'',value:info.name.toUpperCase()}],primaryFields:[holder],secondaryFields:[category],backFields}
  }
+}
+
+// Nome gravado no cartão. Nome comprido vira primeiro e último, como nos cartões de banco.
+const CARD_HEIGHT=969/1536*358,NAME_LEFT=104/1536*358,NAME_BASE=872/1536*358,NAME_WIDTH=.58*358
+let letters
+export function engravedName(name,scale,font){
+ const upper=name.toLocaleUpperCase('pt-BR'),words=upper.split(' '),width=text=>[...text].reduce((sum,char)=>sum+(char===' '?font.space:font.glyphs[char]?.[2]??NaN)+font.track,0)
+ return[upper,`${words[0]} ${words.at(-1)}`,words[0]].find(text=>width(text)<=NAME_WIDTH*scale)||''
+}
+async function artwork(tier,name,scale){
+ letters??=JSON.parse(await readFile(join(assets,'letras.json'),'utf8'))
+ const [card,sheet]=(await Promise.all([`${tier}-artwork@${scale}x.png`,`letras@${scale}x.png`].map(file=>readFile(join(assets,file))))).map(file=>PNG.sync.read(file))
+ const font=letters[scale],ink=TIERS[tier].ink,top=Math.round(NAME_BASE*scale)-font.base
+ let pen=NAME_LEFT*scale
+ for(const char of engravedName(name,scale,font)){
+  const glyph=font.glyphs[char]
+  if(glyph){
+   const left=Math.round(pen)-font.pad
+   for(let y=0;y<sheet.height;y++)for(let x=0;x<glyph[1];x++){
+    const alpha=sheet.data[(y*sheet.width+glyph[0]+x)*4]/255,at=((top+y)*card.width+left+x)*4
+    if(alpha&&top+y<CARD_HEIGHT*scale)for(let c=0;c<3;c++)card.data[at+c]=Math.round(card.data[at+c]*(1-alpha)+ink[c]*alpha)
+   }
+  }
+  pen+=(glyph?glyph[2]:font.space)+font.track
+ }
+ return[`artwork@${scale}x.png`,PNG.sync.write(card,{colorType:2})]
 }
 
 // ZIP sem compressão (os PNG já são comprimidos).
@@ -104,8 +131,8 @@ export async function buildPass(input){
   ['pass.json',Buffer.from(JSON.stringify(passJson(input)))],
   ...await Promise.all([
    image('icon.png'),image('icon@2x.png'),image('icon@3x.png'),image('logo@2x.png'),image('logo@3x.png'),
-   image('primaryLogo@2x.png'),image('primaryLogo@3x.png'),
-   image('artwork@2x.png',`${input.tier}-artwork@2x.png`),image('artwork@3x.png',`${input.tier}-artwork@3x.png`)])
+   image('primaryLogo@2x.png',`${input.tier}-primaryLogo@2x.png`),image('primaryLogo@3x.png',`${input.tier}-primaryLogo@3x.png`),
+   artwork(input.tier,input.name,2),artwork(input.tier,input.name,3)])
  ]
  const manifest=Buffer.from(JSON.stringify(Object.fromEntries(files.map(([name,data])=>[name,createHash('sha1').update(data).digest('hex')]))))
  return zip([...files,['manifest.json',manifest],['signature',sign(manifest,signer)]])
