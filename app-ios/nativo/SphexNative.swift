@@ -4,6 +4,7 @@ import ActivityKit
 import Capacitor
 import Foundation
 import LocalAuthentication
+import PassKit
 import SafariServices
 import Security
 import UIKit
@@ -93,6 +94,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "agenda", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "agendaLimpa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ajustes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "carteira", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fotos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "arquivoLe", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "arquivoGrava", returnType: CAPPluginReturnPromise),
@@ -100,6 +102,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     var pedidoFotos: CAPPluginCall?
+    var pedidoCarteira: CAPPluginCall?
+    var passeCarteira: PKPass?
     private var roteiro: Task<Void, Never>?
     private var folego: UIBackgroundTaskIdentifier = .invalid
 

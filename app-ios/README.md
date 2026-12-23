@@ -20,3 +20,4 @@ No Codemagic, workflow **SphexPay iPhone → TestFlight**, só com o "pode manda
 - Ilha Dinâmica: com o app aberto quem desenha é a tela (`#il`); fora dele é a do iPhone, que só abre sozinha quando a atualização leva `alerta`. O iPhone dá cerca de 30 s ao app depois que a pessoa sai.
 - Repasse (Stripe) é automático. Saque (checkout SphexPay) só funciona na apresentação: o de verdade depende de uma rota no servidor e de `saque: true` em `financeiro()`.
 - Mensagens do dia: textos em `server/notifications/revenueMessages.js`, os mesmos do servidor. Quando `/api/push/health` responde `iosConfigured: true`, o app deixa de programar as dele.
+- Cartões Sphex (Meus cartões): visuais, sem número, bandeira ou saldo. O passe é assinado em `/api/wallet/pass` com `APPLE_PASS_SIGNER` (Vercel); sem a variável, o botão fica apagado. `nativo/SphexCarteira.swift` só abre a tela da Apple. Antes da App Store, trocar o botão pelo selo oficial "Adicionar à Carteira da Apple".
