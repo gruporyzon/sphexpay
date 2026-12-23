@@ -1,5 +1,14 @@
 {
+  "functions": {
+    "api/payments/health.js": {
+      "includeFiles": "server/wallet/assets/**"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/wallet/pass",
+      "destination": "/api/payments/health?walletAction=pass"
+    },
     {
       "source": "/api/stripe/webhook",
       "destination": "/api/payments/webhook?stripeAction=webhook"
