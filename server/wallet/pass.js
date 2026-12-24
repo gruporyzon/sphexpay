@@ -11,6 +11,8 @@ export const PASS_TYPE_ID='pass.br.com.sphexpay.cartao'
 export const TEAM_ID='22V5BQSQMQ'
 const SITE='https://www.sphexpay.com.br'
 export const TIERS={
+ business:{name:'Business',ink:[255,255,252],background:'rgb(112,108,102)'},
+ forest:{name:'Forest',ink:[250,237,209],background:'rgb(8,34,20)'},
  platinum:{name:'Platinum',ink:[255,255,255],background:'rgb(118,120,124)'},
  black:{name:'Black',ink:[230,214,193],background:'rgb(16,16,19)'},
  gold:{name:'Gold',ink:[255,246,219],background:'rgb(142,108,52)'},
@@ -70,9 +72,10 @@ export function passJson({tier,name,userId,language='pt-BR'}){
 
 // Nome gravado no cartão. Nome comprido vira primeiro e último, como nos cartões de banco.
 // Medidas em pontos. Sem código de barras o iPhone amplia a arte (358 x 448) e corta cerca de 19 pontos de cada lado:
-// por isso o cartão ocupa só o miolo, com as bordas inteiras (medido em 23/12/2026 no iOS 27).
-const CARD={x:67/3,y:3,width:940/3},UNIT=CARD.width/1536
-const CARD_BOTTOM=CARD.y+969*UNIT,NAME_LEFT=CARD.x+98*UNIT,NAME_BASE=CARD.y+868*UNIT,NAME_WIDTH=720*UNIT
+// marca e nome ficam no miolo visível e o metal vai até a borda. Se sobrar preto na borda, o iPhone desenha uma moldura
+// cinza em volta do passe (medido em 23/12/2026 no iOS 27).
+const CARD={x:55/3,y:0,width:964/3},UNIT=CARD.width/1536
+const CARD_BOTTOM=CARD.y+969*UNIT,NAME_LEFT=CARD.x+98*UNIT,NAME_BASE=CARD.y+868*UNIT,NAME_WIDTH=620*UNIT
 let letters
 export function engravedName(name,scale,font){
  const upper=name.toLocaleUpperCase('pt-BR'),words=upper.split(' '),width=text=>[...text].reduce((sum,char)=>sum+(char===' '?font.space:font.glyphs[char]?.[2]??NaN)+font.track,0)
