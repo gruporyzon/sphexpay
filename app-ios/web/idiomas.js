@@ -39,6 +39,7 @@ Crie seu produto ¦ Create your product ¦ Crea tu producto
 Nome, preço e a página de venda ¦ Name, price and the sales page ¦ Nombre, precio y la página de venta
 Faça a primeira cobrança ¦ Make your first charge ¦ Haz el primer cobro
 Pix, cartão ou boleto em segundos ¦ Pix, card or boleto in seconds ¦ Pix, tarjeta o boleto en segundos
+Meta batida! ¦ Goal reached! ¦ ¡Meta superada!
 Meta do mês ¦ Goal for the month ¦ Meta del mes
 Último dia do mês ¦ Last day of the month ¦ Último día del mes
 Quanto quer vender neste mês? ¦ How much do you want to sell this month? ¦ ¿Cuánto quieres vender este mes?
