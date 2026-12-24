@@ -39,13 +39,14 @@ begin
  foreach alvo slice 1 in array array[
   ['public.app_account_sync','user_id'],['public.app_wallet_cards','user_id'],['public.ios_push_delivery_log','user_id'],['public.ios_push_devices','user_id'],
   ['public.push_delivery_log','user_id'],['public.push_subscriptions','user_id'],['public.user_notifications','user_id'],['public.revenue_reminder_log','user_id'],
-  ['public.revenue_reminder_settings','user_id'],['public.onboarding_responses','user_id'],['public.dashboard_scenarios','user_id'],['public.award_requests','user_id'],
+  ['public.revenue_reminder_settings','user_id'],['public.onboarding_responses','user_id'],['public.dashboard_scenarios','owner_id'],['public.award_requests','user_id'],
   ['public.kyc_email_outbox','user_id'],['public.kyc_documents','user_id'],['public.webhook_deliveries','user_id'],['public.seller_webhooks','user_id'],
-  ['public.product_tracking_integrations','seller_id'],['public.team_notifications','owner_id'],['public.team_members','owner_id'],['public.team_members','member_id'],
+  ['public.product_tracking_integrations','seller_id'],['public.team_notifications','user_id'],['public.team_members','owner_id'],['public.team_members','member_id'],
   ['public.social_reports','reporter_id'],['public.social_profiles','user_id'],['auth.mfa_factors','user_id'],['auth.sessions','user_id']]
  loop
   t:=to_regclass(alvo[1]);
-  if t is not null and exists(select 1 from pg_attribute where attrelid=t and attname=alvo[2] and not attisdropped) then
+  -- coluna com nome errado para tudo com erro: melhor não excluir do que deixar dado para trás
+  if t is not null then
    execute format('delete from %s where %I=$1',t,alvo[2]) using p_user;
   end if;
  end loop;
