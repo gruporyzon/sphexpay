@@ -60,6 +60,7 @@ export function aoVivo(uid,{venda:v,aviso:a}){
 }
 // Guarda o endereço deste iPhone para os avisos com o app fechado.
 export const guardaAparelho=(token,ambiente)=>sb.rpc('register_ios_device',{p_token:token,p_environment:ambiente}).then(r=>!r.error,()=>false)
+export const guardaToque=(token,toque,alta)=>sb.rpc('set_ios_sound',{p_token:token,p_sound:toque,p_high_cents:alta}).then(()=>{},()=>{})
 export const soltaAparelho=token=>sb.rpc('unregister_ios_device',{p_token:token}).then(()=>{},()=>{})
 
 export const erroLogin=e=>{const m=String(e?.message||'').toLowerCase(),c=String(e?.code||'')
