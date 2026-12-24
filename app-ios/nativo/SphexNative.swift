@@ -87,6 +87,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "compartilha", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "imagem", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "email", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "selo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "inclina", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilhaInicia", returnType: CAPPluginReturnPromise),

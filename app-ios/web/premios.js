@@ -27,10 +27,12 @@ const papel=(c,cor)=>{
  let u=performance.now();const t0=u,f=t=>{if(!c.isConnected)return;const d=Math.min(.033,(t-u)/1e3);u=t;x.clearRect(0,0,w,h);const vida=(t-t0)/1e3;for(const q of p){q.vx*=1-1.5*d;q.vy+=(520-q.vy*1.3)*d;q.x+=q.vx*d+Math.sin(vida*3+q.r)*.5;q.y+=q.vy*d;q.r+=q.vr*d;x.save();x.globalAlpha=Math.max(0,Math.min(1,(4.4-vida)/1.2));x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;if(q.f)x.fillRect(-q.t/2,-q.t*Math.abs(Math.cos(q.r*1.7)),q.t,q.t*1.9*Math.abs(Math.cos(q.r*1.7))+.6);else{x.beginPath();x.arc(0,0,q.t/2.4,0,7);x.fill()}x.restore()}if(vida<4.4)requestAnimationFrame(f)};requestAnimationFrame(f)
 }
 // Cena de conquista: a placa sobe girando, pousa com um clarão e solta confete.
-export function conquista(raiz,{img,cor,nome,texto,selo,botoes,pousou}){
+export function conquista(raiz,{img,cor,nome,texto,selo,botoes,pousou,cartao}){
  raiz.querySelector('.cq')?.remove();const e=document.createElement('section');e.className='cq';e.setAttribute('role','dialog');e.setAttribute('aria-label','Placa conquistada');e.style.setProperty('--br',cor)
- e.innerHTML=`<div class="ra"></div><i class="on0"></i><i class="on0" style="--d:.16s"></i><i class="on0" style="--d:.32s"></i><div class="cp1"><img src="${img}" alt="${nome}"><i style="-webkit-mask-image:url(${img});mask-image:url(${img})"></i></div><i class="cl"></i><canvas></canvas><div class="tx0">${selo?`<span class="tg">${selo}</span>`:''}<small>Placa conquistada</small><h1>${[...nome].map((l,i)=>l===' '?'&nbsp;':`<span style="--i:${i}">${l}</span>`).join('')}</h1><p>${texto}</p></div><div class="bb0">${botoes}</div>`
+ e.innerHTML=`<div class="ra"></div><i class="on0"></i><i class="on0" style="--d:.16s"></i><i class="on0" style="--d:.32s"></i><div class="cp1"><img src="${img}" alt="${nome}"><i style="-webkit-mask-image:url(${img});mask-image:url(${img})"></i></div>${cartao?`<div class="cp4"><img src="${cartao.img}" alt=""><i style="-webkit-mask-image:url(${cartao.img});mask-image:url(${cartao.img})"></i></div>`:''}<i class="cl"></i><canvas></canvas><div class="tx0">${selo?`<span class="tg">${selo}</span>`:''}<small>Placa conquistada</small><h1>${[...nome].map((l,i)=>l===' '?'&nbsp;':`<span style="--i:${i}">${l}</span>`).join('')}</h1><p>${texto}</p></div><div class="bb0">${botoes}</div>`
  raiz.append(e);requestAnimationFrame(()=>e.classList.add('on'))
  setTimeout(()=>{if(!e.isConnected)return;pousou?.();if(!calmo)papel(e.querySelector('canvas'),cor)},calmo?80:1250)
+ // a placa gira e vira o cartão que ela libera
+ if(cartao)setTimeout(()=>{if(!e.isConnected)return;e.classList.add('c2');cartao.virou?.();setTimeout(()=>{if(!e.isConnected)return;const t=e.querySelector('.tx0');t.classList.add('tr');t.querySelector('small').textContent=cartao.texto;t.querySelector('h1').textContent=cartao.nome},calmo?0:330)},calmo?1600:4200)
  return()=>{e.classList.remove('on');setTimeout(()=>e.remove(),420)}
 }
