@@ -5,17 +5,17 @@ import {readFile} from 'node:fs/promises'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import forge from 'node-forge'
-import {PNG} from 'pngjs'
 
 export const PASS_TYPE_ID='pass.br.com.sphexpay.cartao'
 export const TEAM_ID='22V5BQSQMQ'
 const SITE='https://www.sphexpay.com.br'
 export const TIERS={
- platinum:{name:'Platinum',ink:[255,255,255],background:'rgb(118,120,124)'},
- black:{name:'Black',ink:[230,214,193],background:'rgb(16,16,19)'},
- gold:{name:'Gold',ink:[255,246,219],background:'rgb(142,108,52)'},
- red:{name:'Red',ink:[255,235,226],background:'rgb(140,12,20)'},
- blue:{name:'Blue',ink:[240,247,255],background:'rgb(10,54,150)'}
+ black:{name:'Black',background:'rgb(14,14,16)'},
+ eclipse:{name:'Eclipse',background:'rgb(20,20,22)'},
+ platinum:{name:'Platinum',background:'rgb(118,118,116)'},
+ gold:{name:'Gold',background:'rgb(92,72,50)'},
+ blue:{name:'Blue',background:'rgb(8,18,60)'},
+ red:{name:'Red',background:'rgb(66,6,14)'}
 }
 const TEXTS={
  'pt-BR':{holder:'Titular',category:'Categoria',about:'Sobre este cartão',aboutText:'Cartão de identificação da sua conta SphexPay. Não é meio de pagamento, não tem saldo e não substitui um cartão de banco.',contact:'Contato',description:'Cartão'},
@@ -62,39 +62,11 @@ export function passJson({tier,name,userId,language='pt-BR'}){
   description:`${text.description} Sphex ${info.name}`,groupingIdentifier:'sphex-cartoes',
   foregroundColor:'rgb(255,255,255)',labelColor:'rgb(222,222,226)',backgroundColor:info.background,
   // iOS 27: o cartão deitado ocupa o topo e o resto é preto, como um cartão de verdade na Carteira. Sem código de barras,
-  // que cobriria a arte; marca e nome estão gravados nela. Antes do iOS 27 o iPhone usa "generic", com a cor da categoria.
+  // que cobriria a arte. Sem ele o iPhone amplia a imagem (1074 x 1344) e mostra só o miolo de 958 pixels: o cartão
+  // ocupa exatamente essa largura, até a borda, senão aparece uma moldura cinza. O titular fica no verso. Antes do iOS 27 o iPhone usa "generic", com a cor da categoria.
   posterGeneric:{primaryFields:[{key:'art',label:'',value:' '}],backFields:[holder,category,...backFields]},
   generic:{headerFields:[{key:'tier',label:'',value:info.name.toUpperCase()}],primaryFields:[holder],secondaryFields:[category],backFields}
  }
-}
-
-// Nome gravado no cartão. Nome comprido vira primeiro e último, como nos cartões de banco.
-// Medidas em pontos. Sem código de barras o iPhone amplia a arte (358 x 448) e corta cerca de 19 pontos de cada lado:
-// por isso o cartão ocupa só o miolo, com as bordas inteiras (medido em 23/12/2026 no iOS 27).
-const CARD={x:67/3,y:3,width:940/3},UNIT=CARD.width/1536
-const CARD_BOTTOM=CARD.y+969*UNIT,NAME_LEFT=CARD.x+98*UNIT,NAME_BASE=CARD.y+868*UNIT,NAME_WIDTH=720*UNIT
-let letters
-export function engravedName(name,scale,font){
- const upper=name.toLocaleUpperCase('pt-BR'),words=upper.split(' '),width=text=>[...text].reduce((sum,char)=>sum+(char===' '?font.space:font.glyphs[char]?.[2]??NaN)+font.track,0)
- return[upper,`${words[0]} ${words.at(-1)}`,words[0]].find(text=>width(text)<=NAME_WIDTH*scale)||''
-}
-async function artwork(tier,name,scale){
- letters??=JSON.parse(await readFile(join(assets,'letras.json'),'utf8'))
- const [card,sheet]=(await Promise.all([`${tier}-artwork@${scale}x.png`,`letras@${scale}x.png`].map(file=>readFile(join(assets,file))))).map(file=>PNG.sync.read(file))
- const font=letters[scale],ink=TIERS[tier].ink,top=Math.round(NAME_BASE*scale)-font.base
- let pen=NAME_LEFT*scale
- for(const char of engravedName(name,scale,font)){
-  const glyph=font.glyphs[char]
-  if(glyph){
-   const left=Math.round(pen)-font.pad
-   for(let y=0;y<sheet.height;y++)for(let x=0;x<glyph[1];x++){
-    const alpha=sheet.data[(y*sheet.width+glyph[0]+x)*4]/255,at=((top+y)*card.width+left+x)*4
-    if(alpha&&top+y<CARD_BOTTOM*scale)for(let c=0;c<3;c++)card.data[at+c]=Math.round(card.data[at+c]*(1-alpha)+ink[c]*alpha)
-   }
-  }
-  pen+=(glyph?glyph[2]:font.space)+font.track
- }
- return[`artwork@${scale}x.png`,PNG.sync.write(card,{colorType:2})]
 }
 
 // ZIP sem compressão (os PNG já são comprimidos).
@@ -135,7 +107,7 @@ export async function buildPass(input){
   ...await Promise.all([
    image('icon.png'),image('icon@2x.png'),image('icon@3x.png'),image('logo@2x.png'),image('logo@3x.png'),
    image('primaryLogo@2x.png'),image('primaryLogo@3x.png'),
-   artwork(input.tier,input.name,2),artwork(input.tier,input.name,3)])
+   image('artwork@2x.png',`${input.tier}-artwork@2x.png`),image('artwork@3x.png',`${input.tier}-artwork@3x.png`)])
  ]
  const manifest=Buffer.from(JSON.stringify(Object.fromEntries(files.map(([name,data])=>[name,createHash('sha1').update(data).digest('hex')]))))
  return zip([...files,['manifest.json',manifest],['signature',sign(manifest,signer)]])
