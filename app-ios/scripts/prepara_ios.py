@@ -113,6 +113,7 @@ pl.update({
     'CFBundleLocalizations': ['pt-BR'],
     'CFBundleDisplayName': 'SphexPay',
     'NSFaceIDUsageDescription': 'O SphexPay usa o Face ID para abrir o app e confirmar cobranças.',
+    'NSPhotoLibraryAddUsageDescription': 'O SphexPay salva nas suas Fotos a imagem que você escolher compartilhar.',
     'ITSAppUsesNonExemptEncryption': False,
     'NSSupportsLiveActivities': True,
     'SphexGrupo': GRUPO,

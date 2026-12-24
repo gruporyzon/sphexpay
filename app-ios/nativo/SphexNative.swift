@@ -2,6 +2,7 @@
 // O script scripts/prepara_ios.py cola este arquivo no fim do AppDelegate.swift.
 import ActivityKit
 import Capacitor
+import CoreMotion
 import Foundation
 import LocalAuthentication
 import PassKit
@@ -71,6 +72,7 @@ final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
 public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SphexNativePlugin"
     public let jsName = "SphexNative"
+    private let movimento = CMMotionManager()
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "vibra", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cofreLe", returnType: CAPPluginReturnPromise),
@@ -83,6 +85,9 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ambiente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "abre", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compartilha", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "imagem", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "email", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "inclina", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilhaInicia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilhaMuda", returnType: CAPPluginReturnPromise),
@@ -227,8 +232,45 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let texto = call.getString("texto") ?? ""
         DispatchQueue.main.async {
             let item: Any = URL(string: texto) ?? texto
-            let folha = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-            self.bridge?.viewController?.present(folha, animated: true)
+            self.folha(item, call)
+        }
+    }
+
+    // Folha de compartilhar: responde só quando ela fecha, dizendo se a pessoa enviou ou desistiu.
+    private func folha(_ item: Any, _ call: CAPPluginCall) {
+        guard let base = bridge?.viewController, base.presentedViewController == nil else { call.resolve(["ok": false]); return }
+        let folha = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        folha.completionWithItemsHandler = { _, feito, _, _ in call.resolve(["ok": feito]) }
+        base.present(folha, animated: true)
+    }
+
+    @objc func imagem(_ call: CAPPluginCall) {
+        guard let texto = call.getString("dados"), let dados = Data(base64Encoded: texto), let img = UIImage(data: dados) else {
+            call.resolve(["ok": false]); return
+        }
+        DispatchQueue.main.async { self.folha(img, call) }
+    }
+
+    // App de e-mail com a mensagem pronta. Quem aperta enviar é a pessoa.
+    @objc func email(_ call: CAPPluginCall) {
+        guard let s = call.getString("url"), let url = URL(string: s), url.scheme == "mailto" else { call.resolve(["ok": false]); return }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url, options: [:]) { ok in call.resolve(["ok": ok]) }
+        }
+    }
+
+    // Inclinação do aparelho para o cartão em 3D (não pede permissão). Só fica ligada com o cartão na tela.
+    @objc func inclina(_ call: CAPPluginCall) {
+        let ligado = call.getBool("ligado") ?? false
+        DispatchQueue.main.async {
+            self.movimento.stopDeviceMotionUpdates()
+            if ligado, self.movimento.isDeviceMotionAvailable {
+                self.movimento.deviceMotionUpdateInterval = 1.0 / 30.0
+                self.movimento.startDeviceMotionUpdates(to: .main) { [weak self] m, _ in
+                    guard let g = m?.gravity else { return }
+                    self?.notifyListeners("inclina", data: ["x": g.x, "y": g.y])
+                }
+            }
             call.resolve()
         }
     }

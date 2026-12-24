@@ -44,7 +44,13 @@ export const faceId=motivo=>noIphone?tenta(()=>N.faceId({motivo}),{ok:false}):Pr
 export const trocaIcone=nome=>noIphone?tenta(()=>N.icone({nome}),{ok:false}):Promise.resolve({ok:true})
 export const barra=claro=>{if(noIphone)N.barra({claro}).catch(()=>{})}
 export const abreSite=url=>{if(noIphone)N.abre({url}).catch(()=>{});else window.open(url,'_blank','noopener')}
-export const compartilha=texto=>noIphone?tenta(()=>N.compartilha({texto})):tenta(()=>navigator.share({text:texto}))
+export const compartilha=texto=>noIphone?tenta(()=>N.compartilha({texto}),{ok:false}):tenta(async()=>{await navigator.share?.({text:texto});return{ok:true}},{ok:false})
+// Imagem (base64 de um JPEG) na folha de compartilhar do iPhone.
+export const imagem=dados=>noIphone?tenta(()=>N.imagem({dados}),{ok:false}):Promise.resolve({ok:true})
+// Abre o app de e-mail com a mensagem escrita; quem envia é a pessoa.
+export const email=url=>noIphone?tenta(()=>N.email({url}),{ok:false}):Promise.resolve({ok:true})
+// Inclinação do iPhone para o cartão em 3D. Só liga com o cartão na tela.
+export const inclina=f=>{if(!noIphone)return()=>{};let h=null,fim=false;const para=()=>{h?.remove();N.inclina({ligado:false}).catch(()=>{})};N.addListener('inclina',f).then(x=>{h=x;if(fim)para();else N.inclina({ligado:true}).catch(()=>{})});return()=>{if(fim)return;fim=true;if(h)para()}}
 export const widget=dados=>{if(noIphone)N.widget({dados:JSON.stringify(dados)}).catch(()=>{})}
 // Ilha Dinâmica do iPhone. O sistema só a mostra quando a pessoa sai do app; dentro dele, quem desenha é a tela (#il).
 export const ilhaInicia=d=>noIphone?tenta(()=>N.ilhaInicia(d),{ok:false}):Promise.resolve({ok:false})

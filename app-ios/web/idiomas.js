@@ -1,5 +1,58 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Recuperar vendas ¦ Recover sales ¦ Recuperar ventas
+Nada parado agora ¦ Nothing pending right now ¦ Nada pendiente ahora
+Pagamento recusado ¦ Payment declined ¦ Pago rechazado
+Não concluiu o pagamento ¦ Did not finish paying ¦ No terminó el pago
+Lembrado hoje ¦ Reminded today ¦ Recordado hoy
+Venceu ¦ Overdue ¦ Venció
+Vence hoje ¦ Due today ¦ Vence hoy
+Vence amanhã ¦ Due tomorrow ¦ Vence mañana
+Lembrar 1 cliente ¦ Remind 1 customer ¦ Recordar a 1 cliente
+Você já lembrou todos hoje. ¦ You have reminded everyone today. ¦ Ya les recordaste a todos hoy.
+Cobranças em aberto e compras não concluídas aparecem aqui. ¦ Open charges and unfinished purchases show up here. ¦ Los cobros abiertos y las compras sin terminar aparecen aquí.
+Não deu para buscar agora. Confira a internet e tente de novo. ¦ Could not load it right now. Check your connection and try again. ¦ No se pudo cargar ahora. Revisa tu conexión e inténtalo de nuevo.
+Tentar de novo ¦ Try again ¦ Reintentar
+Mensagem, pode mudar ¦ Message, you can edit it ¦ Mensaje, puedes cambiarlo
+Enviar por e-mail ¦ Send by email ¦ Enviar por correo
+Enviar mensagem ¦ Send message ¦ Enviar mensaje
+Outro app ¦ Another app ¦ Otra app
+Ver QR Code ¦ See QR code ¦ Ver código QR
+Terminar ¦ Finish ¦ Terminar
+Cobrar agora ¦ Charge now ¦ Cobrar ahora
+QR Code da cobrança ¦ Charge QR code ¦ Código QR del cobro
+Esperando o pagamento ¦ Waiting for payment ¦ Esperando el pago
+O cliente aponta a câmera e escolhe como pagar. ¦ The customer points the camera and chooses how to pay. ¦ El cliente apunta la cámara y elige cómo pagar.
+Pagamento confirmado ¦ Payment confirmed ¦ Pago confirmado
+Copiar link ¦ Copy link ¦ Copiar enlace
+Copiado ¦ Copied ¦ Copiado
+Enviar link ¦ Send link ¦ Enviar enlace
+Seu desde o começo ¦ Yours from the start ¦ Tuya desde el inicio
+Do começo ¦ From the start ¦ Desde el inicio
+Próximo: ¦ Next: ¦ Siguiente:
+Na versão de teste, todos estão liberados. ¦ In the test version, all are unlocked. ¦ En la versión de prueba, todas están liberadas.
+Seu ano na Sphex ¦ Your year on Sphex ¦ Tu año en Sphex
+Foi venda por venda. Olha só o que você construiu. ¦ Sale by sale. Look at what you have built. ¦ Venta por venta. Mira lo que construiste.
+Seu melhor dia ¦ Your best day ¦ Tu mejor día
+Seu mês mais forte ¦ Your strongest month ¦ Tu mes más fuerte
+O campeão do ano ¦ Best seller of the year ¦ El campeón del año
+Seu cartão hoje ¦ Your card today ¦ Tu tarjeta hoy
+A primeira placa chega nos R$ 10 mil ¦ The first award comes at R$ 10K ¦ La primera placa llega a los R$ 10 mil
+Compartilhe com quem torce por você. ¦ Share it with those who cheer for you. ¦ Compártelo con quienes te apoyan.
+Mostrar o valor na imagem ¦ Show the amount in the image ¦ Mostrar el valor en la imagen
+horário forte ¦ peak hour ¦ hora fuerte
+mês mais forte ¦ best month ¦ mejor mes
+venda ¦ sale ¦ venta
+vendas ¦ sales ¦ ventas
+no Pix ¦ on Pix ¦ en Pix
+no cartão ¦ by card ¦ con tarjeta
+no boleto ¦ by boleto ¦ en boleto
+no Apple Pay ¦ on Apple Pay ¦ en Apple Pay
+por transferência ¦ by transfer ¦ por transferencia
+Não deu para buscar o seu ano agora. Confira a internet e tente de novo. ¦ Could not load your year right now. Check your connection and try again. ¦ No se pudo cargar tu año ahora. Revisa tu conexión e inténtalo de nuevo.
+Seu ano começa na primeira venda. Depois dela, a retrospectiva aparece aqui. ¦ Your year starts with the first sale. After it, the recap shows up here. ¦ Tu año empieza con la primera venta. Después, el resumen aparece aquí.
+Não houve vendas nesse ano. ¦ There were no sales that year. ¦ No hubo ventas ese año.
+Não consegui montar a imagem agora. Tente de novo. ¦ Could not build the image right now. Try again. ¦ No se pudo crear la imagen ahora. Inténtalo de nuevo.
 Outros cartões ¦ Other cards ¦ Otras tarjetas
 Adicione a arte dos cartões que você usa. ¦ Add the artwork of the cards you use. ¦ Añada el diseño de las tarjetas que usa.
 Titular do cartão ¦ Cardholder ¦ Titular de la tarjeta
@@ -371,6 +424,13 @@ export const regrasApp=dic=>{const t=(k,l)=>dic[k]?.[l]??k,dois=(l,f)=>(...a)=>f
  r(/^Enviar outro em (\d+)s$/,'Send another in $1s','Enviar otro en $1s'),r(/^O código tem (\d+) números\.$/,'The code has $1 digits.','El código tiene $1 números.'),r(/^Código de (\d+) números$/,'$1-digit code','Código de $1 números'),
  r(/^O ícone (.+) é liberado com a placa (.+)\.$/,...par((l,i,p)=>en(l)?`The ${t(i,l)} icon unlocks with the ${p} award.`:`El icono ${t(i,l)} se desbloquea con la placa ${p}.`)),
  r(/^Conquistei a placa (.+) no SphexPay! (.+)$/,'I earned the $1 award on SphexPay! $2','¡Conseguí la placa $1 en SphexPay! $2'),
+ r(/^Parado em (\d+) (pagamento|pagamentos)$/,...par((l,n)=>en(l)?`Pending in ${n} ${n==='1'?'payment':'payments'}`:`Pendiente en ${n} ${n==='1'?'pago':'pagos'}`)),r(/^(.+) recuperados em 30 dias$/,'$1 recovered in 30 days','$1 recuperados en 30 días'),
+ r(/^Lembrar (\d+) clientes$/,'Remind $1 customers','Recordar a $1 clientes'),r(/^Vence em (\d+) dias$/,'Due in $1 days','Vence en $1 días'),
+ r(/^Liberado com a placa (.+)$/,'Unlocked with the $1 award','Liberada con la placa $1'),r(/^Libera com a placa (.+)$/,'Unlocks with the $1 award','Se libera con la placa $1'),r(/^Placa (\S+) conquistada$/,'$1 award earned','Placa $1 conseguida'),r(/^Placa (\S+)$/,'$1 award','Placa $1'),
+ r(/^O cartão (.+) é liberado com a placa (.+)\.$/,'The $1 card unlocks with the $2 award.','La tarjeta $1 se libera con la placa $2.'),r(/^Cartão Sphex (.+)$/,'Sphex $1 card','Tarjeta Sphex $1'),
+ r(/^Veja como foi o seu (\d+)$/,'See how your $1 went','Mira cómo fue tu $1'),r(/^Em (\d+) você vendeu$/,'In $1 you sold','En $1 vendiste'),r(/^Em (\d+) eu vendi$/,'In $1 I sold','En $1 vendí'),r(/^Seu (\d+) na Sphex$/,'Your $1 on Sphex','Tu $1 en Sphex'),r(/^Meu (\d+) na Sphex$/,'My $1 on Sphex','Mi $1 en Sphex'),
+ r(/^(.+) em um dia só$/,'$1 in a single day','$1 en un solo día'),r(/^(.+) no mês$/,'$1 in the month','$1 en el mes'),r(/^(.+) no total$/,'$1 in total','$1 en total'),
+ r(/^Meu melhor dia foi (.+), com (\S+) (venda|vendas)\.$/,...par((l,d,n,v)=>en(l)?`My best day was ${d}, with ${n} ${v==='venda'?'sale':'sales'}.`:`Mi mejor día fue el ${d}, con ${n} ${v==='venda'?'venta':'ventas'}.`)),
  r(/^Conta terminada em (.+)$/,'Account ending in $1','Cuenta terminada en $1'),
  r(/^Hoje (.+)$/,...par((l,v)=>(en(l)?'Today ':'Hoy ')+v)),
 ]}
