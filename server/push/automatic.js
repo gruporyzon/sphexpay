@@ -36,7 +36,7 @@ export async function notifySale(client,transactionId,options={}){
  const eventId=`sale:${sale.transaction_id}:${sale.status}`
  const method=await saleMethod(sale,options)
  if(method)message.title=paymentTitle(sale.status,method)
- const native=apnsConfiguration()?sendIosToUser({client,userId:sale.user_id,eventId,...message}):Promise.resolve({sent:0})
+ const native=apnsConfiguration()?sendIosToUser({client,userId:sale.user_id,eventId,...message,sale:sale.status==='approved'?{amountCents:Number(sale.amount_cents)||0,currency:sale.currency||'BRL'}:undefined}):Promise.resolve({sent:0})
  const web=sendPushToUser({client,userId:sale.user_id,eventId,type:sale.status==='approved'?'sale_approved':'sale_pending',
   title:message.title,body:message.body,route:`/app/vendas/${sale.transaction_id}`,pushClient:options.pushClient})
  const [w,n]=await Promise.allSettled([web,native])

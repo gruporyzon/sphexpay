@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest'
 // @ts-expect-error Server-only module.
-const {sendIosToUser,apnsConfiguration}=await import('../../server/push/apns.js')
+const {sendIosToUser,apnsConfiguration,saleSound}=await import('../../server/push/apns.js')
 // @ts-expect-error Server-only module.
 const {buildIosSummary}=await import('../../server/push/ios-summary.js')
 afterEach(()=>vi.unstubAllEnvs())
@@ -19,6 +19,24 @@ describe('APNs: delivery restricted to registered seller devices',()=>{
   const args={client,userId:'seller',eventId:'sale:1',title:'Venda aprovada no Pix',body:'Valor: R$ 10,00',config:{},deliver:delivered}
   expect(await sendIosToUser(args)).toMatchObject({sent:1});expect(await sendIosToUser(args)).toMatchObject({sent:0});expect(eq).toHaveBeenCalledWith('user_id','seller')
   expect(delivered).toHaveBeenCalledTimes(1)
+ })
+})
+describe('toque do aviso de venda',()=>{
+ const sale={amountCents:49700,currency:'BRL'}
+ it('usa o toque do aparelho e a versão de venda alta a partir do limite',()=>{
+  expect(saleSound({sale_sound:'gaviao',high_sale_cents:50000},sale)).toBe('gaviao.caf')
+  expect(saleSound({sale_sound:'gaviao',high_sale_cents:49700},sale)).toBe('gaviao-alta.caf')
+  expect(saleSound({sale_sound:'gaviao',high_sale_cents:100},{...sale,currency:'USD'})).toBe('gaviao.caf')
+ })
+ it('mantém o som padrão sem escolha, com valor desconhecido ou fora de venda aprovada',()=>{
+  expect(saleSound({},sale)).toBe('default');expect(saleSound({sale_sound:'iphone'},sale)).toBe('default')
+  expect(saleSound({sale_sound:'../x'},sale)).toBe('default');expect(saleSound({sale_sound:'sphex',high_sale_cents:1},undefined)).toBe('default')
+ })
+ it('envia a cada aparelho o seu toque',async()=>{
+  const sons:string[]=[],eq=async()=>({data:[{token:'a'.repeat(64),sale_sound:'cofre',high_sale_cents:10000},{token:'b'.repeat(64)}],error:null})
+  const client={from:(table:string)=>table==='ios_push_devices'?{select:()=>({eq})}:{insert:async()=>({error:null}),update:()=>({match:async()=>({error:null})})}}
+  await sendIosToUser({client,userId:'s',eventId:'sale:2',title:'t',body:'b',sale,config:{},deliver:async(_d:unknown,m:{sound:string})=>{sons.push(m.sound);return 200}})
+  expect(sons.sort()).toEqual(['cofre-alta.caf','default'])
  })
 })
 describe('resumo real sem números inventados',()=>{
