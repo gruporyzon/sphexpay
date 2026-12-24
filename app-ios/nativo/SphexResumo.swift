@@ -25,6 +25,8 @@ struct SphexResumo: Codable {
     var idioma: String?
     // "Apresentação" enquanto os números são simulados; vazio nos números reais
     var marca: String?
+    // a partir da 1.0.13: quando o app gravou, em milissegundos
+    var em: Double?
 
     // só forma de pagamento, valor e hora
     struct Venda: Codable, Hashable {

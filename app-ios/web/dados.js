@@ -11,9 +11,9 @@ export const limpa=s=>String(s??'').replace(/[<>&"'`]/g,'').trim()
 const metodo=(s,moeda)=>/apple.?pay/i.test(s)?'apple':/pix/i.test(s)&&moeda==='BRL'?'pix':/bolet/i.test(s)&&moeda==='BRL'?'boleto':/transf|bank.transfer/i.test(s)?'transf':'cartao'
 const ESTADO={approved:'pago',pending:'pend',declined:'rec',refunded:'est',chargeback:'est'}
 export const venda=r=>({id:String(r.transaction_id),t:+new Date(r.financial_at||r.approved_at||r.occurred_at),p:limpa(r.product_name_snapshot||r.product_name)||'Produto',
- n:limpa(r.customer_display_name||r.customer_name)||'Cliente',m:metodo(r.payment_method,String(r.currency||'BRL').toUpperCase()),s:ESTADO[r.status]||'pend',c:Number(r.amount_cents)||0,
+ n:limpa(r.customer_display_name||r.customer_name)||'Cliente',nr:String(r.customer_display_name||r.customer_name||''),te:+new Date(r.refunded_at||r.chargeback_at||0)||0,m:metodo(r.payment_method,String(r.currency||'BRL').toUpperCase()),s:ESTADO[r.status]||'pend',c:Number(r.amount_cents)||0,
  liq:r.net_amount_cents==null?Math.max(0,(Number(r.amount_cents)||0)-(Number(r.fee_cents)||0)):Number(r.net_amount_cents)})
-const COLUNAS='transaction_id,product_name,product_name_snapshot,customer_name,customer_display_name,payment_method,status,amount_cents,fee_cents,net_amount_cents,currency,occurred_at,approved_at,financial_at'
+const COLUNAS='transaction_id,product_name,product_name_snapshot,customer_name,customer_display_name,payment_method,status,amount_cents,fee_cents,net_amount_cents,currency,occurred_at,approved_at,financial_at,refunded_at,chargeback_at'
 
 export async function vendas(uid,desde){
  const linhas=[]
@@ -61,6 +61,13 @@ export function aoVivo(uid,{venda:v,aviso:a}){
 // Guarda o endereço deste iPhone para os avisos com o app fechado.
 export const guardaAparelho=(token,ambiente)=>sb.rpc('register_ios_device',{p_token:token,p_environment:ambiente}).then(r=>!r.error,()=>false)
 export const guardaToque=(token,toque,alta)=>sb.rpc('set_ios_sound',{p_token:token,p_sound:toque,p_high_cents:alta}).then(()=>{},()=>{})
+export const guardaFoco=(token,de,ate)=>sb.rpc('set_ios_quiet',{p_token:token,p_from:de,p_to:ate}).then(()=>{},()=>{})
+// Todas as compras de um cliente, pelo nome como veio na venda.
+export async function comprasDe(uid,nome){
+ const pede1=c=>sb.from('payment_transactions').select(COLUNAS).eq('user_id',uid).eq('currency','BRL').eq(c,nome).order('financial_at',{ascending:false}).limit(200)
+ const r=await Promise.all([pede1('customer_name'),pede1('customer_display_name')]);if(r.some(x=>x.error))throw new Error('cliente')
+ return[...new Map(r.flatMap(x=>x.data||[]).map(venda).map(v=>[v.id,v])).values()]
+}
 export const soltaAparelho=token=>sb.rpc('unregister_ios_device',{p_token:token}).then(()=>{},()=>{})
 
 export const erroLogin=e=>{const m=String(e?.message||'').toLowerCase(),c=String(e?.code||'')

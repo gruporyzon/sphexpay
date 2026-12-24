@@ -61,7 +61,7 @@ def galeria():
 
 
 # 1. código nativo do app
-fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift', 'SphexCarteira.swift')]
+fontes = [le('nativo', f) for f in ('SphexAtividade.swift', 'SphexResumo.swift', 'SphexNative.swift', 'SphexCarteira.swift', 'SphexSiri.swift')]
 # a galeria fica em arquivo próprio: junto com o resto, o Xcode 26.5 não enxerga o PhotosUI
 grava(os.path.join(APP, 'Galeria.swift'), galeria())
 marca = '// ===== SphexPay ====='
@@ -117,6 +117,8 @@ pl.update({
     'ITSAppUsesNonExemptEncryption': False,
     'NSSupportsLiveActivities': True,
     'SphexGrupo': GRUPO,
+    # como a pessoa pode falar o nome do app com a Siri
+    'INAlternativeAppNames': [{'INAlternativeAppName': 'Sphex', 'INAlternativeAppNamePronunciationHint': 'Isféks'}, {'INAlternativeAppName': 'Sphex Pay', 'INAlternativeAppNamePronunciationHint': 'Isféks Pei'}],
     'UIStatusBarStyle': 'UIStatusBarStyleLightContent',
     'UIRequiredDeviceCapabilities': ['arm64'],
     'UISupportedInterfaceOrientations': retrato,

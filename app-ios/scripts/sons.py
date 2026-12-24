@@ -151,21 +151,35 @@ def placa(m, _):
     return [(0, 'leve'), (.2, 'leve'), (.4, 'medio'), (.6, 'forte'), (.8, 'medio'), (1.0, 'leve')]
 
 
-DUR = {'sphex': (.95, 1.5), 'moeda': (.9, 1.7), 'gaviao': (1.2, 2.4), 'cofre': (1.05, 2.2), 'cristal': (1.25, 2.3), 'black': (1.0, 2.0), 'placa': (3.4, 3.4)}
+def recorde(m, _):
+    # sobe em escada, a registradora confirma e as moedas caem
+    for k, t in enumerate((-4, 0, 3, 8)):
+        m.poe(pim(t, .2), .13 * k, .8, -.3 + .2 * k)
+    m.poe(fonte('money-register', 0, .07), .52, .85)
+    m.poe(pim(15, .1), .56, .7)
+    m.poe(fonte('money-coins-pour'), .78, .55, -.35)
+    m.poe(fonte('money-coins-pour', 3), 1.15, .45, .35)
+    m.poe(fonte('shimmer-medium-soft'), .7, .4)
+    return [(0, 'leve'), (.13, 'leve'), (.26, 'medio'), (.39, 'medio'), (.56, 'forte'), (.9, 'leve'), (1.1, 'leve')]
+
+
+DUR = {'sphex': (.95, 1.5), 'moeda': (.9, 1.7), 'gaviao': (1.2, 2.4), 'cofre': (1.05, 2.2), 'cristal': (1.25, 2.3), 'black': (1.0, 2.0), 'placa': (3.4, 3.4), 'recorde': (2.6, 2.6)}
 
 
 def grava(nome, x):
     tmp = '/tmp/%s.wav' % nome
     wavfile.write(tmp, R, (np.clip(x, -1, 1) * 32767).astype(np.int16))
-    for saida, op in (('sons/%s.caf' % nome, ['-c:a', 'pcm_s16le']), ('web/sons/%s.mp3' % nome, ['-c:a', 'libmp3lame', '-b:a', '128k'])):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, *op, os.path.join(AQUI, saida)], check=True)
+    # o recorde só toca com o app aberto: não precisa ir como som de aviso
+    for saida, op in ((None if nome == 'recorde' else 'sons/%s.caf' % nome, ['-c:a', 'pcm_s16le']), ('web/sons/%s.mp3' % nome, ['-c:a', 'libmp3lame', '-b:a', '128k'])):
+        if saida:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, *op, os.path.join(AQUI, saida)], check=True)
 
 
 if __name__ == '__main__':
     ondas = {}
-    for f in (sphex, moeda, gaviao, cofre, cristal, black, placa):
-        for cheio in ((True,) if f is placa else (False, True)):
-            nome = f.__name__ + ('-alta' if cheio and f is not placa else '')
+    for f in (sphex, moeda, gaviao, cofre, cristal, black, placa, recorde):
+        for cheio in ((True,) if f in (placa, recorde) else (False, True)):
+            nome = f.__name__ + ('-alta' if cheio and f not in (placa, recorde) else '')
             m = Mesa(DUR[f.__name__][cheio])
             toque = f(m, cheio)
             x = fecha(sala(m.x))

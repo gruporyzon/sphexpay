@@ -36,3 +36,11 @@ export function conquista(raiz,{img,cor,nome,texto,selo,botoes,pousou,cartao}){
  if(cartao)setTimeout(()=>{if(!e.isConnected)return;e.classList.add('c2');cartao.virou?.();setTimeout(()=>{if(!e.isConnected)return;const t=e.querySelector('.tx0');t.classList.add('tr');t.querySelector('small').textContent=cartao.texto;t.querySelector('h1').textContent=cartao.nome},calmo?0:330)},calmo?1600:4200)
  return()=>{e.classList.remove('on');setTimeout(()=>e.remove(),420)}
 }
+// Recorde do dia: o número sobe do recorde antigo até o novo e, na chegada, o clarão e o confete.
+export function cenaRecorde(raiz,{cor,de,ate,mostra,texto,selo,botoes,chegou}){
+ raiz.querySelector('.cq')?.remove();const e=document.createElement('section');e.className='cq rcd';e.setAttribute('role','dialog');e.setAttribute('aria-label','Recorde do dia');e.style.setProperty('--br',cor)
+ e.innerHTML=`<div class="ra"></div><i class="on0"></i><i class="on0" style="--d:.16s"></i><i class="on0" style="--d:.32s"></i><i class="cl"></i><canvas></canvas><div class="rc9">${selo?`<span class="tg">${selo}</span>`:''}<small>Novo recorde</small><h1 class="n cb0">${mostra(de)}</h1><p>${texto}</p></div><div class="bb0">${botoes}</div>`
+ raiz.append(e);requestAnimationFrame(()=>e.classList.add('on'));const h=e.querySelector('h1'),fim=()=>{if(!e.isConnected)return;h.textContent=mostra(ate);h.classList.add('ok');chegou?.();if(!calmo)papel(e.querySelector('canvas'),cor)}
+ if(calmo)setTimeout(fim,80);else{const t0=performance.now()+260,f=t=>{if(!e.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/950));h.textContent=mostra(Math.round(de+(ate-de)*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f);else fim()};requestAnimationFrame(f)}
+ return()=>{e.classList.remove('on');setTimeout(()=>e.remove(),420)}
+}

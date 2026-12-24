@@ -53,7 +53,7 @@ enum SphexCofre {
 
 final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
     static let shared = SphexAvisos()
-    var aoTocar: (() -> Void)?
+    var aoTocar: ((String) -> Void)?
 
     // O servidor entrega vendas reais e resumo; o JavaScript não duplica o aviso quando APNs está disponível.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
@@ -63,7 +63,8 @@ final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        DispatchQueue.main.async { self.aoTocar?() }
+        let abre = response.notification.request.content.userInfo["abre"] as? String ?? ""
+        DispatchQueue.main.async { self.aoTocar?(abre) }
         completionHandler()
     }
 }
@@ -137,8 +138,8 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         NotificationCenter.default.addObserver(self, selector: #selector(recebeuAparelho(_:)),
                                                name: .capacitorDidRegisterForRemoteNotifications, object: nil)
-        SphexAvisos.shared.aoTocar = { [weak self] in
-            self?.notifyListeners("toqueAviso", data: [:], retainUntilConsumed: true)
+        SphexAvisos.shared.aoTocar = { [weak self] abre in
+            self?.notifyListeners("toqueAviso", data: ["abre": abre], retainUntilConsumed: true)
         }
         DispatchQueue.main.async { [weak self] in
             UNUserNotificationCenter.current().delegate = SphexAvisos.shared
@@ -446,6 +447,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             c.subtitle = d["selo"] as? String ?? ""
             c.body = d["texto"] as? String ?? ""
             c.sound = SphexToque.som(d["som"] as? String)
+            if let abre = d["abre"] as? String { c.userInfo = ["abre": abre] }
             c.threadIdentifier = grupo
             let gatilho = UNTimeIntervalNotificationTrigger(timeInterval: max(1, em), repeats: false)
             central.add(UNNotificationRequest(identifier: "\(grupo)-\(i)", content: c, trigger: gatilho))

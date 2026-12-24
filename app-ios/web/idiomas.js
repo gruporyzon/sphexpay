@@ -1,5 +1,57 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Sua semana na Sphex ¦ Your week at Sphex ¦ Tu semana en Sphex
+Veja o melhor dia e o campeão ¦ See the best day and the top product ¦ Mira el mejor día y el campeón
+Sua semana ¦ Your week ¦ Tu semana
+Você vendeu ¦ You sold ¦ Vendiste
+Melhor dia ¦ Best day ¦ Mejor día
+Produto campeão ¦ Top product ¦ Producto campeón
+Seu recorde em um dia ¦ Your one-day record ¦ Tu récord en un día
+Nenhuma venda nessa semana. A próxima começa agora. ¦ No sales that week. The next one starts now. ¦ Ninguna venta esa semana. La próxima empieza ahora.
+Sua semana fechou ¦ Your week is closed ¦ Tu semana cerró
+Veja o total, o melhor dia e o produto campeão. ¦ See the total, the best day and the top product. ¦ Mira el total, el mejor día y el producto campeón.
+Minha semana na Sphex ¦ My week at Sphex ¦ Mi semana en Sphex
+na semana ¦ this week ¦ en la semana
+começo ¦ start ¦ inicio
+melhor dia ¦ best day ¦ mejor día
+Esconder o nome dos produtos ¦ Hide product names ¦ Ocultar el nombre de los productos
+Seus saques e reembolsos aparecem aqui. ¦ Your withdrawals and refunds show up here. ¦ Tus retiros y reembolsos aparecen aquí.
+Ver tudo ¦ See all ¦ Ver todo
+Reembolso ¦ Refund ¦ Reembolso
+Contas ¦ Accounts ¦ Cuentas
+Escolha por onde você recebe. ¦ Choose where you get paid. ¦ Elige por dónde cobras.
+Você pede o saque quando quiser ¦ You request withdrawals whenever you want ¦ Pides el retiro cuando quieras
+O repasse vai sozinho para o banco ¦ Payouts go to your bank automatically ¦ El dinero va solo a tu banco
+Em breve ¦ Coming soon ¦ Próximamente
+A AbacatePay aparece aqui assim que a integração for ligada. ¦ AbacatePay will be available here once the integration is on. ¦ AbacatePay estará disponible aquí cuando se active la integración.
+Recorde do dia ¦ Daily record ¦ Récord del día
+Novo recorde ¦ New record ¦ Nuevo récord
+Meu novo recorde em um dia ¦ My new one-day record ¦ Mi nuevo récord en un día
+Hoje foi o meu melhor dia de vendas. ¦ Today was my best sales day. ¦ Hoy fue mi mejor día de ventas.
+sobre o anterior ¦ over the last ¦ sobre el anterior
+a data ¦ the date ¦ la fecha
+Ver cliente ¦ View customer ¦ Ver cliente
+Cobrar de novo ¦ Charge again ¦ Cobrar de nuevo
+Histórico ¦ History ¦ Historial
+Compras ¦ Purchases ¦ Compras
+Junta as compras feitas com este mesmo nome. ¦ Groups purchases made under this same name. ¦ Reúne las compras hechas con este mismo nombre.
+Modo foco ¦ Focus mode ¦ Modo enfoque
+Vendas sem som à noite, resumo de manhã ¦ Silent sales at night, summary in the morning ¦ Ventas sin sonido de noche, resumen por la mañana
+Começa ¦ Starts ¦ Empieza
+Termina ¦ Ends ¦ Termina
+Bom dia ¦ Good morning ¦ Buenos días
+Veja o que vendeu enquanto você descansava. ¦ See what you sold while you rested. ¦ Mira lo que vendiste mientras descansabas.
+Enquanto você descansava ¦ While you rested ¦ Mientras descansabas
+Maior venda ¦ Biggest sale ¦ Mayor venta
+Campeão da noite ¦ Top of the night ¦ Campeón de la noche
+Ver as vendas ¦ See the sales ¦ Ver las ventas
+Pergunte à Siri ¦ Ask Siri ¦ Pregúntale a Siri
+Funciona sem abrir o app. Não precisa configurar nada. ¦ Works without opening the app. Nothing to set up. ¦ Funciona sin abrir la app. No hay que configurar nada.
+“Quanto vendi hoje no SphexPay” ¦ “Quanto vendi hoje no SphexPay” ¦ “Quanto vendi hoje no SphexPay”
+“Como foi minha semana no SphexPay” ¦ “Como foi minha semana no SphexPay” ¦ “Como foi minha semana no SphexPay”
+“Qual é meu saldo no SphexPay” ¦ “Qual é meu saldo no SphexPay” ¦ “Qual é meu saldo no SphexPay”
+A Siri responde com os números da última vez que o app atualizou, e só com o iPhone desbloqueado. ¦ Siri answers in Portuguese, with the numbers from the last app update, and only with iPhone unlocked. ¦ Siri responde en portugués, con los números de la última actualización de la app y solo con el iPhone desbloqueado.
+Entendi ¦ Got it ¦ Entendido
 Toques ¦ Sounds ¦ Tonos
 Som ¦ Sound ¦ Sonido
 Pim ¦ Ping ¦ Pim
@@ -517,7 +569,7 @@ export const regrasApp=dic=>{const t=(k,l)=>dic[k]?.[l]??k,dois=(l,f)=>(...a)=>f
  r(/^Enviar outro em (\d+)s$/,'Send another in $1s','Enviar otro en $1s'),r(/^O código tem (\d+) números\.$/,'The code has $1 digits.','El código tiene $1 números.'),r(/^Código de (\d+) números$/,'$1-digit code','Código de $1 números'),
  r(/^O ícone (.+) é liberado com a placa (.+)\.$/,...par((l,i,p)=>en(l)?`The ${t(i,l)} icon unlocks with the ${p} award.`:`El icono ${t(i,l)} se desbloquea con la placa ${p}.`)),
  r(/^Conquistei a placa (.+) no SphexPay! (.+)$/,'I earned the $1 award on SphexPay! $2','¡Conseguí la placa $1 en SphexPay! $2'),
- r(/^Escolha quanto quer vender em (.+)$/,'Choose how much to sell in $1','Elige cuánto quieres vender en $1'),r(/^Meta de (.+)$/,'$1 goal','Meta de $1'),r(/^(.+) por dia$/,'$1 a day','$1 por día'),r(/^Meta batida! Passou (.+)$/,'Goal reached! $1 over','¡Meta superada! $1 de más'),r(/^Você tem (\d+) assinaturas ativas\. Cancele antes, para os seus clientes não continuarem pagando\.$/,'You have $1 active subscriptions. Cancel them first so your customers stop being charged.','Tienes $1 suscripciones activas. Cancélalas antes para que tus clientes no sigan pagando.'),
+ r(/^Primeira compra: (.+)$/,'First purchase: $1','Primera compra: $1'),r(/^O seu melhor dia era (.+), com (.+)\.$/,'Your best day was $1, with $2.','Tu mejor día era el $1, con $2.'),r(/^Sem som das (\d+)h às (\d+)h$/,'Silent from $1:00 to $2:00','Sin sonido de $1 h a $2 h'),r(/^(1) venda no modo foco$/,'1 sale in focus mode','1 venta en modo enfoque'),r(/^(\d+) vendas no modo foco$/,'$1 sales in focus mode','$1 ventas en modo enfoque'),r(/^Meu melhor dia foi ([^,]+), com 1 venda\.$/,'My best day was $1, with 1 sale.','Mi mejor día fue el $1, con 1 venta.'),r(/^Escolha quanto quer vender em (.+)$/,'Choose how much to sell in $1','Elige cuánto quieres vender en $1'),r(/^Meta de (.+)$/,'$1 goal','Meta de $1'),r(/^(.+) por dia$/,'$1 a day','$1 por día'),r(/^Meta batida! Passou (.+)$/,'Goal reached! $1 over','¡Meta superada! $1 de más'),r(/^Você tem (\d+) assinaturas ativas\. Cancele antes, para os seus clientes não continuarem pagando\.$/,'You have $1 active subscriptions. Cancel them first so your customers stop being charged.','Tienes $1 suscripciones activas. Cancélalas antes para que tus clientes no sigan pagando.'),
  r(/^Parado em (\d+) (pagamento|pagamentos)$/,...par((l,n)=>en(l)?`Pending in ${n} ${n==='1'?'payment':'payments'}`:`Pendiente en ${n} ${n==='1'?'pago':'pagos'}`)),r(/^(.+) recuperados em 30 dias$/,'$1 recovered in 30 days','$1 recuperados en 30 días'),
  r(/^Lembrar (\d+) clientes$/,'Remind $1 customers','Recordar a $1 clientes'),r(/^Vence em (\d+) dias$/,'Due in $1 days','Vence en $1 días'),
  r(/^Liberado com a placa (.+)$/,'Unlocked with the $1 award','Liberada con la placa $1'),r(/^Libera com a placa (.+)$/,'Unlocks with the $1 award','Se libera con la placa $1'),r(/^Placa (\S+) conquistada$/,'$1 award earned','Placa $1 conseguida'),r(/^Placa (\S+)$/,'$1 award','Placa $1'),

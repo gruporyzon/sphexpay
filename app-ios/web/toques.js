@@ -13,8 +13,9 @@ import cristalA from './sons/cristal-alta.mp3'
 import black from './sons/black.mp3'
 import blackA from './sons/black-alta.mp3'
 import placa from './sons/placa.mp3'
+import recorde from './sons/recorde.mp3'
 
-const ARQ={sphex,'sphex-alta':sphexA,gaviao,'gaviao-alta':gaviaoA,cofre,'cofre-alta':cofreA,moeda,'moeda-alta':moedaA,cristal,'cristal-alta':cristalA,black,'black-alta':blackA,placa}
+const ARQ={sphex,'sphex-alta':sphexA,gaviao,'gaviao-alta':gaviaoA,cofre,'cofre-alta':cofreA,moeda,'moeda-alta':moedaA,cristal,'cristal-alta':cristalA,black,'black-alta':blackA,placa,recorde}
 // O código (primeiro nome) é o que o banco e o servidor conhecem; o que aparece na tela é o nome ao lado.
 export const TOQUES={sphex:['Pim','Uma moeda, limpa e curta'],moeda:['Queda','Cai, quica e para'],gaviao:['Giro','A moeda gira até deitar'],cofre:['Caixa','O tlim da registradora'],cristal:['Chuva','Um punhado de moedas caindo'],black:['Pim-pim','Duas moedas, uma mais alta']}
 export const ALTAS=[10000,30000,50000,100000,500000]
