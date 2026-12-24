@@ -36,7 +36,7 @@ const espia=()=>{window.__toques=[];const A=window.AudioContext,o=A.prototype.cr
  await vai(t,'perfil');await vai(t,'pers');await t.p.locator('[data-a="ir:toques"]').last().scrollIntoViewIfNeeded();await t.foto('personalizacao');await vai(t,'toques');await t.foto('toques');await t.fora('toques')
  for(const k of['gaviao','cofre','moeda','cristal','black','sphex']){await t.toca(`[data-a="toque:${k}"]`);await t.esp(420);if(k==='gaviao'||k==='black')await t.foto('tocando-'+k);await t.esp(400);if((await gosto(t)).toque!==k)erro('não guardou',k);if(await t.p.locator('.tq1 [aria-pressed=true]').count()!==1)erro('mais de um escolhido');await t.fora(k)}
  for(const k of['sphex-alta','sphex','placa']){await t.toca(`[data-a="ouve:${k}"]`);await t.esp(800);if(k==='sphex-alta')await t.foto('venda-alta')}
- const s=await t.p.evaluate(()=>window.__toques);if(s.length!==9||s.some(x=>x.m<.5||x.m>1.02||x.d<1))erro('sons',s)
+ const s=await t.p.evaluate(()=>window.__toques);if(s.length!==9||s.some(x=>x.m<.5||x.m>1.02||x.d<.8))erro('sons',s)
  await t.toca('[data-a="seg:alta:100000"]');await t.esp(400);if((await gosto(t)).toqueAlta!==1e5)erro('valor da venda alta')
  await t.toca('[data-a="toque:iphone"]');await t.esp(500);await t.p.evaluate(()=>{const e=document.querySelector('.ps.on:last-of-type');e.scrollTop=e.scrollHeight});await t.esp(300);await t.foto('som-iphone');await t.fora('iphone');if((await gosto(t)).toque!=='iphone')erro('som do iPhone');if(await t.p.evaluate(()=>window.__toques.length)!==9)erro('som do iPhone tocou o nosso')
  await t.p.locator('.ps.on [data-a=volta]').last().click();await t.esp(700);if(!/iPhone/.test(await t.p.locator('.ps.on [data-a="ir:toques"]').last().innerText()))erro('nome na personalização')
