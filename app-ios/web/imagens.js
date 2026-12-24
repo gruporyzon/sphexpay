@@ -3,6 +3,8 @@ import p100 from './img/100k.webp'
 import p500 from './img/500k.webp'
 import p1m from './img/1m.webp'
 import p5m from './img/5m-plus.webp'
+import cBusiness from './img/sphex-business.webp'
+import cForest from './img/sphex-forest.webp'
 import cPlatinum from './img/sphex-platinum.webp'
 import cBlack from './img/sphex-black.webp'
 import cGold from './img/sphex-gold.webp'
@@ -10,4 +12,4 @@ import cRed from './img/sphex-red.webp'
 import cBlue from './img/sphex-blue.webp'
 import marca from './img/marca.png'
 export const IM={'10k':p10,'100k':p100,'500k':p500,'1m':p1m,'5m-plus':p5m,m:marca}
-export const CARTAO={platinum:cPlatinum,black:cBlack,gold:cGold,red:cRed,blue:cBlue}
+export const CARTAO={forest:cForest,business:cBusiness,platinum:cPlatinum,black:cBlack,gold:cGold,red:cRed,blue:cBlue}
