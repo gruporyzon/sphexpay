@@ -44,7 +44,7 @@ describe('cartão Sphex para a Carteira da Apple',()=>{
   expect(serial('u1','gold')).not.toContain('u1')
  })
  it('mostra um cartão limpo: sem código por cima e com o nome gravado sem invadir a arte',()=>{
-  const pass=passJson({userId:'u1',tier:'gold',name:'Ana'});expect(pass.barcodes).toBeUndefined();expect(pass.posterGeneric.primaryFields[0].value).toBe('Ana')
+  const pass=passJson({userId:'u1',tier:'gold',name:'Ana'});expect(pass.barcodes).toBeUndefined();expect(pass.posterGeneric.backFields[0].value).toBe('Ana');expect(pass.generic.primaryFields[0].value).toBe('Ana')
   const font=JSON.parse(readFileSync('server/wallet/assets/letras.json','utf8'))['3']
   expect(engravedName('José da Conceição',3,font)).toBe('JOSÉ DA CONCEIÇÃO');expect(engravedName('Maria da Conceição Albuquerque Sá',3,font)).toBe('MARIA SÁ');expect(engravedName('Иван Петров',3,font)).toBe('')
  })
