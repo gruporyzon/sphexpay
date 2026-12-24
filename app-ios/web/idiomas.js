@@ -1,5 +1,70 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Início ¦ Start ¦ Inicio
+5 mil ¦ 5K ¦ 5 mil
+50 mil ¦ 50K ¦ 50 mil
+Seu Sphex Blue já é seu ¦ Your Sphex Blue is already yours ¦ Tu Sphex Blue ya es tuya
+Coloque na Carteira do iPhone ¦ Add it to iPhone Wallet ¦ Ponla en Wallet del iPhone
+Comece por aqui ¦ Start here ¦ Empieza por aquí
+Ative os pagamentos ¦ Turn on payments ¦ Activa los pagos
+Conecte sua conta para receber ¦ Connect your account to get paid ¦ Conecta tu cuenta para cobrar
+Crie seu produto ¦ Create your product ¦ Crea tu producto
+Nome, preço e a página de venda ¦ Name, price and the sales page ¦ Nombre, precio y la página de venta
+Faça a primeira cobrança ¦ Make your first charge ¦ Haz el primer cobro
+Pix, cartão ou boleto em segundos ¦ Pix, card or boleto in seconds ¦ Pix, tarjeta o boleto en segundos
+Meta do mês ¦ Goal for the month ¦ Meta del mes
+Último dia do mês ¦ Last day of the month ¦ Último día del mes
+Quanto quer vender neste mês? ¦ How much do you want to sell this month? ¦ ¿Cuánto quieres vender este mes?
+Salvar meta ¦ Save goal ¦ Guardar meta
+Tirar a meta ¦ Remove goal ¦ Quitar la meta
+A cobrança é em reais. ¦ The charge is in Brazilian reais. ¦ El cobro es en reales.
+Novo ¦ New ¦ Nuevo
+Para quem é? ¦ Who is it for? ¦ ¿Para quién es?
+Toque em um cliente ou em Novo ¦ Tap a customer or New ¦ Toca un cliente o Nuevo
+Nome, e-mail e o que está cobrando ¦ Name, email and what you are charging for ¦ Nombre, correo y qué estás cobrando
+Teclado de valor ¦ Amount keypad ¦ Teclado de importe
+Apagar ¦ Delete ¦ Borrar
+O link de pagamento também vai para este e-mail. ¦ The payment link also goes to this email. ¦ El enlace de pago también va a este correo.
+Escolha para quem é a cobrança. ¦ Choose who the charge is for. ¦ Elige para quién es el cobro.
+Cobrança enviada para o e-mail do cliente. ¦ Charge sent to the customer's email. ¦ Cobro enviado al correo del cliente.
+Adicionar à Carteira da Apple ¦ Add to Apple Wallet ¦ Añadir a Apple Wallet
+Seu cartão novo foi liberado ¦ Your new card is unlocked ¦ Tu tarjeta nueva está liberada
+Excluir conta ¦ Delete account ¦ Eliminar cuenta
+Vale para o app e para o site. Não dá para desfazer. ¦ Applies to the app and the website. It cannot be undone. ¦ Vale para la app y el sitio. No se puede deshacer.
+Sai agora ¦ Removed now ¦ Se elimina ahora
+Seus dados ¦ Your data ¦ Tus datos
+Nome, e-mail, foto, documentos e cartões ¦ Name, email, photo, documents and cards ¦ Nombre, correo, foto, documentos y tarjetas
+Seus produtos e checkouts ¦ Your products and checkouts ¦ Tus productos y checkouts
+Saem do ar na hora ¦ Taken offline right away ¦ Salen de línea al instante
+Cobranças em aberto ¦ Open charges ¦ Cobros abiertos
+São canceladas ¦ They are canceled ¦ Se cancelan
+Fica guardado ¦ Kept ¦ Se conserva
+Registros de venda e cadastro fiscal ¦ Sales records and tax details ¦ Registros de venta y datos fiscales
+Por até 5 anos, porque a lei exige ¦ For up to 5 years, as the law requires ¦ Hasta 5 años, porque la ley lo exige
+Nada ¦ Nothing ¦ Nada
+Sua conta não tem vendas para guardar ¦ Your account has no sales to keep ¦ Tu cuenta no tiene ventas que conservar
+Seu dinheiro ¦ Your money ¦ Tu dinero
+Continua na sua conta da Stripe ¦ Stays in your Stripe account ¦ Sigue en tu cuenta de Stripe
+Você tem 1 assinatura ativa. Cancele antes, para o seu cliente não continuar pagando. ¦ You have 1 active subscription. Cancel it first so your customer stops being charged. ¦ Tienes 1 suscripción activa. Cancélala antes para que tu cliente no siga pagando.
+Ver assinaturas no site ¦ See subscriptions on the website ¦ Ver suscripciones en el sitio
+Entendi que a conta não pode ser recuperada. ¦ I understand the account cannot be recovered. ¦ Entiendo que la cuenta no se puede recuperar.
+Marque a caixa para continuar. ¦ Check the box to continue. ¦ Marca la casilla para continuar.
+Enviando o código… ¦ Sending the code… ¦ Enviando el código…
+Confirme que é você ¦ Confirm it is you ¦ Confirma que eres tú
+Mandamos um código para ¦ We sent a code to ¦ Enviamos un código a
+Excluir de vez? ¦ Delete for good? ¦ ¿Eliminar definitivamente?
+A conta ¦ The account ¦ La cuenta
+sai agora do app e do site. ¦ will be removed now from the app and the website. ¦ se eliminará ahora de la app y del sitio.
+Deslize para excluir ¦ Slide to delete ¦ Desliza para eliminar
+Excluindo… ¦ Deleting… ¦ Eliminando…
+Manter minha conta ¦ Keep my account ¦ Conservar mi cuenta
+Sua conta foi excluída. Obrigado por ter vendido com a gente. ¦ Your account was deleted. Thank you for selling with us. ¦ Tu cuenta fue eliminada. Gracias por vender con nosotros.
+Não foi possível concluir agora. Tente de novo em alguns minutos. ¦ Could not finish right now. Try again in a few minutes. ¦ No se pudo completar ahora. Inténtalo en unos minutos.
+Confirme que é você com o código enviado por e-mail. ¦ Confirm it is you with the code sent by email. ¦ Confirma que eres tú con el código enviado por correo.
+Esta é a conta que administra o SphexPay e não pode ser excluída pelo app. ¦ This account administers SphexPay and cannot be deleted in the app. ¦ Esta cuenta administra SphexPay y no se puede eliminar en la app.
+Uberlândia, Minas Gerais ¦ Uberlândia, Minas Gerais, Brazil ¦ Uberlândia, Minas Gerais, Brasil
+Pronto ¦ Done ¦ Listo
+Continuar ¦ Continue ¦ Continuar
 Recuperar vendas ¦ Recover sales ¦ Recuperar ventas
 Nada parado agora ¦ Nothing pending right now ¦ Nada pendiente ahora
 Pagamento recusado ¦ Payment declined ¦ Pago rechazado
@@ -424,6 +489,7 @@ export const regrasApp=dic=>{const t=(k,l)=>dic[k]?.[l]??k,dois=(l,f)=>(...a)=>f
  r(/^Enviar outro em (\d+)s$/,'Send another in $1s','Enviar otro en $1s'),r(/^O código tem (\d+) números\.$/,'The code has $1 digits.','El código tiene $1 números.'),r(/^Código de (\d+) números$/,'$1-digit code','Código de $1 números'),
  r(/^O ícone (.+) é liberado com a placa (.+)\.$/,...par((l,i,p)=>en(l)?`The ${t(i,l)} icon unlocks with the ${p} award.`:`El icono ${t(i,l)} se desbloquea con la placa ${p}.`)),
  r(/^Conquistei a placa (.+) no SphexPay! (.+)$/,'I earned the $1 award on SphexPay! $2','¡Conseguí la placa $1 en SphexPay! $2'),
+ r(/^Escolha quanto quer vender em (.+)$/,'Choose how much to sell in $1','Elige cuánto quieres vender en $1'),r(/^Meta de (.+)$/,'$1 goal','Meta de $1'),r(/^(.+) por dia$/,'$1 a day','$1 por día'),r(/^Meta batida! Passou (.+)$/,'Goal reached! $1 over','¡Meta superada! $1 de más'),r(/^Você tem (\d+) assinaturas ativas\. Cancele antes, para os seus clientes não continuarem pagando\.$/,'You have $1 active subscriptions. Cancel them first so your customers stop being charged.','Tienes $1 suscripciones activas. Cancélalas antes para que tus clientes no sigan pagando.'),
  r(/^Parado em (\d+) (pagamento|pagamentos)$/,...par((l,n)=>en(l)?`Pending in ${n} ${n==='1'?'payment':'payments'}`:`Pendiente en ${n} ${n==='1'?'pago':'pagos'}`)),r(/^(.+) recuperados em 30 dias$/,'$1 recovered in 30 days','$1 recuperados en 30 días'),
  r(/^Lembrar (\d+) clientes$/,'Remind $1 customers','Recordar a $1 clientes'),r(/^Vence em (\d+) dias$/,'Due in $1 days','Vence en $1 días'),
  r(/^Liberado com a placa (.+)$/,'Unlocked with the $1 award','Liberada con la placa $1'),r(/^Libera com a placa (.+)$/,'Unlocks with the $1 award','Se libera con la placa $1'),r(/^Placa (\S+) conquistada$/,'$1 award earned','Placa $1 conseguida'),r(/^Placa (\S+)$/,'$1 award','Placa $1'),

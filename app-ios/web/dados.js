@@ -127,6 +127,9 @@ export async function paradas(uid){
  if(c.error||a.error)throw new Error('paradas')
  return{c:(c.data||[]).map(cobranca),a:(a.data||[]).filter(r=>r.currency==='BRL').map(r=>({id:String(r.id),n:limpa(r.buyer_name)||'Cliente',e:String(r.buyer_email||'').trim(),pid:/^[\da-f-]{36}$/i.test(r.product_id||'')?r.product_id:'',p:limpa(r.product_name)||'Produto',c:Number(r.amount_cents)||0,s:r.status,t:+new Date(r.created_at)}))}
 }
+// Excluir a conta: o servidor decide o que apaga e o que a lei manda guardar.
+export const contaInfo=()=>autorizado('/api/account/delete')
+export const excluiConta=()=>autorizado('/api/account/delete',{method:'POST',body:{confirm:'EXCLUIR'}})
 export async function cobrancaPaga(id){const{data,error}=await sb.from('custom_charges').select('status').eq('id',id).maybeSingle();if(error)throw error;return data?.status==='paid'}
 // Cotação do dia (ExchangeRate-API, gratuita, sem chave). Devolve quantos reais vale 1 euro e 1 dólar, ou null.
 export async function cambio(){try{const{status,dados}=await pede('https://open.er-api.com/v6/latest/BRL'),e=1/Number(dados?.rates?.EUR),u=1/Number(dados?.rates?.USD);return status===200&&e>1&&e<50&&u>1&&u<50?{EUR:e,USD:u,em:Date.now()}:null}catch{return null}}
