@@ -4,7 +4,7 @@ import { afterEach,describe,expect,it,vi } from 'vitest'
 import type { FinancialTransaction } from '../lib/dashboardFinance'
 import { buildLedger,ledgerCsv,revenueSeries,scheduleLabel,summarizeTransactions } from '../features/finance/financeSummary'
 // @ts-expect-error Server-side JavaScript is tested outside the frontend bundle.
-import { loadConnectedFinance } from '../../server/stripe/finance.js'
+import { loadConnectedFinance,upcomingOf } from '../../server/stripe/finance.js'
 
 const authState=vi.hoisted(()=>({user:{id:'seller-1'}}))
 vi.mock('../hooks/useAuth',()=>({useAuth:()=>authState}))
@@ -61,6 +61,20 @@ describe('saldo e repasses na Stripe (servidor)',()=>{
   expect(result).toMatchObject({connected:true,payoutsEnabled:true,balance:{available:[{amountCents:1500,currency:'BRL'}],pending:[{amountCents:700,currency:'BRL'}]},schedule:{interval:'daily',delayDays:2}})
   expect(result.payouts[0]).toEqual({id:'po_1',amountCents:900,currency:'BRL',status:'in_transit',automatic:true,createdAt:new Date(1760000000000).toISOString(),arrivalDate:new Date(1760086400000).toISOString(),failureMessage:null,destination:{bankName:'Banco',last4:'4821'}})
   expect(JSON.stringify(result)).not.toMatch(/routing|fingerprint|secret/)
+ })
+ it('soma por dia o que ainda vai ser liberado, sem expor o comprador',async()=>{
+  vi.stubEnv('STRIPE_SECRET_KEY','sk_live_fixture')
+  const day=Math.floor(Date.now()/864e5)*86400+2*86400,item=(over:object)=>({id:'txn',status:'pending',type:'charge',currency:'brl',net:1000,available_on:day,description:'Ana segredo',...over})
+  const list=vi.fn().mockResolvedValueOnce({has_more:true,data:[item({}),item({id:'txn_2',net:500}),item({type:'refund',net:-200})]}).mockResolvedValueOnce({has_more:false,data:[item({net:700,available_on:day+86400}),item({status:'available'}),item({type:'payout',net:-900}),item({available_on:day-10*86400}),item({currency:'usd',net:80})]})
+  const result=await loadConnectedFinance(database(connection),{id:'seller-1'},{...stripe(),balanceTransactions:{list}})
+  expect(result.upcoming).toEqual([{availableOn:new Date(day*1000).toISOString(),currency:'BRL',amountCents:1300,count:2},{availableOn:new Date(day*1000).toISOString(),currency:'USD',amountCents:80,count:1},{availableOn:new Date((day+86400)*1000).toISOString(),currency:'BRL',amountCents:700,count:1}])
+  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({starting_after:'txn'}),{stripeAccount:'acct_seller'})
+  expect(JSON.stringify(result)).not.toMatch(/segredo/)
+ })
+ it('mantém o saldo quando a Stripe não devolve as datas',async()=>{
+  vi.stubEnv('STRIPE_SECRET_KEY','sk_live_fixture');const warn=vi.spyOn(console,'warn').mockImplementation(()=>{})
+  const result=await loadConnectedFinance(database(connection),{id:'seller-1'},{...stripe(),balanceTransactions:{list:vi.fn().mockRejectedValue(new Error('fora'))}})
+  expect(result).toMatchObject({connected:true,upcoming:[],balance:{pending:[{amountCents:700}]}});expect(upcomingOf(null)).toEqual([]);warn.mockRestore()
  })
  it('responde sem conta conectada e recusa conta de outro vendedor',async()=>{
   vi.stubEnv('STRIPE_SECRET_KEY','sk_live_fixture')
