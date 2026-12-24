@@ -4,10 +4,19 @@ import SwiftUI
 import WidgetKit
 
 // 0 = escura, 1 = viva, 2 = luz
-func cores(_ vermelho: Bool) -> [Color] {
-    return vermelho
-        ? [Color(red: 0.24, green: 0.03, blue: 0.04), Color(red: 0.90, green: 0.21, blue: 0.23), Color(red: 1.0, green: 0.48, blue: 0.36)]
-        : [Color(red: 0.03, green: 0.07, blue: 0.72), Color(red: 0.17, green: 0.42, blue: 1.0), Color(red: 0.10, green: 0.71, blue: 1.0)]
+func cores(_ tema: String?) -> [Color] {
+    switch tema {
+    case "verm":
+        return [Color(red: 0.24, green: 0.03, blue: 0.04), Color(red: 0.90, green: 0.21, blue: 0.23), Color(red: 1.0, green: 0.48, blue: 0.36)]
+    case "violeta":
+        return [Color(red: 0.17, green: 0.05, blue: 0.53), Color(red: 0.50, green: 0.27, blue: 0.96), Color(red: 0.82, green: 0.55, blue: 1.0)]
+    case "ouro":
+        return [Color(red: 0.23, green: 0.15, blue: 0.03), Color(red: 0.70, green: 0.50, blue: 0.13), Color(red: 1.0, green: 0.82, blue: 0.48)]
+    case "titanio":
+        return [Color(red: 0.13, green: 0.15, blue: 0.18), Color(red: 0.44, green: 0.49, blue: 0.57), Color(red: 0.87, green: 0.91, blue: 0.95)]
+    default:
+        return [Color(red: 0.03, green: 0.07, blue: 0.72), Color(red: 0.17, green: 0.42, blue: 1.0), Color(red: 0.10, green: 0.71, blue: 1.0)]
+    }
 }
 
 let cinza = Color(white: 0.58)
@@ -111,7 +120,7 @@ struct Entrada: TimelineEntry {
         return deHoje && h.count == 12 ? h : Array(repeating: 0, count: 12)
     }
     var ultimas: [SphexResumo.Venda] { return resumo?.ultimas ?? [] }
-    var tom: [Color] { return cores(resumo?.tema == "verm") }
+    var tom: [Color] { return cores(resumo?.tema) }
 }
 
 struct Fonte: TimelineProvider {
@@ -664,7 +673,7 @@ struct Quanto: View {
 struct SphexIlha: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SphexAtividade.self) { ctx in
-            let tom = cores(ctx.attributes.vermelho)
+            let tom = cores(ctx.attributes.tema ?? (ctx.attributes.vermelho ? "verm" : "azul"))
             VStack(spacing: 13) {
                 HStack(spacing: 12) {
                     Selo(estado: ctx.state, tom: tom, lado: 28)
@@ -679,7 +688,7 @@ struct SphexIlha: Widget {
             .activityBackgroundTint(Color.black)
             .activitySystemActionForegroundColor(Color.white)
         } dynamicIsland: { ctx in
-            let tom = cores(ctx.attributes.vermelho)
+            let tom = cores(ctx.attributes.tema ?? (ctx.attributes.vermelho ? "verm" : "azul"))
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 10) {

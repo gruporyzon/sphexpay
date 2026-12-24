@@ -129,6 +129,13 @@ with open(os.path.join(APP, 'App.entitlements'), 'wb') as f:
     plistlib.dump({'aps-environment': 'production', 'keychain-access-groups': [TIME + '.br.com.sphexpay.app', GRUPO]}, f)
 shutil.copy(os.path.join(RAIZ, 'nativo', 'PrivacyInfo.xcprivacy'), os.path.join(APP, 'PrivacyInfo.xcprivacy'))
 
+# toques de venda: cada arquivo vai solto no app, onde o iPhone procura o som dos avisos
+sons = sorted(f for f in os.listdir(os.path.join(RAIZ, 'sons')) if f.endswith('.caf'))
+if len(sons) != 13:
+    sys.exit('Faltam toques em app-ios/sons (rode scripts/sons.py)')
+for f in sons:
+    shutil.copy(os.path.join(RAIZ, 'sons', f), os.path.join(APP, f))
+
 # 3. ícones e tela de abertura preta
 cat = os.path.join(APP, 'Assets.xcassets')
 info = {'author': 'xcode', 'version': 1}
@@ -173,5 +180,5 @@ grava(os.path.join(EXT, 'Assets.xcassets', 'Contents.json'), json.dumps({'info':
 if subprocess.run(['ruby', '-e', "require 'xcodeproj'"], stderr=subprocess.DEVNULL).returncode != 0:
     subprocess.run(['gem', 'install', '--user-install', '--no-document', 'xcodeproj'], check=True)
 subprocess.run(['ruby', os.path.join(RAIZ, 'scripts', 'projeto.rb'), os.path.join(IOS, 'App.xcodeproj'),
-                le('versao.txt').strip(), os.environ.get('NUMERO_BUILD', '1'), ' '.join(ALTERNATIVOS)], check=True)
+                le('versao.txt').strip(), os.environ.get('NUMERO_BUILD', '1'), ' '.join(ALTERNATIVOS), ' '.join(sons)], check=True)
 print('Projeto do iPhone pronto.')

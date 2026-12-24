@@ -1,6 +1,6 @@
 # Ajusta o projeto do Xcode: versão, ícones alternativos, permissões e a extensão SphexWidgets.
 require 'xcodeproj'
-caminho, versao, numero, icones = ARGV
+caminho, versao, numero, icones, sons = ARGV
 proj = Xcodeproj::Project.open(caminho)
 app = proj.targets.find { |t| t.name == 'App' } or abort('alvo App não encontrado')
 abort('extensão já existe') if proj.targets.any? { |t| t.name == 'SphexWidgets' }
@@ -20,6 +20,7 @@ app.build_configurations.each do |c|
 end
 pasta = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == 'App' } or abort('grupo App não encontrado')
 app.add_resources([pasta.new_reference('PrivacyInfo.xcprivacy')])
+app.add_resources(sons.split.map { |f| pasta.new_reference(f) })
 app.add_file_references([pasta.new_reference('Galeria.swift')])
 
 ext = proj.new_target(:app_extension, 'SphexWidgets', :ios, '16.2', nil, :swift)

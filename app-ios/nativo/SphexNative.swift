@@ -68,6 +68,22 @@ final class SphexAvisos: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
+// Toques próprios (sons/*.caf). Nome vazio ou desconhecido toca o som padrão do iPhone; "mudo" não toca nada.
+enum SphexToque {
+    static func arquivo(_ nome: String) -> String { return nome + ".caf" }
+
+    static func existe(_ nome: String) -> Bool {
+        return !nome.isEmpty && Bundle.main.url(forResource: nome, withExtension: "caf") != nil
+    }
+
+    static func som(_ nome: String?) -> UNNotificationSound? {
+        let n = nome ?? ""
+        if n == "mudo" { return nil }
+        guard existe(n) else { return UNNotificationSound.default }
+        return UNNotificationSound(named: UNNotificationSoundName(rawValue: arquivo(n)))
+    }
+}
+
 @objc(SphexNativePlugin)
 public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SphexNativePlugin"
@@ -296,11 +312,13 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let corre = abre && estado.tipo == "venda"
         if corre { estado.etapa = 0 }
         let primeiro = ActivityContent(state: estado, staleDate: nil, relevanceScore: 100)
+        let toque = d["som"] as? String ?? ""
+        let somIlha: AlertConfiguration.AlertSound = SphexToque.existe(toque) ? .named(SphexToque.arquivo(toque)) : .default
         for a in Activity<SphexAtividade>.activities {
             if abre {
                 let titulo = estado.titulo
                 let texto = estado.valor
-                await a.update(primeiro, alertConfiguration: AlertConfiguration(title: "\(titulo)", body: "\(texto)", sound: .default))
+                await a.update(primeiro, alertConfiguration: AlertConfiguration(title: "\(titulo)", body: "\(texto)", sound: somIlha))
             } else {
                 await a.update(primeiro)
             }
@@ -317,7 +335,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { call.resolve(["ok": false]); return }
         let d = call.getObject("dados") ?? [:]
         let conteudo = ActivityContent(state: estadoIlha(d), staleDate: nil)
-        let atributos = SphexAtividade(vermelho: call.getString("tema") == "verm", inicio: Date())
+        let atributos = SphexAtividade(vermelho: call.getString("tema") == "verm", tema: call.getString("tema"), inicio: Date())
         Task {
             for a in Activity<SphexAtividade>.activities { await a.end(nil, dismissalPolicy: .immediate) }
             do {
@@ -382,7 +400,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
         c.title = call.getString("titulo") ?? "SphexPay"
         c.subtitle = call.getString("selo") ?? ""
         c.body = call.getString("texto") ?? ""
-        c.sound = .default
+        c.sound = SphexToque.som(call.getString("som"))
         c.threadIdentifier = call.getString("grupo") ?? "vendas"
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil)) { erro in
             call.resolve(["ok": erro == nil])
@@ -427,7 +445,7 @@ public class SphexNativePlugin: CAPPlugin, CAPBridgedPlugin {
             c.title = d["titulo"] as? String ?? "Venda aprovada"
             c.subtitle = d["selo"] as? String ?? ""
             c.body = d["texto"] as? String ?? ""
-            c.sound = .default
+            c.sound = SphexToque.som(d["som"] as? String)
             c.threadIdentifier = grupo
             let gatilho = UNTimeIntervalNotificationTrigger(timeInterval: max(1, em), repeats: false)
             central.add(UNNotificationRequest(identifier: "\(grupo)-\(i)", content: c, trigger: gatilho))

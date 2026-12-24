@@ -1,5 +1,32 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Toques ¦ Sounds ¦ Tonos
+Som ¦ Sound ¦ Sonido
+Seu toque ¦ Your sound ¦ Tu tono
+Toque em um dos sons abaixo para usar o seu ¦ Tap one of the sounds below to use yours ¦ Toca uno de los sonidos de abajo para usar el tuyo
+Gavião ¦ Hawk ¦ Gavilán
+Cofre ¦ Vault ¦ Caja fuerte
+Moedas ¦ Coins ¦ Monedas
+Violeta ¦ Violet ¦ Violeta
+Cristal ¦ Crystal ¦ Cristal
+Duas notas limpas e um brilho no final ¦ Two clean notes with a shimmer at the end ¦ Dos notas limpias y un brillo al final
+Uma batida de asa que termina em metal ¦ A wingbeat that ends in metal ¦ Un aleteo que termina en metal
+O clique da trava e a porta pesada ¦ The click of the lock and the heavy door ¦ El clic del cierre y la puerta pesada
+Gira na mesa até parar ¦ It spins on the table until it stops ¦ Gira en la mesa hasta parar
+Um toque de vidro, leve e discreto ¦ A glass chime, light and discreet ¦ Un toque de cristal, leve y discreto
+Um grave de cinema, curto e pesado ¦ A cinematic low hit, short and heavy ¦ Un grave de cine, corto y pesado
+Venda comum ¦ Regular sale ¦ Venta normal
+Venda alta ¦ High sale ¦ Venta alta
+Venda alta a partir de ¦ High sale starts at ¦ Venta alta a partir de
+R$ 1 mil ¦ R$ 1K ¦ R$ 1 mil
+R$ 5 mil ¦ R$ 5K ¦ R$ 5 mil
+Um som só para esse momento ¦ A sound just for this moment ¦ Un sonido solo para ese momento
+Som padrão do iPhone ¦ Default iPhone sound ¦ Sonido del iPhone
+Sem toque próprio ¦ No custom sound ¦ Sin tono propio
+Ver como chega ¦ See how it arrives ¦ Ver cómo llega
+No modo silencioso, o iPhone só vibra. ¦ In silent mode, iPhone only vibrates. ¦ En modo silencio, el iPhone solo vibra.
+Teste do seu toque ¦ Testing your sound ¦ Prueba de tu tono
+É assim que o aviso de venda chega. ¦ This is how a sale alert arrives. ¦ Así llega el aviso de venta.
 Início ¦ Start ¦ Inicio
 5 mil ¦ 5K ¦ 5 mil
 50 mil ¦ 50K ¦ 50 mil
@@ -188,8 +215,6 @@ Meus dados ¦ My details ¦ Mis datos
 Segurança ¦ Security ¦ Seguridad
 Aplicativo ¦ App ¦ Aplicación
 Personalização ¦ Personalization ¦ Personalización
-Carteira azul ¦ Blue wallet ¦ Cartera azul
-Carteira vermelha ¦ Red wallet ¦ Cartera roja
 Idioma ¦ Language ¦ Idioma
 Widgets ¦ Widgets ¦ Widgets
 Ajuda ¦ Help ¦ Ayuda

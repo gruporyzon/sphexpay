@@ -18,5 +18,7 @@ struct SphexAtividade: ActivityAttributes {
         var idioma: String?
     }
     var vermelho: Bool
+    // azul, verm, violeta, ouro ou titanio; opcional para ler uma ilha criada por versão anterior
+    var tema: String?
     var inicio: Date
 }
