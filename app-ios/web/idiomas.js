@@ -2,19 +2,21 @@
 const LINHAS=`
 Toques ¦ Sounds ¦ Tonos
 Som ¦ Sound ¦ Sonido
+Pim ¦ Ping ¦ Pim
+Queda ¦ Drop ¦ Caída
+Giro ¦ Spin ¦ Giro
+Caixa ¦ Register ¦ Caja
+Chuva ¦ Shower ¦ Lluvia
+Pim-pim ¦ Ping-ping ¦ Pim-pim
+Uma moeda, limpa e curta ¦ One coin, clean and short ¦ Una moneda, limpia y corta
+Cai, quica e para ¦ It drops, bounces and settles ¦ Cae, rebota y se detiene
+A moeda gira até deitar ¦ The coin spins until it lies flat ¦ La moneda gira hasta quedar plana
+O tlim da registradora ¦ The ching of the cash register ¦ El tilín de la caja registradora
+Um punhado de moedas caindo ¦ A handful of falling coins ¦ Un puñado de monedas cayendo
+Duas moedas, uma mais alta ¦ Two coins, one higher ¦ Dos monedas, una más aguda
 Seu toque ¦ Your sound ¦ Tu tono
 Toque em um dos sons abaixo para usar o seu ¦ Tap one of the sounds below to use yours ¦ Toca uno de los sonidos de abajo para usar el tuyo
-Gavião ¦ Hawk ¦ Gavilán
-Cofre ¦ Vault ¦ Caja fuerte
-Moedas ¦ Coins ¦ Monedas
 Violeta ¦ Violet ¦ Violeta
-Cristal ¦ Crystal ¦ Cristal
-Duas notas limpas e um brilho no final ¦ Two clean notes with a shimmer at the end ¦ Dos notas limpias y un brillo al final
-Uma batida de asa que termina em metal ¦ A wingbeat that ends in metal ¦ Un aleteo que termina en metal
-O clique da trava e a porta pesada ¦ The click of the lock and the heavy door ¦ El clic del cierre y la puerta pesada
-Gira na mesa até parar ¦ It spins on the table until it stops ¦ Gira en la mesa hasta parar
-Um toque de vidro, leve e discreto ¦ A glass chime, light and discreet ¦ Un toque de cristal, leve y discreto
-Um grave de cinema, curto e pesado ¦ A cinematic low hit, short and heavy ¦ Un grave de cine, corto y pesado
 Venda comum ¦ Regular sale ¦ Venta normal
 Venda alta ¦ High sale ¦ Venta alta
 Venda alta a partir de ¦ High sale starts at ¦ Venta alta a partir de

@@ -1,4 +1,4 @@
-// Toques de venda: sons próprios do SphexPay (gerados por scripts/sons.py). Cada um tem a versão comum e a da venda alta.
+// Toques de venda: moedas, caixa e sininhos (montados por scripts/sons.py). Cada um tem a versão comum e a da venda alta.
 import ONDAS from './toques-ondas.js'
 import sphex from './sons/sphex.mp3'
 import sphexA from './sons/sphex-alta.mp3'
@@ -15,7 +15,8 @@ import blackA from './sons/black-alta.mp3'
 import placa from './sons/placa.mp3'
 
 const ARQ={sphex,'sphex-alta':sphexA,gaviao,'gaviao-alta':gaviaoA,cofre,'cofre-alta':cofreA,moeda,'moeda-alta':moedaA,cristal,'cristal-alta':cristalA,black,'black-alta':blackA,placa}
-export const TOQUES={sphex:['Sphex','Duas notas limpas e um brilho no final'],gaviao:['Gavião','Uma batida de asa que termina em metal'],cofre:['Cofre','O clique da trava e a porta pesada'],moeda:['Moedas','Gira na mesa até parar'],cristal:['Cristal','Um toque de vidro, leve e discreto'],black:['Black','Um grave de cinema, curto e pesado']}
+// O código (primeiro nome) é o que o banco e o servidor conhecem; o que aparece na tela é o nome ao lado.
+export const TOQUES={sphex:['Pim','Uma moeda, limpa e curta'],moeda:['Queda','Cai, quica e para'],gaviao:['Giro','A moeda gira até deitar'],cofre:['Caixa','O tlim da registradora'],cristal:['Chuva','Um punhado de moedas caindo'],black:['Pim-pim','Duas moedas, uma mais alta']}
 export const ALTAS=[10000,30000,50000,100000,500000]
 export const duracao=k=>ONDAS[k]?.d||0
 /** Som do aviso de uma venda. Vazio = som padrão do iPhone. */
