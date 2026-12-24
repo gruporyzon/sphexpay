@@ -9,6 +9,8 @@ import cBlack from './img/sphex-black.webp'
 import cGold from './img/sphex-gold.webp'
 import cRed from './img/sphex-red.webp'
 import cBlue from './img/sphex-blue.webp'
+import gav from './img/gaviao.webp'
 import marca from './img/marca.png'
 export const IM={'10k':p10,'100k':p100,'500k':p500,'1m':p1m,'5m-plus':p5m,m:marca}
+export const GAVIAO=gav
 export const CARTAO={eclipse:cEclipse,platinum:cPlatinum,black:cBlack,gold:cGold,red:cRed,blue:cBlue}

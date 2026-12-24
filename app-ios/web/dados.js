@@ -109,6 +109,25 @@ export async function retoma(){
 // Cartões (só a arte) guardados na conta: aparecem em qualquer iPhone em que ela entrar.
 export async function cartoesLe(uid){const{data,error}=await sb.from('app_wallet_cards').select('cards').eq('user_id',uid).maybeSingle();if(error)throw error;return data?data.cards:null}
 export async function cartoesGrava(uid,cards){const{error}=await sb.from('app_wallet_cards').upsert({user_id:uid,cards,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error}
+// Vendas pagas de um ano inteiro, só com o que a retrospectiva usa.
+export async function vendasAno(uid,ano){
+ const l=[]
+ for(let de=0;;de+=1000){
+  const{data,error}=await sb.from('payment_transactions').select('transaction_id,product_name,product_name_snapshot,payment_method,amount_cents,currency,financial_at').eq('user_id',uid).eq('currency','BRL').eq('status','approved').gte('financial_at',new Date(ano,0,1).toISOString()).lt('financial_at',new Date(ano+1,0,1).toISOString()).order('financial_at').order('transaction_id').range(de,de+999)
+  if(error)throw new Error('ano')
+  l.push(...data.map(r=>venda({...r,status:'approved'})).map(v=>({t:v.t,c:v.c,p:v.p,m:v.m})))
+  if(data.length<1000)return l
+ }
+}
+// Recuperar vendas: cobranças do vendedor e compras que não terminaram (só contas em produção, como nos relatórios).
+const cobranca=r=>({id:String(r.id),n:limpa(r.customer_name)||'Cliente',e:String(r.customer_email||'').trim(),p:limpa(r.description),c:Number(r.amount_cents)||0,s:r.status,ate:String(r.due_date||''),url:/^https:\/\//.test(r.hosted_url||'')?r.hosted_url:'',t:+new Date(r.created_at),pago:r.paid_at?+new Date(r.paid_at):0})
+const COB='id,customer_name,customer_email,description,amount_cents,status,due_date,hosted_url,created_at,paid_at'
+export async function paradas(uid){
+ const[c,a]=await Promise.all([sb.from('custom_charges').select(COB).eq('seller_id',uid).eq('stripe_mode','live').in('status',['open','paid']).order('created_at',{ascending:false}).limit(300),sb.rpc('my_abandoned_checkouts')])
+ if(c.error||a.error)throw new Error('paradas')
+ return{c:(c.data||[]).map(cobranca),a:(a.data||[]).filter(r=>r.currency==='BRL').map(r=>({id:String(r.id),n:limpa(r.buyer_name)||'Cliente',e:String(r.buyer_email||'').trim(),pid:/^[\da-f-]{36}$/i.test(r.product_id||'')?r.product_id:'',p:limpa(r.product_name)||'Produto',c:Number(r.amount_cents)||0,s:r.status,t:+new Date(r.created_at)}))}
+}
+export async function cobrancaPaga(id){const{data,error}=await sb.from('custom_charges').select('status').eq('id',id).maybeSingle();if(error)throw error;return data?.status==='paid'}
 // Cotação do dia (ExchangeRate-API, gratuita, sem chave). Devolve quantos reais vale 1 euro e 1 dólar, ou null.
 export async function cambio(){try{const{status,dados}=await pede('https://open.er-api.com/v6/latest/BRL'),e=1/Number(dados?.rates?.EUR),u=1/Number(dados?.rates?.USD);return status===200&&e>1&&e<50&&u>1&&u<50?{EUR:e,USD:u,em:Date.now()}:null}catch{return null}}
 // O servidor já manda as mensagens do dia para o iPhone? Se sim, o app não programa as dele, para não chegar em dobro.
