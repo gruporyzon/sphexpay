@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest'
 // @ts-expect-error Server-only module.
-const {sendIosToUser,apnsConfiguration,saleSound}=await import('../../server/push/apns.js')
+const {sendIosToUser,apnsConfiguration,saleSound,isQuiet}=await import('../../server/push/apns.js')
 // @ts-expect-error Server-only module.
 const {buildIosSummary}=await import('../../server/push/ios-summary.js')
 afterEach(()=>vi.unstubAllEnvs())
@@ -19,6 +19,18 @@ describe('APNs: delivery restricted to registered seller devices',()=>{
   const args={client,userId:'seller',eventId:'sale:1',title:'Venda aprovada no Pix',body:'Valor: R$ 10,00',config:{},deliver:delivered}
   expect(await sendIosToUser(args)).toMatchObject({sent:1});expect(await sendIosToUser(args)).toMatchObject({sent:0});expect(eq).toHaveBeenCalledWith('user_id','seller')
   expect(delivered).toHaveBeenCalledTimes(1)
+ })
+})
+describe('modo foco',()=>{
+ const as=(h:number)=>new Date(Date.UTC(2026,11,24,h,30))
+ it('vale da hora de início até a de fim, também quando passa da meia-noite',()=>{
+  const noite={quiet_from_utc:1,quiet_to_utc:10},vira={quiet_from_utc:22,quiet_to_utc:6}
+  expect([0,1,9,10].map(h=>isQuiet(noite,as(h)))).toEqual([false,true,true,false])
+  expect([21,22,0,5,6].map(h=>isQuiet(vira,as(h)))).toEqual([false,true,true,true,false])
+ })
+ it('fica desligado sem as duas horas',()=>{
+  expect(isQuiet({},as(3))).toBe(false);expect(isQuiet({quiet_from_utc:null,quiet_to_utc:null},as(3))).toBe(false)
+  expect(isQuiet({quiet_from_utc:3},as(3))).toBe(false);expect(isQuiet({quiet_from_utc:3,quiet_to_utc:3},as(3))).toBe(false)
  })
 })
 describe('toque do aviso de venda',()=>{

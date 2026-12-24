@@ -30,6 +30,13 @@ export function saleSound(device,sale){
  const high=String(sale.currency||'').toUpperCase()==='BRL'&&Number.isSafeInteger(limit)&&limit>0&&amount>=limit
  return device.sale_sound+(high?'-alta':'')+'.caf'
 }
+// Modo foco do aparelho, em horas UTC: a venda chega do mesmo jeito, só que sem som.
+export function isQuiet(device,now=new Date()){
+ const from=device?.quiet_from_utc,to=device?.quiet_to_utc
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from===to)return false
+ const hour=now.getUTCHours()
+ return from<to?hour>=from&&hour<to:hour>=from||hour<to
+}
 export async function deliverApns(device,message,cfg){
  const host=device.environment==='sandbox'||device.environment==='development'?'https://api.sandbox.push.apple.com':'https://api.push.apple.com'
  return new Promise(resolve=>{
@@ -41,7 +48,7 @@ export async function deliverApns(device,message,cfg){
    req=session.request({':method':'POST',':path':'/3/device/'+device.token,authorization:'bearer '+jwt(cfg),'apns-topic':TOPIC,'apns-push-type':'alert','apns-priority':'10','apns-collapse-id':hash(message.eventId),'apns-expiration':String(Math.floor(Date.now()/1000)+3600),'content-type':'application/json'})
    req.on('response',headers=>{status=Number(headers[':status'])||0})
    req.on('error',finish);req.on('end',finish);req.on('data',()=>{})
-   req.end(JSON.stringify({aps:{alert:{title:message.title,body:message.body},sound:message.sound||'default'},eventId:message.eventId,kind:message.kind||'sale'}))
+   req.end(JSON.stringify({aps:{alert:{title:message.title,body:message.body},...(message.quiet?{'interruption-level':'passive'}:{sound:message.sound||'default'})},eventId:message.eventId,kind:message.kind||'sale'}))
   }catch{finish()}
  })
 }
@@ -54,7 +61,7 @@ export async function sendIosToUser({client,userId,eventId,title,body,kind,sale,
   const {error:claim}=await client.from('ios_push_delivery_log').insert(record)
   if(claim){if(claim.code==='23505')return false;throw new Error('IOS_DELIVERY_LOG_FAILED')}
   let status=0
-  try{status=await deliver(device,{eventId,title,body,kind,sound:saleSound(device,sale)},config)}catch{}
+  try{status=await deliver(device,{eventId,title,body,kind,sound:saleSound(device,sale),quiet:isQuiet(device)},config)}catch{}
   if(status===200){await client.from('ios_push_delivery_log').update({status:'delivered'}).match(record);return true}
   // Allow a future retry after temporary errors; never delete a device on an auth/config failure.
   await client.from('ios_push_delivery_log').delete().match(record)
