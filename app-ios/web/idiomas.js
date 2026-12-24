@@ -2,8 +2,8 @@
 const LINHAS=`
 Outros cartões ¦ Other cards ¦ Otras tarjetas
 Adicione a arte dos cartões que você usa. ¦ Add the artwork of the cards you use. ¦ Añada el diseño de las tarjetas que usa.
-Nome no cartão ¦ Name on card ¦ Nombre en la tarjeta
-Como quer que apareça ¦ How it should appear ¦ Cómo quiere que aparezca
+Titular do cartão ¦ Cardholder ¦ Titular de la tarjeta
+Aparece nos detalhes do cartão ¦ Shown in the card details ¦ Aparece en los detalles de la tarjeta
 Adicionar à Carteira ¦ Add to Wallet ¦ Añadir a Wallet
 Cartão na Carteira ¦ Card in Wallet ¦ Tarjeta en Wallet
 Preparando… ¦ Preparing… ¦ Preparando…
