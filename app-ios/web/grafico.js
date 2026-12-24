@@ -1,5 +1,5 @@
 // Gráfico de duas linhas (período atual × anterior), com transição suave, trecho em andamento pontilhado e leitura com o dedo.
-const N=121,ESQ=46,DIR=8,TOPO=12,BASE=26
+const N=121,DIR=5,TOPO=12,BASE=26
 // Curva que passa pelos pontos sem criar picos nem valores negativos que não existem.
 export const curva=(v,n=N)=>{
  const k=v.length;if(k<2)return Array(n).fill(v[0]||0)
@@ -17,6 +17,8 @@ export function grafico(el,o){
   const q=s=>el.querySelector(s);g=el._g={rc:q('clipPath rect'),ar:q('.ar'),an:q('.an'),at:q('.at0'),pt:q('.pt'),bo:q('.bo0'),gd:q('.gd'),cs:q('.cs'),lu:q('.lu'),dc:q('.dc'),e:null};leitura(el,g)
  }
  g.o=o;const chave=JSON.stringify([w,h,o.v,o.ant,o.fim,o.max,o.y,o.x,o.pontos]);if(g.chave===chave)return;const novo=g.chave!==undefined&&g.w===w&&g.h===h;g.chave=chave;g.w=w;g.h=h
+ // o texto do eixo encosta na margem esquerda e a linha termina na direita: o desenho preenche a largura toda
+ g.gd.innerHTML=o.y.map(t=>`<text>${t}</text>`).join('');const ESQ=g.q=Math.ceil(Math.max(16,...[...g.gd.children].map(e=>e.getComputedTextLength()||0)))+9
  const X=f=>ESQ+f*(w-ESQ-DIR),Y=f=>TOPO+(1-f)*(h-TOPO-BASE);g.X=X;g.Y=Y
  g.gd.innerHTML=o.y.map((t,i)=>`<path d="M${ESQ} ${Y(i/3)}H${w-DIR}"/><text x="${ESQ-9}" y="${Y(i/3)+4}" text-anchor="end">${t}</text>`).join('')+o.x.map((t,i)=>`<text x="${i===0?Math.max(0,X(t[0])-18):X(t[0])}" y="${h-4}" text-anchor="${i===0?'start':t[0]>.97?'end':'middle'}">${t[1]}</text>`).join('')
  // poucas vendas: um ponto de luz para cada uma, na hora certa, em vez de uma linha que sobe e desce
@@ -37,7 +39,7 @@ const pinta=(g,e)=>{
 }
 const solta=(el,g)=>{el.classList.remove('le');g.j=null}
 const leitura=(el,g)=>{
- const vai=e=>{const o=g.o,n=o.v.length-1,r=el.getBoundingClientRect(),j=Math.max(0,Math.min(n,Math.round((e.clientX-r.left-ESQ)/(g.w-ESQ-DIR)*n)));if(j===g.j)return;g.j=j;const x=g.X(n?j/n:0),[p,a,b]=g.cs.children,tem=j<=o.fim;p.setAttribute('d',`M${x} ${TOPO-4}V${g.Y(0)}`);a.setAttribute('cx',x);a.setAttribute('cy',g.Y(o.ant[j]/o.max));b.setAttribute('cx',x);b.setAttribute('cy',g.Y((tem?o.v[j]:0)/o.max));b.style.display=tem?'':'none'
+ const vai=e=>{const o=g.o,n=o.v.length-1,r=el.getBoundingClientRect(),j=Math.max(0,Math.min(n,Math.round((e.clientX-r.left-g.q)/(g.w-g.q-DIR)*n)));if(j===g.j)return;g.j=j;const x=g.X(n?j/n:0),[p,a,b]=g.cs.children,tem=j<=o.fim;p.setAttribute('d',`M${x} ${TOPO-4}V${g.Y(0)}`);a.setAttribute('cx',x);a.setAttribute('cy',g.Y(o.ant[j]/o.max));b.setAttribute('cx',x);b.setAttribute('cy',g.Y((tem?o.v[j]:0)/o.max));b.style.display=tem?'':'none'
   g.dc.innerHTML=o.dica(j,tem);el.classList.add('le');const l=g.dc.offsetWidth/2;g.dc.style.left=Math.max(l,Math.min(g.w-l,x))+'px';o.toque?.()}
  let ini=null
  el.addEventListener('pointerdown',e=>{ini=e;vai(e)})

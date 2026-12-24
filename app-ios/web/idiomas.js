@@ -1,5 +1,21 @@
 // Textos que só existem no app do iPhone. Mesmo formato de src/shared/i18n/textos.js: português ¦ inglês ¦ espanhol.
 const LINHAS=`
+Pronto para conhecer ¦ Ready to meet ¦ Listo para conocer
+o melhor gateway ¦ the best gateway ¦ la mejor pasarela
+O app que acompanha cada venda ¦ The app that follows every sale ¦ La app que sigue cada venta
+e cuida do seu dinheiro. ¦ and takes care of your money. ¦ y cuida tu dinero.
+Voltar para a primeira tela ¦ Back to the first screen ¦ Volver a la primera pantalla
+Próximo recebimento ¦ Next payment ¦ Próximo cobro
+Próximos recebimentos ¦ Coming up ¦ Próximos cobros
+Pronto para o próximo recebimento ¦ Ready for the next payment ¦ Listo para el próximo cobro
+Nos próximos 7 dias ¦ Next 7 days ¦ Próximos 7 días
+Nada a receber por enquanto. A próxima venda aparece aqui. ¦ Nothing coming in for now. Your next sale shows up here. ¦ Nada por recibir por ahora. La próxima venta aparece aquí.
+Depósito ¦ Deposit ¦ Depósito
+Em liberação ¦ Being released ¦ En liberación
+A data aparece assim que confirmar ¦ The date shows up once confirmed ¦ La fecha aparece al confirmarse
+Conta e prazos ¦ Account and timing ¦ Cuenta y plazos
+próximo hoje ¦ next today ¦ próximo hoy
+próximo amanhã ¦ next tomorrow ¦ próximo mañana
 Sua semana na Sphex ¦ Your week at Sphex ¦ Tu semana en Sphex
 Veja o melhor dia e o campeão ¦ See the best day and the top product ¦ Mira el mejor día y el campeón
 Sua semana ¦ Your week ¦ Tu semana
@@ -21,7 +37,7 @@ Reembolso ¦ Refund ¦ Reembolso
 Contas ¦ Accounts ¦ Cuentas
 Escolha por onde você recebe. ¦ Choose where you get paid. ¦ Elige por dónde cobras.
 Você pede o saque quando quiser ¦ You request withdrawals whenever you want ¦ Pides el retiro cuando quieras
-O repasse vai sozinho para o banco ¦ Payouts go to your bank automatically ¦ El dinero va solo a tu banco
+O dinheiro vai sozinho para o banco ¦ The money goes to your bank automatically ¦ El dinero va solo a tu banco
 Em breve ¦ Coming soon ¦ Próximamente
 A AbacatePay aparece aqui assim que a integração for ligada. ¦ AbacatePay will be available here once the integration is on. ¦ AbacatePay estará disponible aquí cuando se active la integración.
 Recorde do dia ¦ Daily record ¦ Récord del día
@@ -229,7 +245,7 @@ Premiações ¦ Awards ¦ Premios
 Ilha Dinâmica ¦ Dynamic Island ¦ Dynamic Island
 Pela cotação de hoje ¦ At today's rate ¦ Con la cotización de hoy
 Disponível pela cotação ¦ Available at today's rate ¦ Disponible según cotización
-Disponível para repasse ¦ Available for payout ¦ Disponible para transferir
+Disponível para receber ¦ Available to receive ¦ Disponible para recibir
 Disponível para sacar ¦ Available to withdraw ¦ Disponible para retirar
 Faturamento ¦ Revenue ¦ Facturación
 Taxa ¦ Fee ¦ Tarifa
@@ -245,7 +261,7 @@ Ver relatório ¦ See report ¦ Ver informe
 Boa noite! ¦ Good evening! ¦ ¡Buenas noches!
 Boa tarde! ¦ Good afternoon! ¦ ¡Buenas tardes!
 Bom dia! ¦ Good morning! ¦ ¡Buenos días!
-Próximo repasse ¦ Next payout ¦ Próxima transferencia
+Próximo depósito ¦ Next deposit ¦ Próximo depósito
 Pendentes ¦ Pending ¦ Pendientes
 Últimas vendas ¦ Latest sales ¦ Últimas ventas
 Última venda ¦ Last sale ¦ Última venta
@@ -377,7 +393,7 @@ Libera nesta semana ¦ Released this week ¦ Se libera esta semana
 Liberação por dia ¦ Release by day ¦ Liberación por día
 Nada para liberar nesta semana. ¦ Nothing to release this week. ¦ Nada por liberar esta semana.
 Toque em um dia marcado ¦ Tap a marked day ¦ Toca un día marcado
-Nenhum repasse neste mês ¦ No payouts this month ¦ Ninguna transferencia este mes
+Nenhum recebimento neste mês ¦ Nothing coming in this month ¦ Ningún cobro este mes
 Ficam na sua conta e aparecem no app e no site. O da frente é o primeiro. ¦ They live in your account and show in the app and on the website. The front one is the first. ¦ Quedan en tu cuenta y aparecen en la app y en el sitio. La del frente es la primera.
 Use só a arte do cartão, sem número nem código de segurança. As imagens não mostram saldo do banco. ¦ Use only the card's artwork, with no number or security code. The images don't show a bank balance. ¦ Usa solo el diseño de la tarjeta, sin número ni código de seguridad. Las imágenes no muestran saldo del banco.
 Cartão adicionado ¦ Card added ¦ Tarjeta añadida
@@ -387,7 +403,7 @@ Tirar este cartão? Ele sai do app e do site. ¦ Remove this card? It leaves the
 Tirar cartão ¦ Remove card ¦ Quitar tarjeta
 Manter ¦ Keep ¦ Mantener
 Não deu para guardar os cartões agora. Confira a internet e adicione de novo. ¦ Could not save the cards now. Check your connection and add them again. ¦ No se pudieron guardar las tarjetas ahora. Revisa tu conexión y añádelas de nuevo.
-Repasses ¦ Payouts ¦ Transferencias
+Recebimentos ¦ Incoming payments ¦ Cobros
 Repasse para o banco ¦ Payout to the bank ¦ Transferencia al banco
 Nenhum programado ¦ None scheduled ¦ Ninguna programada
 Chega em ¦ Arrives on ¦ Llega el
@@ -397,9 +413,9 @@ Todo mês ¦ Every month ¦ Cada mes
 Manual, pela Stripe ¦ Manual, through Stripe ¦ Manual, por Stripe
 Pela Stripe ¦ Through Stripe ¦ Por Stripe
 Valor em reais ¦ Amount in reais ¦ Valor en reales
-O repasse é automático. Não precisa pedir saque. ¦ Payouts are automatic. No need to request them. ¦ La transferencia es automática. No hace falta pedir retiro.
-O repasse é automático. Não precisa pedir saque. Ambiente de teste. ¦ Payouts are automatic. No need to request them. Test mode. ¦ La transferencia es automática. No hace falta pedir retiro. Modo de prueba.
-A Stripe ainda não liberou repasses. Conclua a verificação no site. ¦ Stripe has not enabled payouts yet. Finish verification on the website. ¦ Stripe aún no habilitó transferencias. Completa la verificación en el sitio.
+O depósito é automático. Não precisa pedir saque. ¦ Deposits are automatic. No need to request them. ¦ El depósito es automático. No hace falta pedir retiro.
+O depósito é automático. Não precisa pedir saque. Ambiente de teste. ¦ Deposits are automatic. No need to request them. Test mode. ¦ El depósito es automático. No hace falta pedir retiro. Entorno de prueba.
+A Stripe ainda não liberou depósitos. Conclua a verificação no site. ¦ Stripe has not enabled payouts yet. Finish verification on the website. ¦ Stripe aún no habilitó transferencias. Completa la verificación en el sitio.
 Entendi ¦ Got it ¦ Entendido
 Ative seus recebimentos ¦ Turn on your payments ¦ Activa tus cobros
 Conecte sua conta de pagamentos no site para as vendas caírem no seu banco. ¦ Connect your payment account on the website so sales reach your bank. ¦ Conecta tu cuenta de pagos en el sitio para que las ventas lleguen a tu banco.
@@ -410,7 +426,7 @@ A caminho ¦ On its way ¦ En camino
 Falhou ¦ Failed ¦ Falló
 Cancelado ¦ Canceled ¦ Cancelada
 Moeda ¦ Currency ¦ Moneda
-Cotação da ExchangeRate-API. Repasses e cobranças seguem em reais. ¦ Rate from ExchangeRate-API. Payouts and charges stay in reais. ¦ Cotización de ExchangeRate-API. Transferencias y cobros siguen en reales.
+Cotação da ExchangeRate-API. Recebimentos e cobranças seguem em reais. ¦ Rate from ExchangeRate-API. Payouts and charges stay in reais. ¦ Cotización de ExchangeRate-API. Transferencias y cobros siguen en reales.
 Buscando a cotação de hoje… ¦ Getting today's rate… ¦ Buscando la cotización de hoy…
 Não deu para buscar a cotação agora. Confira a internet e tente de novo. ¦ Could not get the rate now. Check your connection and try again. ¦ No se pudo buscar la cotización ahora. Revisa tu conexión e intenta de nuevo.
 Período ¦ Period ¦ Período
@@ -420,7 +436,7 @@ Toque na foto para abrir segurança, temas e widgets. ¦ Tap the photo to open s
 Pular ¦ Skip ¦ Saltar
 Próximo ¦ Next ¦ Siguiente
 Sua carteira ¦ Your wallet ¦ Tu cartera
-O saldo disponível, sempre à vista. Toque nela para ver repasses e extrato. O olho esconde os valores. ¦ Your available balance, always in sight. Tap it to see payouts and statement. The eye hides the amounts. ¦ El saldo disponible, siempre a la vista. Tócala para ver transferencias y extracto. El ojo oculta los valores.
+O saldo disponível, sempre à vista. Toque nela para ver recebimentos e extrato. O olho esconde os valores. ¦ Your available balance, always in sight. Tap it to see payouts and statement. The eye hides the amounts. ¦ El saldo disponible, siempre a la vista. Tócala para ver transferencias y extracto. El ojo oculta los valores.
 Seu resultado ¦ Your results ¦ Tu resultado
 Faturamento e líquido da semana. Desça para ver o gráfico e as conexões. Seus cartões ficam no Financeiro. ¦ The week's revenue and net. Scroll down for the chart and connections. Your cards are in Finance. ¦ Facturación y neto de la semana. Baja para ver el gráfico y las conexiones. Tus tarjetas están en Finanzas.
 Tudo em cinco toques ¦ Everything in five taps ¦ Todo en cinco toques
@@ -433,8 +449,8 @@ Enviando seu dinheiro ¦ Sending your money ¦ Enviando tu dinero
 Conta principal •••• 4821 ¦ Main account •••• 4821 ¦ Cuenta principal •••• 4821
 Você ainda não tem saldo disponível para sacar. ¦ You don't have available balance to withdraw yet. ¦ Aún no tienes saldo disponible para retirar.
 O saque pelo checkout SphexPay ainda não está ligado para a sua conta. Para ver como funciona, comece a Apresentação. ¦ Withdrawals through the SphexPay checkout are not enabled for your account yet. To see how it works, start the Presentation. ¦ El retiro por el checkout SphexPay aún no está activado para tu cuenta. Para ver cómo funciona, inicia la Presentación.
-Cada venda entra em A receber e passa para Disponível no prazo da sua conta de pagamentos. A Agenda mostra os repasses programados. ¦ Each sale goes to Incoming and becomes Available within your payment account's timing. The Schedule shows planned payouts. ¦ Cada venta entra en Por recibir y pasa a Disponible en el plazo de tu cuenta de pagos. La Agenda muestra las transferencias programadas.
-Recebendo pela Stripe, não: o saldo vai sozinho para a sua conta bancária, na agenda de repasses. Pelo checkout SphexPay, você pede o saque em Financeiro, quando ele estiver ligado na sua conta. ¦ With Stripe, no: the balance goes to your bank account by itself, on the payout schedule. With the SphexPay checkout, you request it in Finance, once it is enabled for your account. ¦ Con Stripe, no: el saldo va solo a tu cuenta bancaria, según la agenda. Con el checkout SphexPay, pides el retiro en Finanzas, cuando esté activado en tu cuenta.
+Cada venda entra em A receber e passa para Disponível no prazo da sua conta de pagamentos. Em Recebimentos você vê quanto entra e em quantos dias. ¦ Each sale goes to Incoming and becomes Available within your payment account's timing. Incoming payments shows how much arrives and in how many days. ¦ Cada venta entra en Por recibir y pasa a Disponible en el plazo de tu cuenta de pagos. En Cobros ves cuánto entra y en cuántos días.
+Recebendo pela Stripe, não: o saldo vai sozinho para a sua conta bancária, na agenda da Stripe. Pelo checkout SphexPay, você pede o saque em Financeiro, quando ele estiver ligado na sua conta. ¦ With Stripe, no: the balance goes to your bank account by itself, on the payout schedule. With the SphexPay checkout, you request it in Finance, once it is enabled for your account. ¦ Con Stripe, no: el saldo va solo a tu cuenta bancaria, según la agenda. Con el checkout SphexPay, pides el retiro en Finanzas, cuando esté activado en tu cuenta.
 As placas seguem o total vendido e aprovado. A tela Premiações mostra quanto falta para a próxima. ¦ Awards follow your total approved sales. The Awards screen shows how much is left for the next one. ¦ Las placas siguen el total vendido y aprobado. La pantalla Premios muestra cuánto falta para la próxima.
 Conquistada ¦ Earned ¦ Conseguida
 Bloqueada ¦ Locked ¦ Bloqueada
@@ -444,7 +460,7 @@ Outros ¦ Others ¦ Otros
 Produto ¦ Product ¦ Producto
 Nenhum produto vendido neste período. ¦ No products sold in this period. ¦ Ningún producto vendido en este período.
 Sua primeira venda aparece aqui na hora. ¦ Your first sale shows up here right away. ¦ Tu primera venta aparece aquí al instante.
-Vendas e repasses aparecem aqui. ¦ Sales and payouts show up here. ¦ Ventas y transferencias aparecen aquí.
+Vendas e recebimentos aparecem aqui. ¦ Sales and payouts show up here. ¦ Ventas y transferencias aparecen aquí.
 As conexões acendem na primeira venda. ¦ Connections light up on the first sale. ¦ Las conexiones se encienden con la primera venta.
 Primeiras vendas do período ¦ First sales of the period ¦ Primeras ventas del período
 Nenhuma venda neste período ¦ No sales in this period ¦ Ninguna venta en este período
@@ -553,6 +569,7 @@ export const regrasApp=dic=>{const t=(k,l)=>dic[k]?.[l]??k,dois=(l,f)=>(...a)=>f
  r(/^(Enviado ao banco|A caminho|Concluído|Programado|Falhou|Cancelado) · (.+)$/,...par((l,a,d)=>(a==='Enviado ao banco'?en(l)?'Sent to the bank':'Enviado al banco':t(a,l))+' · '+t(d,l))),
  r(/^(.+) · (Hoje|Ontem)$/,...par((l,p,d)=>p+' · '+t(d,l))),
  r(/^Você sacou (.+)\. Está a caminho: (.+)$/,...par((l,v,c)=>en(l)?`You withdrew ${v}. On its way: ${t(c,l)}`:`Retiraste ${v}. En camino: ${t(c,l)}`)),
+ r(/^Em (\d+) dias$/,'In $1 days','En $1 días'),r(/^próximo em (\d+) dias$/,'next in $1 days','próximo en $1 días'),
  r(/^(\d+) dias$/,'$1 days','$1 días'),r(/^1 dia$/,'1 day','1 día'),r(/^(\d+) meses$/,'$1 months','$1 meses'),r(/^(\d+) anos$/,'$1 years','$1 años'),r(/^(\d+) de (\d+)$/,'$1 of $2','$1 de $2'),
  r(/^(\d+) (repasse|repasses)$/,...par((l,n,p)=>n+(en(l)?p==='repasse'?' payout':' payouts':p==='repasse'?' transferencia':' transferencias'))),
  r(/^R\$ (.+) em vendas aprovadas$/,...par((l,v)=>'R$ '+v.replace(/ mil$/,en(l)?'K':' mil').replace(/ mi$/,en(l)?'M':' M')+(en(l)?' in approved sales':' en ventas aprobadas'))),

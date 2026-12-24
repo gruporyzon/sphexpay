@@ -33,11 +33,13 @@ const autorizado=async(caminho,opcoes)=>{
  if(status<200||status>299)throw new Error(limpa(dados?.message)||'Não foi possível falar com o servidor agora.')
  return dados
 }
+// A Stripe manda só o dia, à meia-noite de Londres. Lido com o fuso do Brasil, cairia na véspera: aqui vale o dia escrito.
+const soDia=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)T00:00:00/.exec(x||'');return m?+new Date(+m[1],m[2]-1,+m[3],12):+new Date(x)}
 const brl=l=>(l||[]).filter(x=>String(x.currency).toUpperCase()==='BRL').reduce((s,x)=>s+(Number(x.amountCents)||0),0)
 export async function financeiro(){
  const f=await autorizado('/api/stripe/connect/status?view=finance')
- return{conectada:!!f.connected,liberada:!!f.payoutsEnabled,teste:f.mode==='test',disp:f.connected?brl(f.balance?.available):0,rec:f.connected?brl(f.balance?.pending):0,agenda:f.schedule||null,metodos:f.methods||null,
-  repasses:(f.payouts||[]).filter(p=>String(p.currency).toUpperCase()==='BRL').map(p=>({id:p.id,c:Number(p.amountCents)||0,s:p.status,t:+new Date(p.createdAt||p.arrivalDate||0),chega:p.arrivalDate?+new Date(p.arrivalDate):0,banco:limpa(p.destination?.bankName),fim:limpa(p.destination?.last4)}))}
+ return{conectada:!!f.connected,liberada:!!f.payoutsEnabled,teste:f.mode==='test',disp:f.connected?brl(f.balance?.available):0,rec:f.connected?brl(f.balance?.pending):0,agenda:f.schedule||null,vem:(f.upcoming||[]).filter(u=>String(u.currency).toUpperCase()==='BRL').map(u=>({t:soDia(u.availableOn),c:Number(u.amountCents)||0,n:Number(u.count)||1})),metodos:f.methods||null,
+  repasses:(f.payouts||[]).filter(p=>String(p.currency).toUpperCase()==='BRL').map(p=>({id:p.id,c:Number(p.amountCents)||0,s:p.status,t:+new Date(p.createdAt||p.arrivalDate||0),chega:p.arrivalDate?soDia(p.arrivalDate):0,banco:limpa(p.destination?.bankName),fim:limpa(p.destination?.last4)}))}
 }
 export const cobra=c=>autorizado('/api/stripe/connect/status?action=charge',{method:'POST',body:c})
 export async function avisos(uid){
